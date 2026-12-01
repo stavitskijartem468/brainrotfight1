@@ -1,0 +1,16 @@
+{
+  "riseStart": 0.22,
+  "riseDuration": 0.38,
+  "liftHeights": 0.85,
+  "leanStart": 0.43,
+  "leanDegrees": 25,
+  "recoilDegrees": 7,
+  "recoilDuration": 0.075,
+  "returnStart": 0.91,
+  "returnDuration": 0.49,
+  "rocketScale": 3.1,
+  "arcHeights": 1.15,
+  "hoverSpeed": 2,
+  "shots": [{"launch": 0.76, "travel": 0.47, "impactSide": 0.65}],
+  "previewDuration": 2.6
+}

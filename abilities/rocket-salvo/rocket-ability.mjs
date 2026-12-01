@@ -19,9 +19,9 @@ export function cameraYawAt(time, spec) {
   return spec.cameraTurnDegrees * (turn - unwind);
 }
 
-export function projectilePosition(start, end, progress, modelHeight) {
+export function projectilePosition(start, end, progress, modelHeight, arcHeights = 0.32) {
   const u = clamp(progress);
-  const arc = modelHeight * 4 * u * (1 - u) * 0.32;
+  const arc = modelHeight * 4 * u * (1 - u) * arcHeights;
   return {
     x: start.x + (end.x - start.x) * u,
     y: start.y + (end.y - start.y) * u + arc,
@@ -31,7 +31,7 @@ export function projectilePosition(start, end, progress, modelHeight) {
 
 // The game keeps the Hover clip running on a child of the lift transform.
 // The adapter supplies the two muzzle positions and nearby floor impact points.
-export function createRocketAbility(spec, modelHeight, adapter) {
+export function createRocketAbility(spec, modelHeight, adapter, applyExtraPose) {
   const end = spec.returnStart + spec.returnDuration;
   const events = spec.shots.flatMap((shot, index) => [
     {time: shot.launch, index, launch: true},
@@ -42,6 +42,7 @@ export function createRocketAbility(spec, modelHeight, adapter) {
   function setPose(time) {
     adapter.setLift(liftAt(time, modelHeight, spec));
     adapter.setCameraYaw(cameraYawAt(time, spec));
+    applyExtraPose?.(time);
   }
 
   return {
@@ -83,8 +84,8 @@ export function createRocketAbility(spec, modelHeight, adapter) {
         if (!shot.projectile || shot.hit) continue;
         const {start, impact, visual} = shot.projectile;
         const progress = (active.time - shot.launch) / shot.travel;
-        const position = projectilePosition(start, impact, progress, modelHeight);
-        const ahead = projectilePosition(start, impact, progress + 0.01, modelHeight);
+        const position = projectilePosition(start, impact, progress, modelHeight, spec.arcHeights);
+        const ahead = projectilePosition(start, impact, progress + 0.01, modelHeight, spec.arcHeights);
         adapter.moveProjectile(visual, position, ahead);
       }
 

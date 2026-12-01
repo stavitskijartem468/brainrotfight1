@@ -1,0 +1,12 @@
+{
+  "riseStart": 0.8,
+  "riseDuration": 0.58,
+  "liftHeights": 1,
+  "shots": [
+    {"launch": 1.60, "travel": 0.54, "impactSide": -1},
+    {"launch": 1.86, "travel": 0.55, "impactSide": 1}
+  ],
+  "returnStart": 2.64,
+  "returnDuration": 0.80,
+  "previewDuration": 6
+}

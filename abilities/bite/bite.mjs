@@ -13,9 +13,10 @@ export function bitePose(time, modelHeight, strikeOffset, spec) {
   const rise = ramp(time, spec.riseStart, spec.riseEnd);
   const dive = ramp(time, spec.diveStart, spec.hit);
   const recover = ramp(time, spec.recoverStart, spec.recoverEnd);
-  const windup = ramp(time, spec.riseStart, spec.windupEnd);
+  const prep = ramp(time, spec.riseStart, spec.preTurnEnd);
+  const windup = ramp(time, spec.preTurnEnd, spec.windupEnd);
   const jaw = windup * (1 - ramp(time, spec.snapStart, spec.hit));
-  const head = windup * (1 - recover);
+  const head = (windup - spec.preTurnWeight * prep * (1 - windup)) * (1 - recover);
   return {
     offset: {
       x: strikeOffset.x * dive * (1 - recover),

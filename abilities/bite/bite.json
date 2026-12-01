@@ -1,5 +1,7 @@
 {
   "riseStart": 0.30,
+  "preTurnEnd": 0.415,
+  "preTurnWeight": 0.36,
   "riseEnd": 0.62,
   "liftHeights": 0.5,
   "windupEnd": 0.78,

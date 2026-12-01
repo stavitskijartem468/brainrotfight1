@@ -8,7 +8,16 @@ export function tailStrikePose(time, modelHeight, distance, spec) {
   const spin = ramp(time, spec.spinStart, spec.spinEnd);
   const lunge = ramp(time, spec.spinStart, spec.hit);
   const recover = ramp(time, spec.spinEnd, spec.recoverEnd);
+  const windup = ramp(time, spec.windupStart, spec.windupEnd);
+  const whip = ramp(time, spec.windupEnd, spec.hit);
+  const tailSettle = ramp(time, spec.hit, spec.whipEnd);
+  const bankSettle = ramp(time, spec.hit, spec.spinEnd);
+  const vortexIn = ramp(time, spec.windupStart, spec.windupStart + 0.10);
+  const vortexOut = ramp(time, spec.vortexEnd - 0.22, spec.vortexEnd);
   return {
+    bendDegrees: spec.bendDegrees * (-0.72 * windup * (1 - whip) + whip * (1 - tailSettle)),
+    bankDegrees: spec.bankDegrees * (-0.8 * windup * (1 - whip) + whip * (1 - bankSettle)),
+    vortexStrength: vortexIn * (1 - vortexOut),
     heightOffset: -drop * modelHeight * spec.dropHeights * (1 - recover),
     forwardOffset: distance * lunge * (1 - spec.returnFraction * recover),
     yawDegrees: 360 * spin,

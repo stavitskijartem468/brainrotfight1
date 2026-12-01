@@ -1,0 +1,11 @@
+{
+  "dropStart": 0.18,
+  "dropEnd": 0.32,
+  "dropHeights": 0.55,
+  "spinStart": 0.34,
+  "hit": 0.63,
+  "spinEnd": 0.92,
+  "recoverEnd": 1.36,
+  "returnFraction": 0.5,
+  "hoverSpeed": 2
+}

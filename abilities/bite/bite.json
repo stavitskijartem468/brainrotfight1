@@ -1,18 +1,18 @@
 {
-  "riseStart": 0.17,
-  "preTurnEnd": 0.285,
+  "riseStart": 0.0782,
+  "preTurnEnd": 0.1311,
   "preTurnWeight": 0.36,
-  "riseEnd": 0.285,
+  "riseEnd": 0.1311,
   "liftHeights": 0.5,
-  "windupEnd": 0.55,
-  "diveStart": 0.285,
-  "snapStart": 0.55,
-  "hit": 0.6,
-  "recoverStart": 0.66,
-  "recoverEnd": 1.18,
+  "windupEnd": 0.253,
+  "diveStart": 0.1311,
+  "snapStart": 0.253,
+  "hit": 0.276,
+  "recoverStart": 0.3036,
+  "recoverEnd": 0.5428,
   "headTurnDegrees": -30,
   "jawOpenDegrees": 31,
   "hitBelowMidpoint": 0.2,
   "hoverSpeed": 2,
-  "previewDuration": 3
+  "previewDuration": 1.1
 }

@@ -1,17 +1,18 @@
 {
-  "dropStart": 0.18,
-  "dropEnd": 0.32,
+  "dropStart": 0.0756,
+  "dropEnd": 0.1344,
   "dropHeights": 0.55,
-  "spinStart": 0.34,
-  "hit": 0.63,
-  "spinEnd": 0.92,
-  "recoverEnd": 1.36,
+  "spinStart": 0.1428,
+  "hit": 0.2646,
+  "spinEnd": 0.3864,
+  "recoverEnd": 0.5712,
   "returnFraction": 0.5,
   "hoverSpeed": 2,
   "bendDegrees": 62,
   "bankDegrees": 24,
-  "windupStart": 0.24,
-  "windupEnd": 0.43,
-  "whipEnd": 0.76,
-  "vortexEnd": 1.18
+  "windupStart": 0.1008,
+  "windupEnd": 0.1806,
+  "whipEnd": 0.3192,
+  "vortexEnd": 0.4956,
+  "previewDuration": 1.1
 }

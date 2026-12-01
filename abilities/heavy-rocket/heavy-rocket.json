@@ -1,23 +1,23 @@
 {
-  "riseStart": 0.22,
-  "riseDuration": 0.38,
+  "riseStart": 0.08,
+  "riseDuration": 0.14,
   "liftHeights": 0.85,
-  "leanStart": 0.43,
+  "leanStart": 0.16,
   "leanDegrees": 25,
   "recoilDegrees": 7,
-  "recoilDuration": 0.075,
-  "returnStart": 0.91,
-  "returnDuration": 0.49,
+  "recoilDuration": 0.03,
+  "returnStart": 0.35,
+  "returnDuration": 0.18,
   "hoverSpeed": 2,
   "shots": [
     {
-      "launch": 0.76,
-      "travel": 0.82,
+      "launch": 0.29,
+      "travel": 0.31,
       "impactSide": 0.65
     }
   ],
-  "previewDuration": 2.8,
+  "previewDuration": 1.5,
   "rocketLengthFraction": 0.25,
-  "dropDuration": 0.32,
+  "dropDuration": 0.12,
   "dropHeights": 1.96
 }

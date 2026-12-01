@@ -1,12 +1,20 @@
 {
-  "riseStart": 0.8,
-  "riseDuration": 0.58,
+  "riseStart": 0.4,
+  "riseDuration": 0.29,
   "liftHeights": 1,
+  "hoverSpeed": 2,
+  "turnStart": 0.58,
+  "turnDuration": 0.22,
+  "cameraTurnDegrees": 30,
+  "turnReturnStart": 1.15,
+  "rocketScale": 1.5,
   "shots": [
-    {"launch": 1.60, "travel": 0.54, "impactSide": -1},
-    {"launch": 1.86, "travel": 0.55, "impactSide": 1}
+    {"launch": 0.8, "travel": 0.275, "impactSide": -1.5},
+    {"launch": 0.9, "travel": 0.275, "impactSide": 0.65},
+    {"launch": 1.0, "travel": 0.275, "impactSide": -0.65},
+    {"launch": 1.1, "travel": 0.275, "impactSide": 1.5}
   ],
-  "returnStart": 2.64,
-  "returnDuration": 0.80,
-  "previewDuration": 6
+  "returnStart": 1.32,
+  "returnDuration": 0.40,
+  "previewDuration": 3
 }

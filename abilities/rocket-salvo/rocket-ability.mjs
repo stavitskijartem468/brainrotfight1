@@ -11,6 +11,14 @@ export function liftAt(time, modelHeight, spec) {
   return modelHeight * spec.liftHeights * (rise - fall);
 }
 
+// A positive value turns from the base facing toward the camera.
+export function cameraYawAt(time, spec) {
+  const end = spec.returnStart + spec.returnDuration;
+  const turn = smoothstep((time - spec.turnStart) / spec.turnDuration);
+  const unwind = smoothstep((time - spec.turnReturnStart) / (end - spec.turnReturnStart));
+  return spec.cameraTurnDegrees * (turn - unwind);
+}
+
 export function projectilePosition(start, end, progress, modelHeight) {
   const u = clamp(progress);
   const arc = modelHeight * 4 * u * (1 - u) * 0.32;
@@ -30,6 +38,11 @@ export function createRocketAbility(spec, modelHeight, adapter) {
     {time: shot.launch + shot.travel, index, launch: false},
   ]).sort((a, b) => a.time - b.time);
   let active = null;
+
+  function setPose(time) {
+    adapter.setLift(liftAt(time, modelHeight, spec));
+    adapter.setCameraYaw(cameraYawAt(time, spec));
+  }
 
   return {
     activate(target) {
@@ -54,10 +67,10 @@ export function createRocketAbility(spec, modelHeight, adapter) {
         const event = events[active.nextEvent++];
         const shot = active.shots[event.index];
         if (event.launch) {
-          adapter.setLift(liftAt(event.time, modelHeight, spec));
+          setPose(event.time);
           const start = {...adapter.muzzlePosition(event.index)};
           const impact = {...adapter.impactPosition(active.target, shot.impactSide)};
-          shot.projectile = {start, impact, visual: adapter.launch(start, event.index)};
+          shot.projectile = {start, impact, visual: adapter.launch(start, event.index, spec.rocketScale)};
         } else {
           const {impact, visual} = shot.projectile;
           adapter.explode(visual, impact);
@@ -65,7 +78,7 @@ export function createRocketAbility(spec, modelHeight, adapter) {
         }
       }
 
-      adapter.setLift(liftAt(active.time, modelHeight, spec));
+      setPose(active.time);
       for (const shot of active.shots) {
         if (!shot.projectile || shot.hit) continue;
         const {start, impact, visual} = shot.projectile;

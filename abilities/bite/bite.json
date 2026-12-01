@@ -1,0 +1,16 @@
+{
+  "riseStart": 0.30,
+  "riseEnd": 0.62,
+  "liftHeights": 0.5,
+  "windupEnd": 0.78,
+  "diveStart": 0.78,
+  "snapStart": 0.98,
+  "hit": 1.07,
+  "recoverStart": 1.15,
+  "recoverEnd": 1.72,
+  "headTurnDegrees": -30,
+  "jawOpenDegrees": 31,
+  "hitBelowMidpoint": 0.2,
+  "hoverSpeed": 2,
+  "previewDuration": 3
+}

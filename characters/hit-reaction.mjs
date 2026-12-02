@@ -5,6 +5,15 @@ export const reactions = {
   strong: {clip:'HitStrong', impact:.08, hold:.20, recovery:.22, distance:.84, angles:[19,23,14]}
 };
 
+export const hitSpark = {
+  texture: new URL('./hit-spark.png', import.meta.url),
+  duration: .10,
+  // Local GLB coordinates, relative to the neutral fighter origin.
+  anchors: {crocodile:[0,.145,.22], 'coconut-capybara':[0,.47,.29]},
+  diameter: {weak:1, medium:2, strong:4},
+  overlay: true
+};
+
 export function startHitReaction(strength, facing, height) {
   const spec=reactions[strength];
   if (!spec || ![1,-1].includes(facing) || !(height>0)) throw new RangeError('Invalid hit reaction');
@@ -20,6 +29,6 @@ export function startHitReaction(strength, facing, height) {
     const movementDt=strength==='weak'?dt:Math.max(0,before+dt-Math.max(before,release));
     if (movementDt>0) move?.(input,movementDt);
     return {clip:spec.clip,time:elapsed,dx:-facing*height*spec.distance*(push(elapsed)-push(before)),
-      baseAnimationDt:dt-frozen, frozen:elapsed>=spec.impact && elapsed<release,done:elapsed>=end};
+      sparkScale:elapsed<hitSpark.duration?hitSpark.diameter[strength]:0, baseAnimationDt:dt-frozen, frozen:elapsed>=spec.impact && elapsed<release,done:elapsed>=end};
   };
 }

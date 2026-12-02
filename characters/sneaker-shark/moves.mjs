@@ -27,3 +27,11 @@ export const leapBite = {
 export function startLeapBite() {
   return startBasic([leapBite],0);
 }
+
+export const handstandTailStrike = {
+  clip:'HandstandTailStrike', duration:.60, hit:.33, distance:.54114, reach:.65, level:.33
+};
+
+export function startHandstandTailStrike() {
+  return startBasic([handstandTailStrike], 0);
+}

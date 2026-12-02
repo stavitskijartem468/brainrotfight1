@@ -39,7 +39,7 @@ export function startHandstandTailStrike() {
 export const tripleSpinRush = {
   clip: 'TripleSpinRush',
   duration: .60,
-  stride: 1.08228,
+  stride: .54114,
   hits: [.16, .36, .56]
 };
 

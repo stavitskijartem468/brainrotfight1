@@ -29,3 +29,15 @@
 Для удара капибары передавайте пятым параметром true. На пике strike передняя лапа идёт на 0,32 вперёд и на 0,28 вверх, корпус приподнимает морду на 0,12 радиана.
 
 Готовый клип атакующего LowTripStrike уже содержит наклон корпуса и удар. При воспроизведении attackerClip по time применяйте только внешнее перемещение, attackerDip и attackerYaw.
+
+
+### Файлы для Android
+
+| Движение | Капибара | Крокодил |
+|---|---|---|
+| Прижимание | [Файлы](characters/coconut-capybara/abilities/ground-press/) | [Файлы](characters/crocodile/abilities/ground-press/) |
+| Прыжок | [Файлы](characters/coconut-capybara/abilities/half-jump/) | [Файлы](characters/crocodile/abilities/half-jump/) |
+| Перепрыгивание | [Файлы](characters/coconut-capybara/abilities/jump-over/) | [Файлы](characters/crocodile/abilities/jump-over/) |
+| Подсечка | [Файлы](characters/coconut-capybara/abilities/low-trip/) | [Файлы](characters/crocodile/abilities/low-trip/) |
+
+Проверка экспорта выполнена в Blender 4.3.2. Каждый GLB импортирован в пустую сцену. Клип GroundPress, HalfJump, JumpOver, LowTripStrike и ThrownOver на обеих моделях вычислен покадрово от начала до конца. Видео в папках показывают результат на боковой камере. Эталон перепрыгивания иллюстрирует траекторию и позу, а проверка выбора движения по вводу выполнена отдельно в JS.

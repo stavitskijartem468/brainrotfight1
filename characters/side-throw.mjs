@@ -1,5 +1,5 @@
 // Axis positions and both standing heights use the same arena units.
-export function startSideThrow(attacker, victim, attackerHeight, victimHeight) {
+export function startSideThrow(attacker, victim, attackerHeight, victimHeight, groundSweep=false) {
   const facing=Math.sign(victim-attacker);
   if (!facing || !(attackerHeight>0 && victimHeight>0)) throw new RangeError('Invalid throw placement');
   let elapsed=0;
@@ -13,7 +13,7 @@ export function startSideThrow(attacker, victim, attackerHeight, victimHeight) {
     const done=elapsed>=.68;
     const strike=smooth(clamp(elapsed/.14))*(1-smooth(clamp((elapsed-.16)/.16)));
     return {
-      strike,attackerDip:-.24*attackerHeight*strike,
+      strike,attackerDip:(groundSweep?-.045:-.24)*attackerHeight*strike,
       victimX:victim+(attacker-victim)*cross,
       attackerX:attacker+(victim-attacker)*smooth(clamp((elapsed-.20)/.34))+facing*.22*victimHeight*strike,
       lift:4*flight*(1-flight)*(.75*attackerHeight+.48*victimHeight),

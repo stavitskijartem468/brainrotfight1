@@ -154,7 +154,7 @@ stick(right,{
   onLift(){highlight(-1);if(active&&!playerLocked)settle();locked=false;},
   onCancel(){highlight(-1);if(active)progress('');path='';locked=false;inputStatus.textContent='';}
 });
-function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;
+function frame(now){let dt=Math.min(.04,(now-last)/1000);const rotorDt=dt;last=now;
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 let rise=0,tilt=0,projectile=null;
 if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){freeze-=dt;dt=0}
@@ -169,7 +169,7 @@ impact=Math.max(0,impact-dt);let blend=1-Math.exp(-dt*7);cx+=((enemy+x)/2-cx)*bl
 let floor=h*.68+rise*scale*.14,screen=v=>w/2+(v-cx)*scale+Math.sin(now*.12)*impact*4;
 let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#142733');sky.addColorStop(.58,'#b88364');sky.addColorStop(.59,'#504244');sky.addColorStop(1,'#17272d');g.fillStyle=sky;g.fillRect(0,0,w,h);
 g.fillStyle='#37404a';for(let j=-12;j<13;j++){let px=screen(j*2.6);g.beginPath();g.moveTo(px-scale*2,h*.60);g.lineTo(px,h*(.28+Math.abs(Math.sin(j))*.17));g.lineTo(px+scale*2,h*.60);g.fill()}
-drawModels(w,h,floor,dt,rise);
+drawModels(w,h,floor,dt,rise,rotorDt);
 effects(g,screen,floor,active?dt:0);
 requestAnimationFrame(frame)}
 menu.textContent='Загрузка бойцов…';

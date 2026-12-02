@@ -19,7 +19,11 @@ export function throwPose(t, start, facing) {
   const releaseHeight=.05+.90*Math.sin(releaseAngle)+.375*Math.cos(releaseAngle);
   const x = start+facing*((age>0?releaseReach:reach*Math.cos(yaw))+9*age);
   const height = (age>0?releaseHeight:muzzleHeight)+2.5*age-9*age*age;
-  return {yaw, rearAngle, pawLift, headTuck, x, height, depth:reach*Math.sin(yaw), spin:yaw+18*age,
+  const step = (from,to) => Math.sin(Math.PI*Math.max(0,Math.min(1,(t-from)/(to-from))));
+  const hindLeft=.10*(step(.19,.28)+step(.35,.43));
+  const hindRight=.10*(step(.275,.36)+step(.425,.51));
+  const swirl=ease((t-.18)/.044)*(1-ease((t-.392)/.048));
+  return {hindLeft,hindRight,swirl,yaw, rearAngle, pawLift, headTuck, x, height, depth:reach*Math.sin(yaw), spin:yaw+18*age,
     released:t>=.44, visible:t>=.16 && height>.13, done:t>=.60};
 }
 

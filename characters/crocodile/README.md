@@ -8,3 +8,5 @@
 - [Укус](abilities/bite/README.md)
 - [Удар хвостом с разворотом](abilities/tail-strike/README.md)
 - [Тяжёлая ракета](abilities/heavy-rocket/README.md)
+
+[Четыре базовых удара для ближнего боя](basics/README.md)

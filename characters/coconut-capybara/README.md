@@ -16,3 +16,5 @@
 - [Кокосовый перекат](abilities/coconut-roll/README.md)
 - [Кометный удар](abilities/comet/README.md)
 - [Бросок кокоса](abilities/coconut-throw/README.md)
+
+[Четыре базовых удара для ближнего боя](basics/README.md)

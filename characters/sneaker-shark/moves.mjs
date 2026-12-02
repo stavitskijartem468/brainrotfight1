@@ -1,0 +1,20 @@
+import {startBasic,gamepadButtons} from '../basic-attack.mjs';
+export {gamepadButtons};
+export {createVerticalMovement,verticalInput} from '../vertical-movement.mjs';
+export {startHitReaction} from '../hit-reaction.mjs';
+export {startSideThrow} from '../side-throw.mjs';
+export const height=.57111037;
+export const moves=[
+  {name:'Тычок носом',clip:'SnoutJab',duration:.22,hit:.0946,reach:.12,level:.58},
+  {name:'Удар хвостом',clip:'TailSlap',duration:.26,hit:.1118,reach:.13,level:.52},
+  {name:'Низкая подсечка',clip:'SneakerSweep',duration:.24,hit:.1032,reach:.11,level:.16},
+  {name:'Удар кроссовком',clip:'FrontKick',duration:.25,hit:.1075,reach:.12,level:.36}
+];
+export function startNormal(index) {
+  const update=startBasic(moves,index);
+  return (dt,gap,bottom,top,onHit)=>update(dt,gap,bottom,top,()=>onHit(3,'weak'));
+}
+export function locomotion(axis,facing) {
+  if(!axis) return {clip:'Idle',speed:0};
+  return {clip:axis*facing>0?'WalkForward':'WalkBackward',speed:axis*.224/.72};
+}

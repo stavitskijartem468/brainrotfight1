@@ -16,5 +16,5 @@ export function startNormal(index) {
 }
 export function locomotion(axis,facing) {
   if(!axis) return {clip:'Idle',speed:0};
-  return {clip:axis*facing>0?'WalkForward':'WalkBackward',speed:axis*.224/.72};
+  return {clip:axis*facing>0?'WalkForward':'WalkBackward',speed:axis*(axis*facing>0?.224:.160)/.72};
 }

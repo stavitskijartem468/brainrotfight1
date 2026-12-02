@@ -1,16 +1,34 @@
 // Standard Gamepad mapping, with a dead zone for the left stick.
 export function verticalInput(pad) {
   const axis = pad?.axes?.[1] ?? 0;
-  return {down: !!pad?.buttons?.[13]?.pressed || axis > .55,
+  const horizontal=(pad?.buttons?.[15]?.pressed?1:0)-(pad?.buttons?.[14]?.pressed?1:0) || (Math.abs(pad?.axes?.[0]??0)>.55?Math.sign(pad.axes[0]):0);
+  return {horizontal, down: !!pad?.buttons?.[13]?.pressed || axis > .55,
           up: !!pad?.buttons?.[12]?.pressed || axis < -.55};
 }
 
 export function createVerticalMovement() {
+  let cross=null;
   let crouch = 0, jump = null, previousUp = false;
-  return function update(dt, {up, down}) {
+  return function update(dt, {up, down, horizontal=0}, nearby) {
     if (!Number.isFinite(dt) || dt < 0) throw new RangeError('Invalid frame duration');
-    if (jump === null && up && !previousUp && !down) jump = 0;
+    if (!cross && jump === null && up && !previousUp && !down) {
+      const direction=nearby && Math.sign(nearby.opponentX-nearby.x);
+      if (direction && direction===horizontal && nearby.gap<=.14*nearby.height) {
+        cross={...nearby,time:0,direction};
+      } else jump=0;
+    }
     previousUp = up;
+    if (cross) {
+      cross.time=Math.min(.68,cross.time+dt);
+      const u=Math.min(1,Math.max(0,(cross.time-.04)/.48));
+      const done=cross.time>=.68;
+      const result={clip:'JumpOver',time:cross.time,airborne:u>0&&u<1,
+        x:cross.x+2*(cross.opponentX-cross.x)*u*u*(3-2*u),
+        heightFraction:4*u*(1-u)*(cross.opponentHeight/cross.height+.38),
+        facing:done?-cross.direction:cross.direction,done,crouchBlend:0,hoverWeight:1};
+      if(done){cross=null;crouch=0;}
+      return result;
+    }
     if (jump !== null) {
       jump += dt;
       if (jump < .60) {

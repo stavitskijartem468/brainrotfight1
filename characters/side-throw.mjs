@@ -18,7 +18,7 @@ export function startSideThrow(attacker, victim, attackerHeight, victimHeight, g
       attackerX:attacker+(victim-attacker)*smooth(clamp((elapsed-.20)/.34))+facing*.22*victimHeight*strike,
       lift:4*flight*(1-flight)*(.75*attackerHeight+.48*victimHeight),
       attackerYaw:Math.PI*turn,
-      clip:'ThrownOver',time:elapsed,done,
+      attackerClip:'LowTripStrike',clip:'ThrownOver',time:elapsed,done,
       attackerFacing:done?-facing:facing,victimFacing:done?facing:-facing
     };
   };

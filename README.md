@@ -41,3 +41,15 @@
 | Подсечка | [Файлы](characters/coconut-capybara/abilities/low-trip/) | [Файлы](characters/crocodile/abilities/low-trip/) |
 
 Проверка экспорта выполнена в Blender 4.3.2. Каждый GLB импортирован в пустую сцену. Клип GroundPress, HalfJump, JumpOver, LowTripStrike и ThrownOver на обеих моделях вычислен покадрово от начала до конца. Видео в папках показывают результат на боковой камере. Эталон перепрыгивания иллюстрирует траекторию и позу, а проверка выбора движения по вводу выполнена отдельно в JS.
+
+## Получение удара
+
+[Сравнение в игровом темпе](characters/Hit-reactions.mp4) · [Контроллер](characters/hit-reaction.mjs)
+
+| Реакция | Капибара | Крокодил |
+|---|---|---|
+| HitWeak | [Файлы](characters/coconut-capybara/abilities/hit-weak/) | [Файлы](characters/crocodile/abilities/hit-weak/) |
+| HitMedium | [Файлы](characters/coconut-capybara/abilities/hit-medium/) | [Файлы](characters/crocodile/abilities/hit-medium/) |
+| HitStrong | [Файлы](characters/coconut-capybara/abilities/hit-strong/) | [Файлы](characters/crocodile/abilities/hit-strong/) |
+
+Реакции проигрываются поверх основной позы на отдельном узле Hit reaction pivot. При новом попадании завершите предыдущую реакцию и запустите новую от текущей координаты бойца. Экспортированные клипы обоих бойцов проверены покадровым проигрыванием в пустой сцене Blender.

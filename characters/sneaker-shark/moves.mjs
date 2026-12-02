@@ -35,3 +35,23 @@ export const handstandTailStrike = {
 export function startHandstandTailStrike() {
   return startBasic([handstandTailStrike], 0);
 }
+
+export const tripleSpinRush = {
+  clip: 'TripleSpinRush',
+  duration: .60,
+  stride: 1.08228,
+  hits: [.16, .36, .56]
+};
+
+export function startTripleSpinRush() {
+  let elapsed = 0;
+  let nextHit = 0;
+  return (dt, onStrike) => {
+    elapsed = Math.min(tripleSpinRush.duration, elapsed + Math.max(0, dt));
+    while (nextHit < tripleSpinRush.hits.length && tripleSpinRush.hits[nextHit] <= elapsed + 1e-8) {
+      const index = nextHit++;
+      onStrike({ number: index + 1, time: tripleSpinRush.hits[index], distance: (index + 1) * tripleSpinRush.stride });
+    }
+    return { clip: tripleSpinRush.clip, time: elapsed, done: elapsed >= tripleSpinRush.duration - 1e-8 };
+  };
+}

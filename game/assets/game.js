@@ -1,4 +1,5 @@
-const names=['Кокосовая капибара','Крокодил'], skills=[['Укус в прыжке','Перекат','Комета','Бросок кокоса'],['Укус','Удар хвостом','Тяжёлая ракета','Ракетный залп']], normal=basics.map(list=>list.map(move=>move.name));
+function opponentId(){return id===0?1:0;}
+const names=['Кокосовая капибара','Крокодил','Боец с битой'], skills=[['Укус в прыжке','Перекат','Комета','Бросок кокоса'],['Укус','Удар хвостом','Тяжёлая ракета','Ракетный залп'],['Подача','Гигантская бита','Бревно','Пять отскоков']], normal=basics.map(list=>list.map(move=>move.name));
 const paths=['013','132','201','320'], figures='□△✕○';
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
 let id=0,x=-2,enemy=2,hp=100,move=0,zone=-1,jump=0,crouch=false,active=false,path='',deadline=0,locked=false,action=null,impact=0,freeze=0,cx=0,scale=80,last=performance.now();
@@ -13,7 +14,7 @@ function renderUpdate(){
  menu.append(button);
 }
 function choose(){menu.style.display='grid';menu.innerHTML='<small>BRAINROT ARENA</small><h1>Выберите бойца</h1>'+names.map((n,i)=>'<button data-id="'+i+'">'+n+'</button>').join('');menu.querySelectorAll('button').forEach(b=>b.onclick=()=>start(+b.dataset.id));renderUpdate();window.ArenaUpdates?.check()}
-function bars(){p.innerHTML=names[id]+' · 100 HP<br><progress value=100 max=100>';e.innerHTML=names[1-id]+' · '+hp+' HP<br><progress value='+hp+' max=100>'}
+function bars(){p.innerHTML=names[id]+' · 100 HP<br><progress value=100 max=100>';e.innerHTML=names[opponentId()]+' · '+hp+' HP<br><progress value='+hp+' max=100>'}
 function guide(){
   info.replaceChildren(...skills[id].map((name,i)=>{
     const row=document.createElement('span');
@@ -33,11 +34,12 @@ function progress(value){
     });
 }
 function highlight(z){
+  right.dataset.zone=String(z);
   right.querySelectorAll('span').forEach(el=>el.classList.toggle('current',el.textContent===figures[z]));
 }
-const fighterHeight=[.99,.48];
+const fighterHeight=[.99,.48,1.10*batterScale];
 let vertical=createVerticalMovement(), verticalPose={}, victimPose={}, jumpRequested=false, jumpDirection=0;
-const contactSpacing=(capyLength+crocodileLength)/2-.08*Math.min(capyLength,crocodileLength);
+let contactSpacing=(capyLength+crocodileLength)/2-.08*Math.min(capyLength,crocodileLength);
 let upHeld=false,crossLift=0;
 function closeGap(){return Math.max(0,Math.abs(enemy-x)-contactSpacing);}
 function limitGround(position,side){
@@ -46,7 +48,7 @@ function limitGround(position,side){
 }
 function updateMovement(dt){
  const height=fighterHeight[id], side=Math.sign(enemy-x)||1;
- const nearby={x,opponentX:enemy,gap:closeGap(),height,opponentHeight:fighterHeight[1-id]};
+ const nearby={x,opponentX:enemy,gap:closeGap(),height,opponentHeight:fighterHeight[opponentId()]};
  if(Math.abs(2*enemy-x)>8)nearby.opponentX=x;
  if(verticalPose.clip==='HalfJump' && jumpDirection===side && nearby.opponentX!==x && nearby.gap<=.14*height){
   crossLift=verticalPose.heightFraction;
@@ -56,27 +58,58 @@ function updateMovement(dt){
  jumpRequested=false;
  if(verticalPose.clip==='JumpOver'){
   x=verticalPose.x;
+  if(id===2)verticalPose.heightFraction*=.70;
   verticalPose.heightFraction+=crossLift*Math.max(0,1-verticalPose.time/.22);
  }else{
   crossLift=0;
-  if(verticalPose.clip==='HalfJump')x=limitGround(x+jumpDirection*2.7*dt*Math.min(1,verticalPose.time/.16),side);
+  if(verticalPose.clip==='HalfJump'&&jumpDirection){
+   // Move only during the flight interval, including frames that cross its endpoints.
+   const flightDt=Math.max(0,Math.min(verticalPose.time,.48)-Math.max(.12,verticalPose.time-dt));
+   x=limitGround(x+jumpDirection*2.7*flightDt,side);
+  }
   else if(!verticalPose.clip)x=limitGround(x+move*3*dt,side);
  }
  if(verticalPose.done)verticalPose={};
 }
-const hitStates=[null,null];
+const hitStates=[null,null,null];
+let counterRoll=null;
+function tickCounterRoll(dt){
+ if(!counterRoll)return;
+ const r=counterRoll;
+ r.time+=dt;
+ if(!r.hit){
+  const gap=(enemy-x)*r.side-contactSpacing;
+  if(gap>0)enemy-=r.side*Math.min(gap,dt*7);
+  victimPose={clip:'RollCycle',time:r.time*2%.31,facing:-r.side};
+  if((enemy-x)*r.side>contactSpacing+.001)return;
+  r.hit=true;r.time=0;r.contact=enemy;
+  beginReaction(id,'throw');
+  bursts.push({x:x+r.side*batterLength*.35,y:.20,age:0,spark:true,strong:true});
+ }
+ const u=Math.min(1,r.time/.58);
+ enemy=r.contact-2*r.side*contactSpacing*u*u*(3-2*u);
+ victimPose=u<1?{clip:'RollCycle',time:r.time*2%.31,facing:-r.side}:{clip:'RollStand',time:r.time-.58,facing:r.side};
+ if(r.time>=.82){victimPose={};counterRoll=null;}
+}
 let playerLocked=false;
 function beginReaction(fighter,strength){
  const facing=(fighter===id?Math.sign(enemy-x):Math.sign(x-enemy))||1;
- hitStates[fighter]={update:startHitReaction(strength,facing,fighterHeight[fighter]),strength,pose:null,remaining:reactions[strength].impact+reactions[strength].hold};
+ if(strength==='throw'){
+  let time=0;
+  hitStates[fighter]={strength,remaining:.82,update(dt){
+   time=Math.min(.82,time+dt);
+   return {clip:'ThrownOver',time,facing,dx:0,done:time>=.82};
+  }};
+  vertical=createVerticalMovement();verticalPose={};
+ }else hitStates[fighter]={update:startHitReaction(strength,facing,fighterHeight[fighter]),strength,pose:null,remaining:reactions[strength].impact+reactions[strength].hold};
  if(fighter===id&&strength!=='weak'){
-  if(action?.trip||action?.roll)victimPose={};
-  action=null;queued=null;path='';progress('');highlight(-1);inputStatus.textContent='';
+  if(action?.roll)victimPose={};
+  action=null;queued=null;path='';progress('');inputStatus.textContent='';
   jumpRequested=false;playerLocked=true;locked=true;
  }
 }
 function tickReactions(dt){
- for(let fighter=0;fighter<2;fighter++){
+ for(let fighter=0;fighter<3;fighter++){
   const hit=hitStates[fighter];
   if(!hit)continue;
   const player=fighter===id;
@@ -92,17 +125,17 @@ function tickReactions(dt){
 }
 let readyAt=0;
 let queued=null;
-function start(i){hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+function start(i){counterRoll=null;throwTest.hidden=i!==2;view=null;hitShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
 function end(win){active=false;menu.style.display='grid';menu.innerHTML='<h1>'+(win?'Победа':'Поражение')+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
   let travel;
   function layout(){
     const r=el.getBoundingClientRect();
-    travel=.85*Math.min(58,innerWidth*.15,innerHeight*.16);
-    return {x:r.left+r.width/2,y:r.top+r.height/2,radius:travel,grip:knob.offsetWidth/2+4};
+    travel=el===right?r.width/2:.85*Math.min(58,innerWidth*.15,innerHeight*.16);
+    return {x:r.left+r.width/2,y:r.top+r.height/2,radius:travel,grip:el===right?travel:knob.offsetWidth/2+4};
   }
-  bindStick(el,{...events,layout,onSample(sample){
+  bindStick(el,{...events,layout,fromCenter:el===right,onSample(sample){
 
     knob.style.transform='translate('+sample.x*travel+'px,'+sample.y*travel+'px)';
     if(events.onSample) events.onSample(sample);
@@ -137,8 +170,8 @@ function settle(){
 }
 stick(right,{
   onZone(z){
-    if(!active||playerLocked)return;
     highlight(z);
+    if(!active||playerLocked)return;
     if(z===Zone.neutral){locked=false;return;}
     if(locked)return;
     const now=performance.now()/1000;
@@ -156,17 +189,17 @@ stick(right,{
 });
 function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-let rise=0,tilt=0,projectile=null;
-if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){freeze-=dt;dt=0}
-tickReactions(dt);
+const realDt=dt;
+let rise=0;
+if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
+tickCounterRoll(dt);tickReactions(dt);
 if(!action&&!playerLocked)updateMovement(dt);
 const attackSide=action?.dir;
-const controlledCross=action?.trip || action?.roll;
+const controlledCross=action?.roll;
 if(action && tickMove(action,dt)){action=null;if(queued&&active){launch(queued);queued=null;}}
 if(attackSide && !controlledCross)x=limitGround(x,attackSide);
 }
-impact=Math.max(0,impact-dt);let blend=1-Math.exp(-dt*7);cx+=((enemy+x)/2-cx)*blend;scale+=(Math.min(h*.31,w/(Math.abs(enemy-x)+4))*(1+impact*.12)-scale)*blend;
-let floor=h*.68+rise*scale*.14,screen=v=>w/2+(v-cx)*scale+Math.sin(now*.12)*impact*4;
+const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
 let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#142733');sky.addColorStop(.58,'#b88364');sky.addColorStop(.59,'#504244');sky.addColorStop(1,'#17272d');g.fillStyle=sky;g.fillRect(0,0,w,h);
 g.fillStyle='#37404a';for(let j=-12;j<13;j++){let px=screen(j*2.6);g.beginPath();g.moveTo(px-scale*2,h*.60);g.lineTo(px,h*(.28+Math.abs(Math.sin(j))*.17));g.lineTo(px+scale*2,h*.60);g.fill()}
 drawModels(w,h,floor,dt,rise);
@@ -191,3 +224,9 @@ for(const [strength,label] of [['weak','Слабый'],['medium','Средний
  hitTests.append(button);
 }
 document.body.insertBefore(hitTests,menu);
+
+const throwTest=document.createElement('button');
+throwTest.textContent='Переброс';
+throwTest.hidden=true;
+throwTest.onclick=()=>{if(active&&id===2&&!counterRoll&&!action&&!verticalPose.airborne){const side=Math.sign(enemy-x)||1;if(Math.abs(x-side*contactSpacing)<=8)counterRoll={side,time:0,hit:false};}};
+hitTests.append(throwTest);

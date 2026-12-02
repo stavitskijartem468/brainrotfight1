@@ -636,7 +636,7 @@ function createVerticalMovement() {
       cross.time=Math.min(.68,cross.time+dt);
       const u=Math.min(1,Math.max(0,(cross.time-.04)/.48));
       const done=cross.time>=.68;
-      const result={clip:'JumpOver',time:cross.time,airborne:u>0&&u<1,
+      const result={clip:'JumpOver',travelDirection:cross.direction,time:cross.time,airborne:u>0&&u<1,
         x:cross.x+2*(cross.opponentX-cross.x)*u*u*(3-2*u),
         heightFraction:4*u*(1-u)*(cross.opponentHeight/cross.height+.38),
         facing:done?-cross.direction:cross.direction,done,crouchBlend:0,hoverWeight:1};

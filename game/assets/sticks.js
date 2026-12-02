@@ -9,7 +9,7 @@ function sampleStick(dx, dy, radius, deadZone = 0.11) {
   return { x: x / Math.max(1, length), y: y / Math.max(1, length), zone };
 }
 
-function bindStick(element, { layout, deadZone = 0.11, onSample, onZone, onLift, onCancel }) {
+function bindStick(element, { layout, fromCenter = false, deadZone = 0.11, onSample, onZone, onLift, onCancel }) {
   let pointer = null, origin, previous, radius;
   const handlers = {
     pointerdown(event) {
@@ -18,7 +18,7 @@ function bindStick(element, { layout, deadZone = 0.11, onSample, onZone, onLift,
       radius=geometry.radius;
       if (pointer !== null || Math.hypot(event.clientX - x, event.clientY - y) > grip) return;
       pointer = event.pointerId;
-      origin = [event.clientX, event.clientY];
+      origin = fromCenter ? [x,y] : [event.clientX,event.clientY];
       previous = undefined;
       element.setPointerCapture(pointer);
       handlers.pointermove(event);

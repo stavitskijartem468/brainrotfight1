@@ -1,0 +1,271 @@
+const batterScale=1.2;
+const batterLength=.48*batterScale;
+const batterBasics=[
+ {name:'Боковой удар',clip:'BatSide',duration:.22,hit:.10,reach:.17,level:.58},
+ {name:'Удар сверху',clip:'BatOverhead',duration:.26,hit:.14,reach:.17,level:.72},
+ {name:'Удар головой',clip:'Headbutt',duration:.22,hit:.11,reach:.14,level:.75},
+ {name:'Удар ногой',clip:'Kick',duration:.24,hit:.12,reach:.16,level:.25}
+];
+basics.push(batterBasics);
+function shapeBatter(mesh){
+ const vertex=new THREE.Vector3(),top=new THREE.Vector3(0,-Infinity,0);
+ const points=mesh.geometry.attributes.position,indices=mesh.geometry.index.array;
+ let ymax=-Infinity;
+ for(const i of indices)ymax=Math.max(ymax,points.getY(i));
+ for(const i of indices){
+  vertex.fromBufferAttribute(points,i);
+  if(vertex.y>ymax-.025 && (top.y===-Infinity||vertex.z>top.z))top.copy(vertex);
+ }
+ if(mesh.name==='Body'){
+  mesh.material=mesh.material.clone();
+  const kick={value:0}, ankle={value:0},hip={value:0},stride={value:0},squat={value:0};
+  const toes=[];const rig=mesh.geometry.attributes._rigpart;
+  for(const i of new Set(indices))if(rig.getZ(i)>.99&&points.getY(i)<.10)toes.push(vertex.fromBufferAttribute(points,i).clone());
+  mesh.material.onBeforeCompile=shader=>{
+   shader.uniforms.kick=kick;shader.uniforms.ankle=ankle;shader.uniforms.hip=hip;shader.uniforms.stride=stride;shader.uniforms.squat=squat;
+   shader.vertexShader='attribute vec3 _rigpart; uniform float kick; uniform float ankle; uniform float hip;uniform float stride;uniform float squat;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    float a=-2.7*kick*max(0.,_rigpart.z)+stride*_rigpart.z;vec2 q=position.yz-vec2(.33,-.055);
+    transformed.yz=vec2(.33,-.055)+mat2(cos(a),sin(a),-sin(a),cos(a))*q;
+    float fold=hip*smoothstep(.22,.37,position.y);
+    vec2 torso=transformed.yz-vec2(.31,-.055);
+    transformed.yz=vec2(.31,-.055)+mat2(cos(fold),sin(fold),-sin(fold),cos(fold))*torso;
+    float lean=ankle*smoothstep(.04,.16,position.y);
+    vec2 leg=transformed.yz-vec2(.085,-.055);
+    transformed.yz=vec2(.085,-.055)+mat2(cos(lean),sin(lean),-sin(lean),cos(lean))*leg;
+    // Rotate the shin forward and the thigh back by the same angle.
+    float lower=clamp(position.y-.055,0.,.135);
+    float upper=clamp(position.y-.19,0.,.135);
+    transformed.y+=(lower+upper)*(cos(squat)-1.);
+    transformed.z+=(lower-upper)*sin(squat);`);
+  };
+  return {mesh,top,kick,ankle,hip,stride,squat,toes};
+ }
+ if(mesh.name==='Club'){
+  mesh.material=mesh.material.clone();mesh.material.depthTest=false;mesh.material.depthWrite=false;mesh.renderOrder=10;
+ }
+ return {mesh};
+}
+const vec=(x,y,z)=>new THREE.Vector3(x,y,z);
+const handRest=vec(-.084,.378,.015),tipRest=vec(-.22,.025,.225);
+function rotatePart(mesh,pivot,rest,point,goal,size=1){
+ mesh.quaternion.setFromUnitVectors(rest.clone().sub(pivot).normalize(),goal.clone().sub(point).normalize());
+ mesh.scale.setScalar(size);
+ mesh.position.copy(point).sub(pivot.clone().multiplyScalar(size).applyQuaternion(mesh.quaternion));
+}
+function poseLimbs(v,state,wave){
+ const body=v.parts.find(part=>part.mesh.name==='Body');
+ body.hip.value=state.hip||0;
+ body.ankle.value=state.ankle||0;
+ body.squat.value=state.squat||0;
+ body.stride.value=state.stride||0;
+ body.kick.value=state.kick||0;
+ const shoulder=vec(-.083,.655,-.055),other=vec(.125,.655,-.049);
+ const rest=handRest.clone().sub(shoulder), t=action?.t||0;
+ const thrust=state.reach||0;
+ const lift=Math.min(1,Math.abs(state.swing||0)*.46+thrust);
+ const arm=rest.clone().lerp(vec(.035,.025,.285),lift).normalize().multiplyScalar(rest.length());
+ const grip=shoulder.clone().add(arm);
+ let direction=tipRest.clone().sub(handRest).normalize();
+ direction.applyEuler(new THREE.Euler(state.swing||0,state.sweep||0,0,'YXZ'));
+ if(state.sideArc!==undefined){
+  const angle=state.sideArc;
+  direction.set(-Math.sin(angle)*(action.dir||1),.05,Math.cos(angle)).normalize();
+ }
+ const vault=state.clip==='JumpOver'?state.vault:null;
+ if(vault){
+  const palm=v.pose.worldToLocal(vec(enemy-vault.direction*.14,vault.top,.095));
+  grip.lerp(palm,vault.plant);
+  direction.copy(vec(0,1,0).applyQuaternion(v.pose.getWorldQuaternion(new THREE.Quaternion()).invert()));
+ }
+ if(state.overhead){
+  const {raise,angle}=state.overhead;
+  grip.copy(handRest).lerp(shoulder.clone().add(vec(0,.27,.055)),raise);
+  direction.set(0,Math.sin(angle),Math.cos(angle));
+ }
+ if(state.beatAngle!==undefined){
+  const length=tipRest.distanceTo(handRest);
+  const target=body.top.clone();
+  // Place the wrist on the bat-length sphere around the forehead.
+  const strikeGrip=target.clone().add(grip.clone().sub(target).normalize().multiplyScalar(length));
+  grip.lerp(strikeGrip,thrust);
+  direction.copy(target).sub(grip).normalize().lerp(vec(0,0,1),state.beatAngle).normalize();
+ }
+ for(const {mesh} of v.parts){
+  if(mesh.name==='Club'){
+   rotatePart(mesh,handRest,tipRest,grip,grip.clone().add(direction),state.growth??1);
+   mesh.visible=(state.hide||0)<.95;
+  }else if(mesh.name==='BatArm'||mesh.name==='FreeArm'){
+   const main=mesh.name==='BatArm',origin=main?shoulder:other;
+   const wrist=main?handRest:vec(.121,.395,.013);
+   const goal=main?grip:wrist.clone().lerp(grip.clone().addScaledVector(direction,.065),Math.min(1,(state.grasp||0)*11+lift*.28));
+   if(vault&&!main)goal.lerp(v.pose.worldToLocal(vec(enemy-vault.direction*.14,vault.top,-.095)),vault.plant);
+   rotatePart(mesh,origin,wrist,origin,goal);
+   // Rigid upper arm, with a small shoulder slide to keep the palm on the grip.
+   if(main||vault)mesh.position.add(goal.clone().sub(wrist.clone().applyQuaternion(mesh.quaternion).add(mesh.position)));
+  }
+  if(mesh.name!=='Body'&&state.hip){
+   const tilt=new THREE.Quaternion().setFromAxisAngle(vec(1,0,0),state.hip), pivot=vec(0,.31,-.055);
+   mesh.position.sub(pivot).applyQuaternion(tilt).add(pivot);mesh.quaternion.premultiply(tilt);
+  }
+  if(mesh.name!=='Body'&&state.squat)mesh.position.y+=.27*(Math.cos(state.squat)-1);
+  if(mesh.name!=='Body'&&state.ankle){
+   const tilt=new THREE.Quaternion().setFromAxisAngle(vec(1,0,0),state.ankle), pivot=vec(0,.085,-.055);
+   mesh.position.sub(pivot).applyQuaternion(tilt).add(pivot);mesh.quaternion.premultiply(tilt);
+  }
+ }
+}
+function animateBatter(v,state){
+ const facing=state.facing||action?.dir||Math.sign(enemy-x)||1;
+ const walking=active&&!action&&!state.clip&&!playerLocked;
+ const phase=(v.stepPhase||0);
+ const wave=walking?Math.sin(phase)*move*facing:0;
+ state={...state};
+ if(!action&&!state.clip){
+  const breath=Math.sin(phase*.27);
+  state.stride=.48*wave;
+  state.hip=.035*breath+.07*move*facing;
+  state.swing=.35*wave+.07*breath;
+ }else if(state.clip==='GroundPress'||state.clip==='HalfJump'){
+  const crouch=state.clip==='GroundPress'?state.time/.16:Math.max(0,1-Math.abs(state.time-.10)/.10,1-Math.abs(state.time-.49)/.10);
+  const tuck=state.clip==='HalfJump'?2*state.heightFraction:0;
+  if(state.clip==='GroundPress'){
+   state.squat=.92*crouch;
+   state.hip=.53*crouch;
+  }else{
+   state.ankle=.55*crouch;
+   state.hip=-.44*crouch+(.22+.31*jumpDirection*facing)*tuck;
+  }
+  state.kick=.18*tuck;state.swing=-.8*tuck-.5*crouch;
+ }else if(state.clip==='LowTripStrike'){
+  const sweep=Math.sin(Math.PI*Math.min(1,state.time/.18));
+  state.kick=.45*sweep;state.hip=.3*sweep;state.swing=-.6*sweep;
+ }
+ const reaction=hitStates[2];
+ if(reaction?.pose?.clip==='ThrownOver'){
+  const t=reaction.pose.time;
+  const ease=value=>{const u=Math.max(0,Math.min(1,value));return u*u*(3-2*u);};
+  const fall=ease(t/.18),rise=ease((t-.53)/.29);
+  state={clip:'ThrownOver',facing:reaction.pose.facing,
+   logTilt:fall*(1-rise),logSpin:2*Math.PI*ease((t-.12)/.44),
+   height:1.28*fighterHeight[2]*Math.sin(Math.PI*Math.min(1,t/.70)),
+   recoveryTurn:Math.PI*rise};
+ }else if(reaction?.pose){
+  const spec=reactions[reaction.strength],t=reaction.pose.time;
+  const weight=Math.min(1,t/spec.impact)*Math.max(0,1-Math.max(0,t-spec.impact-spec.hold)/spec.recovery);
+  state.hip=(state.hip||0)-{weak:.10,medium:.32,strong:.60}[reaction.strength]*weight;
+  state.yaw=(state.yaw||0)+.16*weight;
+ }
+ v.root.position.set(x,(state.height||0)+(state.heightFraction||0)*fighterHeight[2]+Math.abs(wave)*.018,0);
+ v.root.rotation.y=(state.facing||action?.dir||Math.sign(enemy-x)||1)*Math.PI/2;
+ v.pose.rotation.order='YXZ';
+ v.pose.rotation.set(state.pitch||0,state.yaw||0,state.bank||0);
+ v.pose.position.set(0,0,0);
+ if(state.logTilt!==undefined){
+  const facing=state.facing||action.dir;
+  v.root.rotation.y=facing*Math.PI/2*(1-state.logTilt)+(state.recoveryTurn||0)*facing;
+  v.pose.rotation.order='XYZ';
+  v.pose.rotation.set(state.logTilt*Math.PI/2,state.logSpin,0);
+  // Pivot around the middle of the trunk; translate the tilted cylinder onto the floor.
+  const middle=new THREE.Vector3(0,.55,0).applyQuaternion(v.pose.quaternion);
+  v.pose.position.set(-middle.x,.55*Math.cos(state.logTilt*Math.PI/2)+.18*Math.sin(state.logTilt*Math.PI/2)-middle.y,-middle.z);
+ }
+ if(state.clip==='JumpOver'){
+  const ease=value=>{const u=Math.max(0,Math.min(1,value));return u*u*(3-2*u);};
+  const t=state.time;
+  const direction=state.travelDirection;
+  const dive=ease((t-.05)/.21)*(1-ease((t-.30)/.20));
+  const spin=ease((t-.29)/.22);
+  const target=actors[opponentId()];
+  const top=posedBodyBounds(target).max.y;
+  v.root.rotation.y=direction*Math.PI*(.5+spin);
+  v.pose.rotation.x=1.94*dive;
+  const hip=vec(0,.35,0);
+  v.pose.position.copy(hip).sub(hip.clone().applyQuaternion(v.pose.quaternion));
+  state.vault={direction,top,plant:ease((t-.105)/.07)*(1-ease((t-.26)/.095))};
+ }
+ poseLimbs(v,state,wave);
+}
+function tickBatter(a,dt){
+ const p=a.pose,k=a.k,t=a.t,d=a.dir;
+ if(!a.skill){
+  Object.assign(p,a.basic(dt,closeGap(),0,1,a.damage));
+  const f=t/batterBasics[k].duration, pulse=Math.sin(Math.PI*Math.min(1,f));
+  if(k===0){p.swing=-1.75*pulse;
+   const u=Math.min(1,t/.10);
+   p.sideArc=2.45*(1-u)-.52*Math.sin(Math.PI*Math.min(1,Math.max(0,(t-.1)/.12)));
+   if(t<.035||t>.18)delete p.sideArc;}
+  if(k===1){
+   const rise=Math.min(1,t/.045);
+   const swing=Math.min(1,Math.max(0,(t-.045)/.095));
+   const recovery=Math.min(1,Math.max(0,(t-.155)/.105));
+   p.overhead={
+    raise:(rise-.70*swing)*(1-recovery),
+    angle:t<.045?-1.03+3.75*rise:2.72-2.38*swing-1.37*recovery
+   };
+   // Sweep over the shoulder and finish forward at head height.
+   p.hip=.13*swing*(1-recovery);
+  }
+  if(k===2){
+   p.pitch=0;p.height=0;
+   p.ankle=.28*pulse;p.hip=.48*pulse;
+  }
+  if(k===3){p.kick=.48*pulse;p.pitch=-.22*pulse;}
+  return p.done;
+ }
+ const clamp=v=>Math.max(0,Math.min(1,v));
+ if(k===0){
+  p.yaw=d*(-.90*Math.sin(Math.PI*clamp(t/.28))+.70*Math.sin(Math.PI*clamp((t-.23)/.25)));
+  const u=clamp(t/.31);
+  p.ball=t<.31?{x:a.origin+d*(.26+.1*u),y:.48+.55*Math.sin(Math.PI*u)+.18*u}:null;
+  p.swing=-1.35*Math.sin(Math.PI*clamp(t/.52));p.sweep=2.7*Math.sin(Math.PI*clamp((t-.18)/.30));
+  if(t>=.31&&!a.served){a.served=true;missiles.push({baseball:true,x:a.origin+d*.36,y:.66,dir:d,life:2});}
+ }else if(k===1){
+  const brace=Math.sin(Math.PI*clamp((t-.255)/.235));
+  p.ankle=.72*brace;p.hip=-1.05*brace;
+  p.grasp=.09*Math.sin(Math.PI*clamp(t/.57));p.extend=.18*p.grasp/.09;
+  p.growth=1+1.9*clamp((t-.08)/.17);p.swing=-2.95*clamp(t/.16)+1.55*clamp((t-.26)/.13);
+  if(t>=.38&&closeGap()<1)a.damage();
+  if(t>=.42){p.hide=1-clamp((t-.50)/.08);p.growth=1;p.swing*=1-clamp((t-.43)/.10);}
+ }else if(k===2){
+  const done=tickRoll(a);
+  p.logTilt=clamp(t/.18)*(1-clamp((t-.46-(a.roll.blocked?.10:0))/.18));
+  p.height=.5*fighterHeight[2]*Math.sin(Math.PI*clamp(t/.22));
+  p.logSpin=-d*clamp((t-.22)/.24)*Math.PI*6;
+  p.wake=t>=.22&&t<.46;
+  return done;
+ }else{
+  if(!a.placed){x=limitGround(enemy,d);a.placed=true;}
+  const thrust=clamp(t/.07);
+  p.hitSwirl=t>=.07&&t<.57;
+  p.reach=thrust*(1-clamp((t-.57)/.03));
+  p.pitch=.09*p.reach;p.grasp=.09*p.reach;
+  const beats=clamp((t-.07)/.50)*5;
+  p.beatAngle=.5+.5*Math.cos(beats*2*Math.PI);
+  const completed=Math.min(5,Math.floor(beats+.5));
+  while((a.beats||0)<completed){a.beats=(a.beats||0)+1;if(closeGap()<.40&&active){damage(2,'weak');bursts.push({landmark:"club",age:0,spark:true});}}
+ }
+ return t>=.60;
+}
+
+function batterLandmark(kind){
+ const body=actors[2].parts.find(p=>p.mesh.name==='Body');
+ const axis=vec(1,0,0);
+ function pivot(point,y,angle){
+  const origin=vec(0,y,-.055);
+  return point.sub(origin).applyAxisAngle(axis,angle).add(origin);
+ }
+ if(kind==='toe'){
+  let best=null;
+  for(const toe of body.toes){
+   const point=pivot(toe.clone(),.33,-2.7*body.kick.value);
+   if(!best||point.y>best.y)best=point;
+  }
+  return body.mesh.localToWorld(best);
+ }
+ if(kind==='head'){
+  const point=pivot(body.top.clone(),.31,body.hip.value);
+  return body.mesh.localToWorld(pivot(point,.085,body.ankle.value));
+ }
+ const club=actors[2].parts.find(p=>p.mesh.name==='Club').mesh;
+ return club.localToWorld(tipRest.clone());
+}

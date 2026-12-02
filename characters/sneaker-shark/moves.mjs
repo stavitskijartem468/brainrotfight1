@@ -18,3 +18,12 @@ export function locomotion(axis,facing) {
   if(!axis) return {clip:'Idle',speed:0};
   return {clip:axis*facing>0?'WalkForward':'WalkBackward',speed:axis*(axis*facing>0?.224:.160)/.72};
 }
+
+export const leapBite = {
+  clip:'LeapBite', duration:.60, hit:.32, distance:.54114, reach:.60, level:.45
+};
+
+// Gap is measured between the neutral fighter position and the target before the baked lunge.
+export function startLeapBite() {
+  return startBasic([leapBite],0);
+}

@@ -28,3 +28,4 @@
 - [Укус в прыжке](abilities/LeapBite/)
 - [Удар хвостом в стойке](abilities/HandstandTailStrike/)
 - [Тройной удар с разворотом](abilities/TripleSpinRush/)
+- [Двойной удар в сальто](abilities/TwistFlipKick/)

@@ -55,3 +55,26 @@ export function startTripleSpinRush() {
     return { clip: tripleSpinRush.clip, time: elapsed, done: elapsed >= tripleSpinRush.duration - 1e-8 };
   };
 }
+
+export const twistFlipKick = {
+  clip: 'TwistFlipKick',
+  duration: .60,
+  distance: .54114,
+  strikes: [
+    { time: .135, paws: 'front' },
+    { time: .398, paws: 'rear' }
+  ]
+};
+
+export function startTwistFlipKick() {
+  let elapsed = 0;
+  let nextStrike = 0;
+  return (dt, onStrike) => {
+    elapsed = Math.min(twistFlipKick.duration, elapsed + Math.max(0, dt));
+    while (nextStrike < twistFlipKick.strikes.length &&
+           twistFlipKick.strikes[nextStrike].time <= elapsed + 1e-8) {
+      onStrike(twistFlipKick.strikes[nextStrike++]);
+    }
+    return { clip: twistFlipKick.clip, time: elapsed, done: elapsed >= twistFlipKick.duration - 1e-8 };
+  };
+}

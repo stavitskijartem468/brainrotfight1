@@ -11,14 +11,36 @@ export const moves = [
   { clip:'LowBrush', duration:.24, hit:.105, reach:.20, level:.18, damage:3 },
   { clip:'Battement', duration:.25, hit:.115, reach:.29, level:.34, damage:3 }
 ];
-export const specials = [];
+export const specials = [{
+  clip: 'FiveTurnKick',
+  asset: 'abilities/FiveTurnKick/FiveTurnKick.glb',
+  duration: 1.6,
+  hits: [.354, .614, .874, 1.134, 1.394],
+  reach: .46,
+  level: .46,
+  damage: 3
+}];
 
 function attack(table,index) {
   const update = startBasic(table,index);
   return (dt,gap,bottom,top,onHit) => update(dt,gap,bottom,top,() => onHit(table[index].damage,'weak'));
 }
 export function startNormal(index) { return attack(moves,index); }
-export function startSpecial(index) { return null; }
+export function startSpecial(index) {
+  const move = specials[index];
+  if (!move) return null;
+  let time = 0;
+  let nextHit = 0;
+  return (dt, gap, bottom, top, onHit) => {
+    time = Math.min(move.duration, time + Math.max(0, dt));
+    while (nextHit < move.hits.length && move.hits[nextHit] <= time) {
+      nextHit++;
+      if (gap >= -.2 && gap <= move.reach && bottom <= move.level && top >= move.level)
+        onHit(move.damage, 'weak');
+    }
+    return { clip: move.clip, time, done: time >= move.duration };
+  };
+}
 export function locomotion(axis,facing) {
   const clip = !axis ? 'Idle' : axis*facing>0 ? 'WalkForward' : 'WalkBackward';
   return { clip, speed:axis*.18/.72 };

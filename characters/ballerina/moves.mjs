@@ -19,6 +19,14 @@ export const specials = [{
   reach: .46,
   level: .46,
   damage: 3
+}, {
+  clip: 'CupSideLeap',
+  asset: 'abilities/CupSideLeap/CupSideLeap.glb',
+  duration: .72,
+  hits: [.45],
+  reach: .52,
+  level: .87,
+  damage: 3
 }];
 
 function attack(table,index) {

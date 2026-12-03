@@ -22,8 +22,8 @@ export const specials = [{
 }, {
   clip: 'CupSideLeap',
   asset: 'abilities/CupSideLeap/CupSideLeap.glb',
-  duration: .72,
-  hits: [.45],
+  duration: .7557142857,
+  hits: [.4714285714],
   reach: .52,
   level: .87,
   damage: 3

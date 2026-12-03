@@ -21,7 +21,7 @@
 | Попадание | [Сильное попадание](abilities/HitStrong/) | `HitStrong` |
 | Сбивание с ног | [Переброс](abilities/ThrownOver/) | `ThrownOver` |
 
-**Способность 1** · [Пять оборотов с ударом ногой](abilities/FiveTurnKick/) · [Видео сбоку](abilities/FiveTurnKick/Preview.mp4)
+**Способность 1** · [Три гран жете](abilities/TripleJete/) · [Видео сбоку](abilities/TripleJete/Preview.mp4)
 
 **Способность 2** · [Прыжок с ударом чашкой](abilities/CupSideLeap/)
 

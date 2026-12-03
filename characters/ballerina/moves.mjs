@@ -1,3 +1,4 @@
+import {startTripleJete} from './abilities/TripleJete/triple.mjs';
 import {startSwarm} from './abilities/ButterflySwarm/swarm.mjs';
 import { startBasic } from '../basic-attack.mjs';
 export { gamepadButtons } from '../basic-attack.mjs';
@@ -13,13 +14,8 @@ export const moves = [
   { clip:'Battement', duration:.25, hit:.115, reach:.29, level:.34, damage:3 }
 ];
 export const specials = [{
-  clip: 'FiveTurnKick',
-  asset: 'abilities/FiveTurnKick/FiveTurnKick.glb',
-  duration: 1.6,
-  hits: [.354, .614, .874, 1.134, 1.394],
-  reach: .46,
-  level: .46,
-  damage: 3
+  clip:'TripleJete', asset:'abilities/TripleJete/TripleJete.glb',
+  duration:1.80, hits:[.315,.915,1.515], damage:3
 }, {
   clip: 'CupSideLeap',
   asset: 'abilities/CupSideLeap/CupSideLeap.glb',
@@ -37,6 +33,7 @@ function attack(table,index) {
 }
 export function startNormal(index) { return attack(moves,index); }
 export function startSpecial(index) {
+  if (index === 0) return startTripleJete();
   if (index === 2) return startSwarm();
   const move = specials[index];
   if (!move) return null;

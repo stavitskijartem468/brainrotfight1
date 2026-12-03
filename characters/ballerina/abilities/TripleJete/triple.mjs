@@ -8,7 +8,9 @@ export function startTripleJete() {
   function position(t) {
     const step = Math.min(2, Math.floor(t/.60));
     const progress = ease((t-step*.60-.13)/.37);
-    return stride*(step === 0 ? progress : 1+returnDirection*(step-1+progress));
+    if (step === 0) return stride * progress;
+    if (step === 1) return stride * (1 + returnDirection * progress);
+    return stride * (1 + returnDirection + progress);
   }
   return (dt,gap,bottom,top,onHit) => {
     const previous = time;
@@ -19,12 +21,12 @@ export function startTripleJete() {
       returnDirection = opponent >= stride ? -1 : 1;
     for (const [i,contact] of [.315,.915,1.515].entries()) {
       if (previous < contact && time >= contact) {
-        const distance = (opponent-position(contact))*(i ? returnDirection : 1);
+        const distance = (opponent-position(contact))*(i === 1 ? returnDirection : 1);
         if (distance >= -.10 && distance <= .52 && bottom <= 1.05 && top >= .82)
           onHit(3,'weak');
       }
     }
-    const yaw = returnDirection < 0 ? Math.PI*ease((time-.50)/.22) : 0;
+    const yaw = returnDirection < 0 ? Math.PI*(ease((time-.50)/.22) - ease((time-1.10)/.22)) : 0;
     return {clip:'TripleJete',time,done:time>=1.80,deltaZ:position(time)-origin,yaw};
   };
 }

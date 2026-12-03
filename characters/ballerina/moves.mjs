@@ -1,3 +1,4 @@
+import {startSwarm} from './abilities/ButterflySwarm/swarm.mjs';
 import { startBasic } from '../basic-attack.mjs';
 export { gamepadButtons } from '../basic-attack.mjs';
 export { createVerticalMovement, verticalInput } from '../vertical-movement.mjs';
@@ -27,6 +28,7 @@ export const specials = [{
   reach: .52,
   level: .87,
   damage: 3
+}, { clip:'ButterflySwarm', asset:'abilities/ButterflySwarm/ButterflySwarm.glb', duration:.70, release:.32, damage:3
 }];
 
 function attack(table,index) {
@@ -35,6 +37,7 @@ function attack(table,index) {
 }
 export function startNormal(index) { return attack(moves,index); }
 export function startSpecial(index) {
+  if (index === 2) return startSwarm();
   const move = specials[index];
   if (!move) return null;
   let time = 0;

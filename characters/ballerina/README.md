@@ -24,3 +24,5 @@
 **Способность 1** · [Пять оборотов с ударом ногой](abilities/FiveTurnKick/) · [Видео сбоку](abilities/FiveTurnKick/Preview.mp4)
 
 **Способность 2** · [Прыжок с ударом чашкой](abilities/CupSideLeap/)
+
+**Способность 3** · [Танец бабочек](abilities/ButterflySwarm/)

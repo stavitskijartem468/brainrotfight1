@@ -234,15 +234,20 @@ function tickBatter(a,dt){
   p.wake=t>=.22&&t<.46;
   return done;
  }else{
-  if(!a.placed){x=limitGround(enemy,d);a.placed=true;}
-  const thrust=clamp(t/.07);
-  p.hitSwirl=t>=.07&&t<.57;
-  p.reach=thrust*(1-clamp((t-.57)/.03));
-  p.pitch=.09*p.reach;p.grasp=.09*p.reach;
-  const beats=clamp((t-.07)/.50)*5;
-  p.beatAngle=.5+.5*Math.cos(beats*2*Math.PI);
-  const completed=Math.min(5,Math.floor(beats+.5));
-  while((a.beats||0)<completed){a.beats=(a.beats||0)+1;if(closeGap()<.40&&active){damage(2,'weak');bursts.push({landmark:"club",age:0,spark:true});}}
+  const wind=THREE.MathUtils.smoothstep(t,0,.18);
+  const turns=5*clamp((t-.18)/1.50);
+  const recover=THREE.MathUtils.smoothstep(t,1.68,1.82);
+  const step=turns-(a.turns||0);
+  x=limitGround(x+d*.20*fighterHeight[2]*step,d);
+  a.turns=turns;
+  p.stride=-.55*wind*(1-clamp(turns));
+  p.squat=.38*wind*(1-recover);
+  p.reach=.85*wind*(1-recover);
+  p.sideArc=1.5*wind*(1-clamp(turns*3));
+  p.yaw=d*2*Math.PI*turns;
+  p.growth=1+(turns/5)*(1-recover);
+  if(recover>=1)delete p.sideArc;
+  return t>=1.82;
  }
  return t>=.60;
 }
@@ -268,4 +273,37 @@ function batterLandmark(kind){
  }
  const club=actors[2].parts.find(p=>p.mesh.name==='Club').mesh;
  return club.localToWorld(tipRest.clone());
+}
+
+function checkSpinningClub(a){
+ if(!(a.turns>0)||a.t>1.68)return;
+ const turn=Math.min(4,Math.floor(a.turns));
+ const club=actors[2].parts.find(p=>p.mesh.name==='Club').mesh;
+ const grip=club.localToWorld(handRest.clone()),tip=club.localToWorld(tipRest.clone());
+ const previous=a.lastClub||{grip,tip};
+ a.lastClub={grip,tip};
+ if(a.hitTurn===turn)return;
+ const target=actors[opponentId()],line=new THREE.Line3(),nearest=new THREE.Vector3();
+ const radius=.035*batterScale*a.pose.growth;
+ target.root.updateMatrixWorld(true);
+ let contact;
+ target.root.traverse(mesh=>{
+  if(!mesh.isMesh||contact)return;
+  const pos=mesh.geometry.attributes.position;
+  for(let i=0;i<pos.count&&!contact;i+=Math.max(1,Math.floor(pos.count/1800))){
+   const point=surfacePoint(target,mesh,i);
+   for(let j=0;j<=6;j++){
+    line.start.lerpVectors(previous.grip,grip,j/6);
+    line.end.lerpVectors(previous.tip,tip,j/6);
+    if(line.closestPointToPoint(point,true,nearest).distanceToSquared(point)<=radius*radius){
+     contact={point,anchor:{actor:target,mesh,index:i}};break;
+    }
+   }
+  }
+ });
+ if(contact){
+  a.hitTurn=turn;
+  bursts.push({...contact.point,anchor:contact.anchor,spark:true,age:0});
+  damage(2,'weak');
+ }
 }

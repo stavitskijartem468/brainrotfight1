@@ -223,6 +223,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
   }
  }
  if(active&&id===4&&action)poseBallerinaContact(action);
+ if(id===2&&action?.skill&&action.k===3)checkSpinningClub(action);
  if(actors[3].root.visible)poseSharkAttack(actors[3],id===3?action:null,dt);
  renderer3.render(scene3,camera3);
 }

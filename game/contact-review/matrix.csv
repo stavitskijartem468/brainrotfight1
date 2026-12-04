@@ -1,0 +1,49 @@
+﻿group,attacker,ability,target,contact_gap_H,medium_gap_H,far_gap_H,expected_contact,expected_medium,expected_far,motion_after_first,distance_status
+capy-JumpBite-croc,capy,JumpBite,croc,0.02,0.4,2.2,H,H,M,,pilot
+capy-JumpBite-batter,capy,JumpBite,batter,0.02,0.4,2.2,H,H,M,,pilot
+capy-JumpBite-shark,capy,JumpBite,shark,0.02,0.4,2.2,H,H,M,,pilot
+capy-Roll-croc,capy,Roll,croc,0.02,3.8,5,H,H,M,,pilot
+capy-Roll-batter,capy,Roll,batter,0.02,3.8,5,H,H,M,,pilot
+capy-Roll-shark,capy,Roll,shark,0.02,3.8,5,H,H,M,,pilot
+capy-Comet-croc,capy,Comet,croc,0.02,3,7,H,H,M,,requires_range_cap
+capy-Comet-batter,capy,Comet,batter,0.02,3,7,H,H,M,,requires_range_cap
+capy-Comet-shark,capy,Comet,shark,0.02,3,7,H,H,M,,requires_range_cap
+capy-CoconutThrow-croc,capy,CoconutThrow,croc,0.02,12,15,H,H,M,,pilot
+capy-CoconutThrow-batter,capy,CoconutThrow,batter,0.02,12,15,H,H,M,,pilot
+capy-CoconutThrow-shark,capy,CoconutThrow,shark,0.02,12,15,H,H,M,,pilot
+croc-Bite-capy,croc,Bite,capy,0.02,0.9,3,H,H,M,,pilot
+croc-Bite-batter,croc,Bite,batter,0.02,0.9,3,H,H,M,,pilot
+croc-Bite-shark,croc,Bite,shark,0.02,0.9,3,H,H,M,,pilot
+croc-TailStrike-capy,croc,TailStrike,capy,0.02,1.1,4,H,H,M,,pilot
+croc-TailStrike-batter,croc,TailStrike,batter,0.02,1.1,4,H,H,M,,pilot
+croc-TailStrike-shark,croc,TailStrike,shark,0.02,1.1,4,H,H,M,,pilot
+croc-HeavyRocket-capy,croc,HeavyRocket,capy,0.02,8,22,H,H,M,,requires_range_cap
+croc-HeavyRocket-batter,croc,HeavyRocket,batter,0.02,8,22,H,H,M,,requires_range_cap
+croc-HeavyRocket-shark,croc,HeavyRocket,shark,0.02,8,22,H,H,M,,requires_range_cap
+croc-RocketVolley-capy,croc,RocketVolley,capy,0.02,8,22,HHHH,HMMM,MMMM,along / lateral,requires_range_cap
+croc-RocketVolley-batter,croc,RocketVolley,batter,0.02,8,22,HHHH,HMMM,MMMM,along / lateral,requires_range_cap
+croc-RocketVolley-shark,croc,RocketVolley,shark,0.02,8,22,HHHH,HMMM,MMMM,along / lateral,requires_range_cap
+batter-Baseball-capy,batter,Baseball,capy,0.02,10,12,H,H,M,,far_may_exceed_arena
+batter-Baseball-croc,batter,Baseball,croc,0.02,10,12,H,H,M,,far_may_exceed_arena
+batter-Baseball-shark,batter,Baseball,shark,0.02,10,12,H,H,M,,far_may_exceed_arena
+batter-GiantBat-capy,batter,GiantBat,capy,0.02,0.7,2,H,H,M,,pilot
+batter-GiantBat-croc,batter,GiantBat,croc,0.02,0.7,2,H,H,M,,pilot
+batter-GiantBat-shark,batter,GiantBat,shark,0.02,0.7,2,H,H,M,,pilot
+batter-LogRoll-capy,batter,LogRoll,capy,0.02,2.8,4,H,H,M,,pilot
+batter-LogRoll-croc,batter,LogRoll,croc,0.02,2.8,4,H,H,M,,pilot
+batter-LogRoll-shark,batter,LogRoll,shark,0.02,2.8,4,H,H,M,,pilot
+batter-FiveBounces-capy,batter,FiveBounces,capy,0.02,0.65,3,HHHHH,HMMMM,MMMMM,along / lateral,requires_range_cap
+batter-FiveBounces-croc,batter,FiveBounces,croc,0.02,0.65,3,HHHHH,HMMMM,MMMMM,along / lateral,requires_range_cap
+batter-FiveBounces-shark,batter,FiveBounces,shark,0.02,0.65,3,HHHHH,HMMMM,MMMMM,along / lateral,requires_range_cap
+shark-LeapBite-capy,shark,LeapBite,capy,0.02,0.94,2,H,H,M,,pilot
+shark-LeapBite-croc,shark,LeapBite,croc,0.02,0.94,2,H,H,M,,pilot
+shark-LeapBite-batter,shark,LeapBite,batter,0.02,0.94,2,H,H,M,,pilot
+shark-HandstandTailStrike-capy,shark,HandstandTailStrike,capy,0.02,0.95,2,H,H,M,,pilot
+shark-HandstandTailStrike-croc,shark,HandstandTailStrike,croc,0.02,0.95,2,H,H,M,,pilot
+shark-HandstandTailStrike-batter,shark,HandstandTailStrike,batter,0.02,0.95,2,H,H,M,,pilot
+shark-TripleSpinRush-capy,shark,TripleSpinRush,capy,0.02,0.85,3.5,HHH,HMM,MMM,along / lateral,pilot
+shark-TripleSpinRush-croc,shark,TripleSpinRush,croc,0.02,0.85,3.5,HHH,HMM,MMM,along / lateral,pilot
+shark-TripleSpinRush-batter,shark,TripleSpinRush,batter,0.02,0.85,3.5,HHH,HMM,MMM,along / lateral,pilot
+shark-TwistFlipKick-capy,shark,TwistFlipKick,capy,0.02,0.85,2,HH,HM,MM,along / lateral,pilot
+shark-TwistFlipKick-croc,shark,TwistFlipKick,croc,0.02,0.85,2,HH,HM,MM,along / lateral,pilot
+shark-TwistFlipKick-batter,shark,TwistFlipKick,batter,0.02,0.85,2,HH,HM,MM,along / lateral,pilot

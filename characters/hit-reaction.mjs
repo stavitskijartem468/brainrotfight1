@@ -9,7 +9,7 @@ export const hitSpark = {
   texture: new URL('./hit-spark.png', import.meta.url),
   duration: .10,
   // Local GLB coordinates, relative to the neutral fighter origin.
-  anchors: {ballerina:[0,.66,.06], 'sneaker-shark':[0,.32,.17], crocodile:[0,.145,.22], 'coconut-capybara':[0,.47,.29]},
+  anchors: {'cactus-elephant':[0,.34,0], ballerina:[0,.66,.06], 'sneaker-shark':[0,.32,.17], crocodile:[0,.145,.22], 'coconut-capybara':[0,.47,.29]},
   diameter: {weak:1, medium:2, strong:4},
   overlay: true
 };

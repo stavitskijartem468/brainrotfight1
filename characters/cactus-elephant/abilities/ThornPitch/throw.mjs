@@ -1,6 +1,6 @@
 const release = 50 / 60;
 const duration = 1.65;
-const origin = { x: .515683, y: .263125, z: .084286 };
+const origin = { x: .515751, y: .263308, z: .084398 };
 const speed = 2.25;
 
 export function startThornPitch() {
@@ -15,8 +15,8 @@ export function startThornPitch() {
     const previousX = origin.x + speed * Math.max(0, previous - release);
     const x = origin.x + speed * age;
     if (!hit && previous < duration && time >= release &&
-        gap >= previousX - .025 && gap <= x + .058 &&
-        bottom <= height + .02 && top >= height - .02) {
+        gap >= previousX - .043 && gap <= x + .043 &&
+        bottom <= height + .043 && top >= height - .043) {
       hit = true;
       onHit(3, 'weak');
     }

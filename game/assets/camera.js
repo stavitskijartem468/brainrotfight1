@@ -4,6 +4,7 @@ const shotProfiles=[
  [[.20,.12,.005,2,.40],[.20,.12,.010,2,.40],[.20,.10,.016,3,.45],[0,.08,.005,1,.40]]
 ];
 shotProfiles.push([[0,.10,.005,1,.4],[.20,.12,.01,2,.4],[.20,.12,.005,2,.45],[0,.08,.005,1,.4]]);
+shotProfiles.push(shotProfiles[0],shotProfiles[0]);
 const cameraPitch=Math.PI/20;
 let view=null,hitShot=null;
 function impactCamera(fighter,skill,point){
@@ -26,7 +27,7 @@ function updateCamera(w,h,dt){
  const ay=feet(id,a),by=feet(opponentId(),b);
  const top=Math.max(ay+fighterHeight[id],by+fighterHeight[opponentId()]),bottom=Math.min(ay,by);
  const midY=(top+bottom)/2;
- const widths=[capyLength,crocodileLength,.48];
+ const widths=[capyLength,crocodileLength,batterLength,shark.length,ballerinaLength];
  const leftEdge=Math.min(x-widths[id]/2,enemy-widths[opponentId()]/2);
  const rightEdge=Math.max(x+widths[id]/2,enemy+widths[opponentId()]/2);
  const near=(contactSpacing+(capyLength+crocodileLength)/2)/.45;

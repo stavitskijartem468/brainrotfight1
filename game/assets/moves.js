@@ -6,6 +6,8 @@ const skillHits=[
  [{hp:14,reaction:'strong'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'},{hp:2,reaction:'weak'}]
 ];
 skillHits.push([{hp:8,reaction:'weak'},{hp:12,reaction:'medium'},{hp:12,reaction:'medium'},{hp:2,reaction:'weak'}]);
+skillHits.push([{hp:10,reaction:'medium'},{hp:12,reaction:'medium'},{hp:3,reaction:'weak'},{hp:4,reaction:'weak'}]);
+skillHits.push(ballerinaSpecials.map(move=>({hp:move.damage,reaction:"weak"})));
 function damage(amount,reaction){
  if(reaction)beginReaction(opponentId(),reaction);
  if(reaction==='medium'||reaction==='strong')impact=.22;
@@ -20,15 +22,27 @@ function initializeMove(a){
  a.damage=()=>{
   if(a.hit)return;
   a.hit=true;
+  if(id===0&&a.skill&&opponentId()===1&&k<3){
+   a.contactTime=a.t;
+   bursts.push({capyMark:k,dir:a.dir,age:0,spark:true,strong:k!==0,
+    delay:Math.max(0,(k===0?7:k===1?11:12)/24-a.t),duration:(k===0?6:5)/24});
+  }
   if(id===2&&(!a.skill||k===1||k===2)){
    const landmark=a.skill?(k===1?'club':null):['club','club','head','toe'][k];
    bursts.push({landmark,x:a.roll?.flashX??enemy,y:.28,age:0,spark:true,strong:a.skill});
-  }else if(!a.skill)bursts.push({x:enemy-dir*(id===0?crocodileLength:capyLength)/2,
+  }else if(!a.skill&&id!==4)bursts.push({x:enemy-dir*(id===0?crocodileLength:capyLength)/2,
     y:basics[id][k].level,z:0,age:0,spark:true});
+  if(id===4&&a.mark)bursts.push({...a.mark,age:0,spark:true,duration:5/24});
   if(a.skill)impactCamera(id,k,{x:a.roll?.flashX??(enemy-dir*(id===0?crocodileLength:capyLength)*.32),y:fighterHeight[opponentId()]*.55});
   damage(hit.hp,hit.reaction);
  };
+ if(id===4)return;
  if(!a.skill){a.basic=basic_attack.startBasic(basics[id],k);return;}
+ if(id===3){
+  a.sharkSpec=[shark.leapBite,shark.handstandTailStrike,shark.tripleSpinRush,shark.twistFlipKick][k];
+  if(k>=2)a.sequence=k===2?shark.startTripleSpinRush():shark.startTwistFlipKick();
+  return;
+ }
  if(id===2){if(k===2)prepareRoll(a);return;}
  if(!id){
   if(k===1)prepareRoll(a);
@@ -44,7 +58,7 @@ function initializeMove(a){
   launch:(position,j,size)=>{const shot={...position,dir,length:k===2?size:.27,powered:k===3};missiles.push(shot);return shot;},
   setTurbine:(shot,v)=>shot.powered=v,
   moveProjectile:(shot,p,ahead,pitch)=>{Object.assign(shot,p);shot.angle=pitch!=null?-pitch*radians*dir:Math.atan2(-(ahead.y-p.y),(ahead.x-p.x)*dir||.00001)*dir;},
-  explode:(shot,p)=>{missiles=missiles.filter(m=>m!==shot);bursts.push({...p,age:0});if(Math.abs(p.x-enemy)<=capyLength/2){impactCamera(1,k,p);damage(hit.hp,hit.reaction);}}
+  explode:(shot,p)=>{missiles=missiles.filter(m=>m!==shot);bursts.push({...p,age:0});if(Math.abs(p.x-enemy)<=capyLength/2){bursts.push({...p,age:0,spark:true,strong:k===2});impactCamera(1,k,p);damage(hit.hp,hit.reaction);}}
  };
  a.controller=k===2?heavy_rocket.createHeavyRocketAbility(spec_heavy_rocket,{height:.46,length:2.3},adapter):rocket_ability.createRocketAbility(spec_rocket_ability,.48,adapter);
  a.controller.activate(enemy);
@@ -73,9 +87,9 @@ function tickRoll(a){
  const distance=r.travel*Math.min(1,elapsed/duration);
  const endpoint=r.blocked?limitGround(a.origin+a.dir*r.travel,a.dir):a.origin+a.dir*r.travel;
  const movingX=r.blocked?limitGround(a.origin+a.dir*distance,a.dir):a.origin+a.dir*distance;
- if((r.crossed&&distance>=r.contact || r.blocked&&elapsed>=duration) && !a.hit){
+ if((r.crossed&&distance>=r.contact || r.blocked&&elapsed>=(id===0&&opponentId()===1?.20:duration)) && !a.hit){
   const flashX=r.blocked?Math.max(enemy-crocodileLength/2,Math.min(enemy+crocodileLength/2,movingX)):r.flashX;
-  if(id!==2)bursts.push({x:flashX,y:.28,z:0,age:0});
+  if(id!==2&&!(id===0&&opponentId()===1))bursts.push({x:flashX,y:.28,z:0,age:0});
   if(r.crossed){
    r.throwTime=a.t;
    r.throwPose=startSideThrow(a.origin,enemy,fighterHeight[id],fighterHeight[opponentId()],true);
@@ -131,6 +145,93 @@ function shellCheckPose(pose){
 }
 function tickMove(a,dt){
  const k=a.k,t=a.t+=dt,d=a.dir,p=a.pose;
+ if(id===3&&a.skill){
+  const frame=t*24;
+  const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+  const hitFrames=[[7],[8],[4.8,9.6,14.4],[5,20]][k];
+  const stride=shark.length/2;
+  const end=[14,26,20,38][k];
+  const settleStart=[9,16,15,27][k],settlePeak=[11,21,17,31][k];
+  p.recoveryFlex=smooth((frame-settleStart)/(settlePeak-settleStart))*(1-smooth((frame-settlePeak)/(end-settlePeak)));
+  p.clip=a.sharkSpec.clip;
+  p.time=k===2?t*.4:t;
+  if(k===0){
+   p.time=frame<=7?.32*frame/7:.32+.28*Math.min(1,(frame-7)/7);
+   p.jaw=smooth(frame/4)*(1-smooth((frame-5)/2));
+  }
+  if(k===1){
+   p.clip='Idle';p.time=0;
+   const pose=sharkHandstand(frame);
+   p.yaw=d*pose.turn;p.pitch=pose.pitch;p.stand=pose;
+  }
+  if(k===3){
+   const travel=smooth(frame/5);
+   const poseFrame=frame<=5?travel:frame-4;
+   p.flipFrame=poseFrame;
+   const launch=travel,land=1-smooth((poseFrame-17)/7);
+   const flight=Math.max(0,Math.min(1,poseFrame/23));
+   const rotation=poseFrame<=16?.5*smooth((poseFrame-2)/14):.5+.5*smooth((poseFrame-16)/8);
+   p.clip='Idle';p.time=0;
+   p.crouch=(1-launch)*smooth(poseFrame);
+   p.flipBend=(.9+1.4*smooth((poseFrame-2)/4))*land;
+   p.tailLift=smooth((poseFrame-7)/7)*(1-smooth((poseFrame-19)/5));
+   p.curl=smooth((poseFrame-2)/4)*land*(1-p.tailLift);
+   p.yaw=d*(2*Math.PI*rotation-.24*launch*land);
+   p.bank=d*.72*Math.sin(Math.PI*flight);
+   p.pitch=-.29*smooth(poseFrame)*(1-smooth((poseFrame-3)/6))+.25*Math.sin(Math.PI*flight);
+   const rearPass=smooth((poseFrame-7)/9)*(1-smooth((poseFrame-17)/7));
+   p.height=-.24*rearPass+.72*4*flight*(1-flight)+.14*launch*(1-smooth((poseFrame-2)/6));
+   if(frame>=19){
+    const holdFlight=15/23;
+    const holdHeight=.72*4*holdFlight*(1-holdFlight)-.24*smooth(8/9);
+    p.height=holdHeight*(1-smooth((frame-23)/4));
+   }
+   p.takeoffAdvance=shark.length*.20*travel*(1-smooth((poseFrame-4)/10));
+   p.advance=p.takeoffAdvance+.55*rearPass;
+   // The feet touch down on frame 27. Let the body take the weight before
+   // the trailing tail settles and the idle clip resumes at its current phase.
+   const compression=smooth((frame-26)/3)*(1-smooth((frame-29)/7));
+   const overrun=smooth((frame-25)/6)*(1-smooth((frame-31)/7));
+   p.dorsalBend=.62*overrun+.28*compression;
+   p.crouch+=compression;
+   p.yaw+=d*.32*overrun;
+   p.bank+=d*.12*compression;
+   p.pitch+=.16*compression;
+   p.tailFollow=smooth((frame-27)/6)*(1-smooth((frame-33)/5));
+   p.time=Math.max(0,(frame-29)/24);
+
+
+  }
+  if(k===2){
+   const phase=Math.min(1,(t%0.2)/0.2);
+   const beats=Math.min(3,t/.2);
+   const recovery=smooth((t-.60)/.20);
+   const turn=t<.20?smooth(t/.20)*.5:Math.min(2.5,.5+(t-.20)/.20)+.5*recovery;
+   const lift=Math.sin(Math.PI*phase)*(1-recovery);
+   p.clip='Idle';p.time=0;p.yaw=d*turn*2*Math.PI;
+   p.spin=(1-recovery)*smooth(t/.10);
+   const beat=Math.min(2,Math.max(0,Math.round(t/.2)-1));
+   p.support=beat%2?'FrontR':'FrontL';
+   const kickPhase=Math.min(1,Math.abs(t-(beat+1)*.2)/.10);
+   p.extend=(1-smooth(kickPhase))*p.spin;
+   p.hop=t<.115?.15*Math.sin(Math.PI*t/.115):.23*lift;
+   p.bank=d*(beat%2?-1:1)*.38*p.spin;
+   p.pitch=-.64*Math.sin(Math.PI*Math.min(1,t/.12))+.50*p.spin;
+   p.height=.16*lift;
+   x=limitGround(a.origin+d*shark.length*Math.min(3,beats+smooth((t-.60)/.16)),d);
+  }else if(k===3)x=limitGround(a.origin+d*(shark.length*.20*smooth(frame/5)-p.takeoffAdvance),d);
+  else if(k===1)x=frame>=end?(a.standLandingX??a.origin):a.origin;
+  else x=limitGround(a.origin+d*stride*smooth(frame/(k===3?12:k===1?8:7)),d);
+  p.strikeFrame=hitFrames.findIndex((f,i)=>frame>=f-1e-6&&!(a.checked||[]).includes(i));
+  p.frame=frame;
+  return frame>=end;
+
+ }
+ if(id===4){
+  const move=(a.skill?ballerinaSpecials:ballerinaBasics)[k];
+  p.clip=move.clip;p.time=Math.min(t,move.duration);
+  return t>=move.duration;
+ }
  if(id===2)return tickBatter(a,dt);
  if(!a.skill){
   const gap=Math.max(0,Math.abs(enemy-x)-contactSpacing);
@@ -140,24 +241,33 @@ function tickMove(a,dt){
  }
  if(id){
   if(k>=2){a.controller.update(dt);return t>=.61;}
-  const gap=Math.min(.65,Math.max(0,Math.abs(enemy-a.origin)-1));
+  const spec=k?spec_tail_strike:spec_bite;
+  const hitTime=(k?6:4)/24;
+  const poseTime=t<hitTime?t*spec.hit/hitTime:spec.hit+(t-hitTime)*(spec.recoverEnd-spec.hit)/(spec.recoverEnd-hitTime);
+  const target=posedBodyBounds(actors[opponentId()]);
+  const front=d>0?target.min.x:target.max.x;
+  const markX=opponentId()===2?batterLandmark("head").x-d*.045:front+d*.08*(target.max.x-target.min.x);
+  const markY=target.min.y+.53*(target.max.y-target.min.y);
+  const reach=Math.min(.82,Math.max(0,(markX-a.origin)*d-crocodileLength*.43));
+  const pulse=Math.max(0,Math.min(1,poseTime/spec.hit,(spec.recoverEnd-poseTime)/(spec.recoverEnd-spec.hit)));
   if(!k){
-   const b=bite.bitePose(t,.48,{x:gap*d,y:-.18,z:0},spec_bite);
+   const b=bite.bitePose(poseTime,.48,{x:reach*d,y:markY-.57,z:0},spec);
    p.height=b.offset.y;p.weights=b.weights;x=a.origin+b.offset.x;
   }else{
-   const b=tail_strike.tailStrikePose(t,.48,gap,spec_tail_strike);
-   p.height=b.heightOffset;p.bend=b.bendDegrees*radians;p.bank=b.bankDegrees*radians;
+   const b=tail_strike.tailStrikePose(poseTime,.48,reach,spec);
+   p.height=b.heightOffset*(1-pulse)+(markY-.52)*pulse;p.bend=b.bendDegrees*radians;p.bank=b.bankDegrees*radians;
    p.yaw=b.yawDegrees*radians;x=a.origin+d*b.forwardOffset;
   }
-  const spec=k?spec_tail_strike:spec_bite;
-  if(t>=spec.hit&&Math.abs(enemy-x)<contactSpacing+.3)a.damage();return t>=spec.recoverEnd;
+  x=Math.min(8,Math.max(-8,x));
+  a.strike={x:markX,y:markY,pulse,ready:t>=hitTime-1e-7&&t<hitTime+1/24};
+  return t>=spec.recoverEnd;
  }
  if(k===1)return tickRoll(a);
  if(k===2){
   const state=a.comet(dt,targetBox(),a.damage);
   x=Math.max(-8,Math.min(8,state.x));Object.assign(p,state);return state.done;
  }
- if(k===0){p.clip='JumpBite';p.time=t;if(t>=.36&&Math.abs(enemy-a.origin)<2.05)a.damage();if(t>=.60)x=Math.max(-8,Math.min(8,a.origin+d*.36*1.26));return t>=.60;}
+ if(k===0){p.clip='JumpBite';p.time=t;if(t>=7/24&&Math.abs(enemy-a.origin)<2.05)a.damage();if(t>=.60)x=Math.max(-8,Math.min(8,a.origin+d*.36*1.26));return t>=.60;}
  const s=coconutThrow.throwPose(t,a.origin,d);p.clip='CoconutThrow';p.time=t;p.swirl=s.swirl;
  if(s.visible&&!a.released && !s.released)p.coconut={x:a.origin+(s.x-a.origin)*1.26,y:s.height*1.26,z:-d*s.depth*1.26,spin:s.spin};
  if(s.released&&!a.released){
@@ -202,7 +312,7 @@ function effects(g,screen,floor,dt){
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);else drawBall(m);continue;
   }
   if(m.coconut){const old=m.x;m.x+=m.dir*9*dt;m.spin+=18*dt;m.life-=dt;
-   if((enemy-old)*m.dir>=-.5&&(m.x-enemy)*m.dir>=-.5){impactCamera(0,3,m);damage(skillHits[0][3].hp,skillHits[0][3].reaction);m.life=0;}
+   if((enemy-old)*m.dir>=-.5&&(m.x-enemy)*m.dir>=-.5){if(opponentId()===1)bursts.push({capyMark:3,dir:m.dir,age:0,spark:true,delay:Math.max(0,13/24-(action?.t??1)),duration:5/24});impactCamera(0,3,m);damage(skillHits[0][3].hp,skillHits[0][3].reaction);m.life=0;}
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);else nut(m);continue;}
   g.save();g.translate(screen(m.x),project(m.y,m.z));g.rotate(m.angle||0);g.scale(m.dir,1);
   const l=m.length*scale;g.fillStyle='#777b60';g.beginPath();g.moveTo(-l*.5,-l*.09);g.lineTo(l*.28,-l*.09);g.lineTo(l*.54,0);g.lineTo(l*.28,l*.09);g.lineTo(-l*.5,l*.09);g.fill();
@@ -210,8 +320,23 @@ function effects(g,screen,floor,dt){
   if(m.powered){g.fillStyle='#ffae45';g.beginPath();g.moveTo(-l*.5,-l*.07);g.lineTo(-l*.95,0);g.lineTo(-l*.5,l*.07);g.fill();}g.restore();
  }
  for(const b of bursts){
+
+  if(!b.anchor&&b.capyMark!==undefined){
+   const box=posedBodyBounds(actors[1]);
+   const front=b.dir>0?box.min.x:box.max.x;
+   b.x=front+b.dir*(box.max.x-box.min.x)*(b.capyMark===3?.23:.045);
+   b.y=box.min.y+(box.max.y-box.min.y)*(b.capyMark===3?.72:.50);b.z=0;
+  }
   if(b.landmark){Object.assign(b,batterLandmark(b.landmark));delete b.landmark;}
-  const lifetime=b.strong?.21:b.spark?.14:.20;
+  if(b.spark){
+   b.anchor??=attachSpark(b);
+   if(b.anchor){
+    const {actor,mesh,index}=b.anchor;
+    Object.assign(b,surfacePoint(actor,mesh,index));
+   }
+  }
+  if(b.delay>0){b.delay-=dt;if(b.delay>0)continue;}
+  const lifetime=b.duration??(b.strong?.21:b.spark?.14:.20);
   const fade=Math.max(0,1-b.age/lifetime);
   const px=screen(b.x),py=project(b.y,b.z);
   b.age+=dt;
@@ -233,5 +358,5 @@ function effects(g,screen,floor,dt){
   }else g.arc(px,py,scale*(.10+b.age*1.5),0,7);
   g.fill();
  }
- bursts=bursts.filter(b=>b.age<(b.strong?.21:b.spark?.14:.20));
+ bursts=bursts.filter(b=>b.age<(b.duration??(b.strong?.21:b.spark?.14:.20)));
 }

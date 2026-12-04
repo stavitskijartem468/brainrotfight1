@@ -1,5 +1,5 @@
 function opponentId(){return id===0?1:0;}
-const names=['Кокосовая капибара','Крокодил','Боец с битой'], skills=[['Укус в прыжке','Перекат','Комета','Бросок кокоса'],['Укус','Удар хвостом','Тяжёлая ракета','Ракетный залп'],['Подача','Гигантская бита','Бревно','Пять отскоков']], normal=basics.map(list=>list.map(move=>move.name));
+const names=['Кокосовая капибара','Крокодил','Боец с битой','Акула в кроссовках','Балерина'], skills=[['Укус в прыжке','Перекат','Комета','Бросок кокоса'],['Укус','Удар хвостом','Тяжёлая ракета','Ракетный залп'],['Подача','Гигантская бита','Бревно','Пять отскоков'],['Укус в прыжке','Хвост в стойке','Тройной разворот','Двойное сальто'],['Пируэт','Гран жете','Фуэте','Реверанс']], normal=basics.map(list=>list.map(move=>move.name));
 const paths=['013','132','201','320'], figures='□△✕○';
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
 let id=0,x=-2,enemy=2,hp=100,move=0,zone=-1,jump=0,crouch=false,active=false,path='',deadline=0,locked=false,action=null,impact=0,freeze=0,cx=0,scale=80,last=performance.now();
@@ -37,7 +37,7 @@ function highlight(z){
   right.dataset.zone=String(z);
   right.querySelectorAll('span').forEach(el=>el.classList.toggle('current',el.textContent===figures[z]));
 }
-const fighterHeight=[.99,.48,1.10*batterScale];
+const fighterHeight=[.99,.48,1.10*batterScale,shark.height,1.10*1.10*batterScale];
 let vertical=createVerticalMovement(), verticalPose={}, victimPose={}, jumpRequested=false, jumpDirection=0;
 let contactSpacing=(capyLength+crocodileLength)/2-.08*Math.min(capyLength,crocodileLength);
 let upHeld=false,crossLift=0;
@@ -71,7 +71,7 @@ function updateMovement(dt){
  }
  if(verticalPose.done)verticalPose={};
 }
-const hitStates=[null,null,null];
+const hitStates=names.map(()=>null);
 let counterRoll=null;
 function tickCounterRoll(dt){
  if(!counterRoll)return;
@@ -84,7 +84,7 @@ function tickCounterRoll(dt){
   if((enemy-x)*r.side>contactSpacing+.001)return;
   r.hit=true;r.time=0;r.contact=enemy;
   beginReaction(id,'throw');
-  bursts.push({x:x+r.side*batterLength*.35,y:.20,age:0,spark:true,strong:true});
+  bursts.push({receiver:id,x:x+r.side*batterLength*.35,y:.20,age:0,spark:true,strong:true});
  }
  const u=Math.min(1,r.time/.58);
  enemy=r.contact-2*r.side*contactSpacing*u*u*(3-2*u);
@@ -109,7 +109,7 @@ function beginReaction(fighter,strength){
  }
 }
 function tickReactions(dt){
- for(let fighter=0;fighter<3;fighter++){
+ for(let fighter=0;fighter<names.length;fighter++){
   const hit=hitStates[fighter];
   if(!hit)continue;
   const player=fighter===id;
@@ -125,7 +125,7 @@ function tickReactions(dt){
 }
 let readyAt=0;
 let queued=null;
-function start(i){counterRoll=null;throwTest.hidden=i!==2;view=null;hitShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+function start(i){counterRoll=null;throwTest.hidden=i!==2;view=null;hitShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
 function end(win){active=false;menu.style.display='grid';menu.innerHTML='<h1>'+(win?'Победа':'Поражение')+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
@@ -187,12 +187,30 @@ stick(right,{
   onLift(){highlight(-1);if(active&&!playerLocked)settle();locked=false;},
   onCancel(){highlight(-1);if(active)progress('');path='';locked=false;inputStatus.textContent='';}
 });
-function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;
+const crocSlowWindows=[[2,5,.65],[4,8,.65],[9,12,.65],[6,9,.60]];
+function attackDelta(dt){
+ if(!action?.skill||(id!==1&&id!==3))return dt;
+ if(id===3&&action.k===3){
+  let elapsed=0,remaining=dt;
+  for(const [end,speed] of [[1/24,1.69],[2/24,.6*1.69],[6/24,1.2*1.69],[10/24,1.69],[12/24,1.3],[25/24,1],[29/24,1.6]]){
+   const real=Math.min(remaining,Math.max(0,end-action.t-elapsed)/speed);
+   elapsed+=real*speed;remaining-=real;
+  }
+  return elapsed+remaining;
+ }
+ const windows=id===3?[[4,9,.15],[5,8,.60],[2,4,1],[2,6,.60]]:crocSlowWindows;
+ const [first,last,speed]=windows[action.k];
+ const start=(first-1)/24,end=last/24;
+ const before=Math.min(dt,Math.max(0,start-action.t));
+ const slow=Math.min(dt-before,Math.max(0,end-Math.max(start,action.t))/speed);
+ return before+slow*speed+(dt-before-slow);
+}
+function frame(now){let dt=Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=now;
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
 let rise=0;
 if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
-tickCounterRoll(dt);tickReactions(dt);
+dt=attackDelta(dt);tickCounterRoll(dt);tickReactions(dt);
 if(!action&&!playerLocked)updateMovement(dt);
 const attackSide=action?.dir;
 const controlledCross=action?.roll;
@@ -202,7 +220,7 @@ if(attackSide && !controlledCross)x=limitGround(x,attackSide);
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
 let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#142733');sky.addColorStop(.58,'#b88364');sky.addColorStop(.59,'#504244');sky.addColorStop(1,'#17272d');g.fillStyle=sky;g.fillRect(0,0,w,h);
 g.fillStyle='#37404a';for(let j=-12;j<13;j++){let px=screen(j*2.6);g.beginPath();g.moveTo(px-scale*2,h*.60);g.lineTo(px,h*(.28+Math.abs(Math.sin(j))*.17));g.lineTo(px+scale*2,h*.60);g.fill()}
-drawModels(w,h,floor,dt,rise);
+drawModels(w,h,floor,dt,rise,rotorDt);
 effects(g,screen,floor,active?dt:0);
 requestAnimationFrame(frame)}
 menu.textContent='Загрузка бойцов…';

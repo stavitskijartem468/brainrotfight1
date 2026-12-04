@@ -8,33 +8,35 @@ document.body.insertBefore(renderer3.domElement,document.querySelector('header')
 scene3.add(new THREE.HemisphereLight(0xfff3db,0xaabbd0,1.8));
 const sun=new THREE.DirectionalLight(0xffe6c1,1.6);sun.position.set(3,6,5);scene3.add(sun);
 const actors=[], loader=new THREE.GLTFLoader();
-const loaded=Promise.all(['capy','croc','batter'].map(async(name,i)=>{
+const loaded=Promise.all(['capy','croc','batter','shark','ballerina'].map(async(name,i)=>{
  const file=await loader.loadAsync('models/'+name+'.glb');
  const root=new THREE.Group(),pose=new THREE.Group(),model=file.scene;
  root.add(pose);pose.add(model);scene3.add(root);
  const parts=[];
- const bend={value:0},jaws=[];
+ const spine={value:new THREE.Vector4()},jaws=[];
  model.traverse(o=>{
   if(!o.isMesh)return;
   o.frustumCulled=false;
   if(o.morphTargetInfluences)jaws.push(o);
   if(i===2)parts.push(shapeBatter(o));
-  if(i===1 && o.geometry.getAttribute('position')){
+  if(i===1 && o.morphTargetInfluences){
    o.material=o.material.clone();
-   o.material.onBeforeCompile=shader=>{
-    shader.uniforms.tailBend=bend;
-    shader.vertexShader='uniform float tailBend;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-     float depth=-position.z;
-     if(depth>0.16 && abs(tailBend)>0.0001){
-      float a=tailBend*clamp((depth-.16)/.44,0.,1.15);
-      transformed.x=.44*(1.-cos(a))/tailBend+position.x*cos(a);
-      transformed.z=-(.16+.44*sin(a)/tailBend-position.x*sin(a));
-     }`);
-   };
+   installCrocSpine(o.material,spine);
   }
  });
- root.scale.setScalar(i===2?batterScale:i?1.95:1.26);
- actors[i]={root,pose,bend,jaws,parts,mixer:new THREE.AnimationMixer(model),clips:file.animations};
+ if(i===3){
+  const {x,y,z}=shark.bodyScale;
+  root.scale.set(x,y,z);
+ }else root.scale.setScalar(i===4?ballerinaScale:i===2?batterScale:i===1?1.95:1.26);
+ actors[i]={root,pose,spine,spineClock:0,jaws,parts,mixer:new THREE.AnimationMixer(model),clips:file.animations};
+ if(i===3)prepareShark(actors[i],model);
+ if(i===1){
+  const hover=file.animations.find(c=>c.name==='Hover');
+  const shaft=t=>/propeller/i.test(t.name);
+  actors[i].rotors=new THREE.AnimationMixer(model);
+  actors[i].rotors.clipAction(new THREE.AnimationClip('Rotors',hover.duration,hover.tracks.filter(shaft))).play();
+  actors[i].clips=file.animations.map(c=>new THREE.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!shaft(t))));
+ }
 }));
 // Cache silhouette vertices so animated contact can be evaluated on the phone.
 function contactSamples(mesh){
@@ -61,7 +63,7 @@ function posedBodyBounds(actor){
   const samples=mesh.userData.contactSamples??=contactSamples(mesh);
   for(const i of samples){
    contactPoint.fromBufferAttribute(mesh.geometry.attributes.position,i);
-   if(mesh.isSkinnedMesh)mesh.boneTransform(i,contactPoint);
+   if(mesh.isSkinnedMesh)mesh.applyBoneTransform(i,contactPoint);
    box.expandByPoint(contactPoint.applyMatrix4(mesh.matrixWorld));
   }
  });
@@ -81,13 +83,83 @@ function resolvePosedContact(){
  const remaining=excess-Math.abs(x-previous);
  if(remaining>0){enemy=Math.max(-8,Math.min(8,enemy+side*remaining));target.root.position.x=enemy;}
 }
-function drawModels(w,h,floor,dt,playerRise){
- if(actors.filter(Boolean).length!==3)return;
+// Evaluate the same neck/tail arc as the vertex shader at the striking end.
+function crocTip(actor,tail){
+ const mesh=actor.jaws[0],geometry=mesh.geometry,positions=geometry.attributes.position;
+ const key=tail?'tailTip':'noseTip';
+ if(mesh.userData[key]===undefined){
+  let index=0;
+  for(let i=1;i<positions.count;i++)if((positions.getZ(i)-positions.getZ(index))*(tail?-1:1)>0)index=i;
+  mesh.userData[key]=index;
+ }
+ return crocSurfacePoint(actor,mesh.userData[key]);
+}
+function crocSurfacePoint(actor,index){
+ const mesh=actor.jaws[0],geometry=mesh.geometry;
+ const base=new THREE.Vector3().fromBufferAttribute(geometry.attributes.position,index),point=base.clone(),tail=base.z<=0;
+ for(const [j,attr] of (geometry.morphAttributes.position||[]).entries()){
+  const delta=new THREE.Vector3().fromBufferAttribute(attr,index);
+  if(!geometry.morphTargetsRelative)delta.sub(base);
+  point.addScaledVector(delta,mesh.morphTargetInfluences[j]);
+ }
+ const s=actor.spine.value,yaw=tail?s.z:s.x,pitch=tail?s.w:s.y;
+ const magnitude=Math.hypot(yaw,pitch),length=tail?.37:.30,sign=tail?-1:1;
+ if(magnitude>.0001){
+  const axis=new THREE.Vector3(-pitch,yaw,0).divideScalar(magnitude);
+  const pivot=new THREE.Vector3(0,.115,tail?-.16:.155),tangent=new THREE.Vector3(0,0,sign);
+  const along=Math.min(length,Math.max(0,(base.z-pivot.z)*sign)),angle=magnitude*along/length;
+  point.sub(pivot).addScaledVector(tangent,-along).applyAxisAngle(axis,angle).add(pivot)
+   .addScaledVector(tangent,length/magnitude*Math.sin(angle))
+   .addScaledVector(axis.clone().cross(tangent),length/magnitude*(1-Math.cos(angle)));
+ }
+ return mesh.localToWorld(point);
+}
+// Two fighters use skeletal skinning, the others animate their vertices in shaders.
+function surfacePoint(actor,mesh,index){
+ if(actor===actors[1])return crocSurfacePoint(actor,index);
+ const p=new THREE.Vector3().fromBufferAttribute(mesh.geometry.attributes.position,index);
+ if(mesh.isSkinnedMesh)mesh.applyBoneTransform(index,p);
+ if(actor===actors[2]){
+  const body=actor.parts.find(part=>part.mesh===mesh);
+  const y=p.y,leg=mesh.geometry.attributes._rigpart.getZ(index);
+  const axis=new THREE.Vector3(1,0,0);
+  function pivot(height,angle){
+   const origin=new THREE.Vector3(0,height,-.055);
+   p.sub(origin).applyAxisAngle(axis,angle).add(origin);
+  }
+  pivot(.33,-2.7*body.kick.value*Math.max(0,leg)+body.stride.value*leg);
+  pivot(.31,body.hip.value*THREE.MathUtils.smoothstep(y,.22,.37));
+  pivot(.085,body.ankle.value*THREE.MathUtils.smoothstep(y,.04,.16));
+  const lower=THREE.MathUtils.clamp(y-.055,0,.135),upper=THREE.MathUtils.clamp(y-.19,0,.135);
+  p.y+=(lower+upper)*(Math.cos(body.squat.value)-1);
+  p.z+=(lower-upper)*Math.sin(body.squat.value);
+ }
+ return mesh.localToWorld(p);
+}
+function attachSpark(b){
+ const actor=actors[b.receiver??opponentId()];
+ const point=new THREE.Vector3(b.x,b.y,b.z||0);
+ let best=Infinity,anchor;
+ actor.root.traverse(mesh=>{
+  if(!mesh.isMesh||!(mesh.isSkinnedMesh||mesh===actor.jaws[0]||mesh.name==='Body'))return;
+  const g=mesh.geometry,ids=g.index, count=ids?ids.count:g.attributes.position.count;
+  const stride=Math.max(1,Math.floor(count/512));
+  for(let n=0;n<count;n+=stride){
+   const index=ids?ids.getX(n):n;
+   const distance=surfacePoint(actor,mesh,index).distanceToSquared(point);
+   if(distance<best){best=distance;anchor={actor,mesh,index};}
+  }
+ });
+ return anchor;
+}
+function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
+ if(actors.filter(Boolean).length!==names.length)return;
  if(renderer3.domElement.width!==w||renderer3.domElement.height!==h)renderer3.setSize(w,h,false);
  const pitch=cameraPitch,cy=(floor-h/2)/(scale*Math.cos(pitch));
  camera3.position.set(cx,cy+18*Math.sin(pitch),18*Math.cos(pitch));camera3.lookAt(cx,cy,0);
  Object.assign(camera3,{left:-w/2/scale,right:w/2/scale,top:h/2/scale,bottom:-h/2/scale});camera3.updateProjectionMatrix();
  actors.forEach((v,i)=>{
+  if(i===3)resetSharkStand(v);
   const player=i===id,a=player?action:null,state=player?(a?.pose||verticalPose):victimPose;
   v.root.visible=player||i===opponentId();
   if(!v.root.visible)return;
@@ -100,15 +172,10 @@ function drawModels(w,h,floor,dt,playerRise){
    return;
   }
   const facing=state.facing||a?.dir||(player?(Math.sign(enemy-x)||1):(Math.sign(x-enemy)||-1));
-  const clip=state.clip||(i?'Hover':player&&move&&!jump&&!a?(move*facing>0?'WalkForward':'WalkBackward'):'Idle');
+  const clip=state.clip||(i===1?'Hover':player&&move&&!jump&&!a?(move*facing>0?'WalkForward':'WalkBackward'):'Idle');
   if(v.name!==clip){
    v.anim?.stop();v.hover?.stop();v.anim=v.mixer.clipAction(THREE.AnimationClip.findByName(v.clips,clip));v.anim.play();v.name=clip;
-   if(i && ['GroundPress','HalfJump','JumpOver','LowTripStrike','ThrownOver'].includes(clip)){
-    const hover=THREE.AnimationClip.findByName(v.clips,'Hover');
-    const propellers=new THREE.AnimationClip('Propellers',hover.duration,hover.tracks.filter(track=>/propeller/i.test(track.name)));
-    v.propellers??=v.mixer.clipAction(propellers);
-    v.hover=v.propellers.play();
-   }
+
   }
   if(state.time!=null){v.anim.paused=true;v.anim.time=Math.min(state.time,v.anim.getClip().duration-1e-6);v.mixer.update(dt);}else {v.anim.paused=false;v.mixer.update(dt);}
   const reaction=state.clip==='ThrownOver'?null:hitStates[i]?.pose;
@@ -122,14 +189,40 @@ function drawModels(w,h,floor,dt,playerRise){
    v.reaction.time=Math.min(reaction.time,v.reaction.getClip().duration-1e-6);
    v.mixer.update(0);
   }
-  v.root.position.set(player?x:enemy,(i?.32:0)+(player?playerRise:0)+(state.height||0)+(state.heightFraction||0)*fighterHeight[i],0);
+  v.root.position.set(player?x:enemy,(i===1?.32:0)+(player?playerRise:0)+(state.height||0)+(state.heightFraction||0)*fighterHeight[i],0);
   v.root.rotation.y=facing*Math.PI/2;
   v.pose.rotation.order='YXZ';v.pose.rotation.set(state.pitch||0,state.yaw||0,state.bank||0);
 
-  v.bend.value=state.bend||0;
-  if(i && (state.weights||clip==='Hover'))for(const mesh of v.jaws)
+  if(i===1){
+   v.rotors.update(rotorDt);
+   updateCrocSpine(v,clip,state,a,reaction,player&&move&&!a?move*facing:0,reaction?.frozen?0:dt);
+  }
+  if(i===1 && (state.weights||clip==='Hover'))for(const mesh of v.jaws)
    for(let j=0;j<mesh.morphTargetInfluences.length;j++)mesh.morphTargetInfluences[j]=state.weights?.[j]||0;
  });
- if(active&&!counterRoll?.hit&&!(id===2&&verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
+ if(active&&!action?.pose?.stand&&!counterRoll?.hit&&!(id===2&&verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
+ if(active&&id===0&&opponentId()===1&&action?.contactTime!==undefined&&
+    [1,2].includes(action.k)&&action.t<=17/24&&!action.roll?.crossed){
+  const shell=posedBodyBounds(actors[0]),target=posedBodyBounds(actors[1]);
+  const gap=action.dir>0?target.min.x-shell.max.x:shell.min.x-target.max.x;
+  actors[0].root.position.x+=action.dir*Math.min(.65,Math.max(0,gap)+.025);
+ }
+ if(active&&id===1&&action?.strike){
+  const a=action,m=a.strike,v=actors[1],tip=crocTip(v,a.k===1);
+  const tailInRange=a.k===1&&Math.abs(enemy-a.origin)<=contactSpacing+.82;
+  const reach=tailInRange?1.15:.8;
+  const blend=tailInRange&&m.ready?1:m.pulse;
+  const dx=Math.max(-reach,Math.min(reach,m.x-tip.x))*blend;
+  const dy=Math.max(-.45,Math.min(.45,m.y-tip.y))*blend;
+  v.root.position.x=Math.max(-8,Math.min(8,v.root.position.x+dx));
+  v.root.position.y+=dy;
+  const contact=crocTip(v,a.k===1);
+  if(m.ready&&!a.hit&&Math.hypot(contact.x-m.x,contact.y-m.y)<.12){
+   bursts.push({x:contact.x,y:contact.y,z:contact.z,age:0,spark:true,strong:true,duration:5/24});
+   a.damage();
+  }
+ }
+ if(active&&id===4&&action)poseBallerinaContact(action);
+ if(actors[3].root.visible)poseSharkAttack(actors[3],id===3?action:null,dt);
  renderer3.render(scene3,camera3);
 }

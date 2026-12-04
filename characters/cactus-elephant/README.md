@@ -21,3 +21,5 @@
 | Событие | [HitStrong](abilities/HitStrong/) | 0,50 |
 | Сбит с ног | [ThrownOver](abilities/ThrownOver/) | 0,68 |
 | Атакующий при перебросе | [LowTripStrike](abilities/LowTripStrike/) | 0,24 |
+
+**Спецприём 1 — [Бросок колючки](abilities/ThornPitch/)**. Клип `ThornPitch`, контроллер `startThornPitch()`.

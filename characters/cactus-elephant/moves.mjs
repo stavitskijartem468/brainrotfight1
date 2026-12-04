@@ -19,3 +19,5 @@ export function startNormal(index) {
 export function locomotion(axis,facing) {
   return {clip:axis===0?'Idle':axis*facing>0?'WalkForward':'WalkBackward',speed:axis*.40625};
 }
+
+export {startThornPitch} from './abilities/ThornPitch/throw.mjs';

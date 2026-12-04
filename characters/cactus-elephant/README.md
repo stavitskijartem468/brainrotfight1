@@ -25,3 +25,5 @@
 **Спецприём 1 — [Бросок колючки](abilities/ThornPitch/)**. Клип `ThornPitch`, контроллер `startThornPitch()`.
 
 **Спецприём 2 — [Скользящая подсечка](abilities/SandalSlide/)**. Клип `SandalSlide`, контроллер `startSandalSlide()`.
+
+**Спецприём 3 — [Падение на бок](abilities/SideDrop/)**. Клип `SideDrop`, контроллер `startSideDrop()`.

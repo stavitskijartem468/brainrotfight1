@@ -1,4 +1,4 @@
-const landing = .66;
+const landing = .46;
 const length = .930498;
 
 export function startSideDrop() {

@@ -25,6 +25,14 @@ export const specials = [{
   level: .87,
   damage: 3
 }, { clip:'ButterflySwarm', asset:'abilities/ButterflySwarm/ButterflySwarm.glb', duration:.70, release:.32, damage:3
+}, {
+  clip: 'FiveTurnKick',
+  asset: 'abilities/FiveTurnKick/FiveTurnKick.glb',
+  duration: 1.60,
+  hits: [.354, .614, .874, 1.134, 1.394],
+  reach: .46,
+  level: .46,
+  damage: 3
 }];
 
 function attack(table,index) {

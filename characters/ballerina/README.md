@@ -21,8 +21,13 @@
 | Попадание | [Сильное попадание](abilities/HitStrong/) | `HitStrong` |
 | Сбивание с ног | [Переброс](abilities/ThrownOver/) | `ThrownOver` |
 
-**Способность 1** · [Три гран жете](abilities/TripleJete/) · [Видео сбоку](abilities/TripleJete/Preview.mp4)
+## Спецприёмы
 
-**Способность 2** · [Прыжок с ударом чашкой](abilities/CupSideLeap/)
+Каждый спецприём хранится в отдельном GLB. Для подключения загрузите файл из `specials[index].asset` относительно папки балерины, выберите указанный клип и вызовите `startSpecial(index)` из [moves.mjs](moves.mjs).
 
-**Способность 3** · [Танец бабочек](abilities/ButterflySwarm/)
+| Слот | Индекс | Приём | GLB и имя клипа | Видео |
+|---|---|---|---|---|
+| 1 | 0 | [Три гран жете](abilities/TripleJete/) | [TripleJete](abilities/TripleJete/TripleJete.glb) | [MP4](abilities/TripleJete/Preview.mp4) |
+| 2 | 1 | [Прыжок с ударом чашкой](abilities/CupSideLeap/) | [CupSideLeap](abilities/CupSideLeap/CupSideLeap.glb) | [MP4](abilities/CupSideLeap/Preview.mp4) |
+| 3 | 2 | [Танец бабочек](abilities/ButterflySwarm/) | [ButterflySwarm](abilities/ButterflySwarm/ButterflySwarm.glb) | [MP4](abilities/ButterflySwarm/Preview.mp4) |
+| 4 | 3 | [Пять оборотов с ударом ногой](abilities/FiveTurnKick/) | [FiveTurnKick](abilities/FiveTurnKick/FiveTurnKick.glb) | [MP4](abilities/FiveTurnKick/Preview.mp4) |

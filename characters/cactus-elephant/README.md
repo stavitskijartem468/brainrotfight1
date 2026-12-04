@@ -23,3 +23,5 @@
 | Атакующий при перебросе | [LowTripStrike](abilities/LowTripStrike/) | 0,24 |
 
 **Спецприём 1 — [Бросок колючки](abilities/ThornPitch/)**. Клип `ThornPitch`, контроллер `startThornPitch()`.
+
+**Спецприём 2 — [Скользящая подсечка](abilities/SandalSlide/)**. Клип `SandalSlide`, контроллер `startSandalSlide()`.

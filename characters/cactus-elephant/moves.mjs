@@ -21,3 +21,5 @@ export function locomotion(axis,facing) {
 }
 
 export {startThornPitch} from './abilities/ThornPitch/throw.mjs';
+
+export {startSandalSlide} from './abilities/SandalSlide/slide.mjs';

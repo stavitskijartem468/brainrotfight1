@@ -55,3 +55,7 @@
 | HitStrong | [Файлы](characters/coconut-capybara/abilities/hit-strong/) | [Файлы](characters/crocodile/abilities/hit-strong/) |
 
 Реакции проигрываются поверх основной позы на отдельном узле Hit reaction pivot. При новом попадании завершите предыдущую реакцию и запустите новую от текущей координаты бойца. Экспортированные клипы обоих бойцов проверены покадровым проигрыванием в пустой сцене Blender.
+
+## Слон-кактус
+
+[Движения, ввод и тайминги](characters/cactus-elephant/README.md) · [Сводное видео](characters/cactus-elephant/Movements.mp4)

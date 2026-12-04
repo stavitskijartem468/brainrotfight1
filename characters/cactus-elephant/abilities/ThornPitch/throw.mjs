@@ -1,6 +1,6 @@
 const release = 50 / 60;
 const duration = 1.65;
-const origin = { x: .515751, y: .263308, z: .084398 };
+const origin = { x: .514847, y: .262331, z: .084831 };
 const speed = 2.25;
 
 export function startThornPitch() {

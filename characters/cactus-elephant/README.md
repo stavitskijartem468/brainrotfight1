@@ -27,3 +27,5 @@
 **Спецприём 2 — [Скользящая подсечка](abilities/SandalSlide/)**. Клип `SandalSlide`, контроллер `startSandalSlide()`.
 
 **Спецприём 3 — [Падение на бок](abilities/SideDrop/)**. Клип `SideDrop`, контроллер `startSideDrop()`.
+
+**Спецприём 4 — [Цветение кактуса](abilities/CactusBloom/)**. Клип `CactusBloom`, контроллер `startCactusBloom()`.

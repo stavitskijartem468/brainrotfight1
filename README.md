@@ -59,3 +59,7 @@
 ## Слон-кактус
 
 [Движения, ввод и тайминги](characters/cactus-elephant/README.md) · [Сводное видео](characters/cactus-elephant/Movements.mp4)
+
+## Медведь-рыба
+
+[Мобильная модель, движения и разметка](characters/fish-bear/README.md)

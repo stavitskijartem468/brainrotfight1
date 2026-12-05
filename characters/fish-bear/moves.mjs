@@ -6,17 +6,17 @@ export {startHitReaction, hitSpark} from '../hit-reaction.mjs';
 export const model = new URL('./FishBear.glb', import.meta.url);
 export const height = .976;
 export const moves = [
-  ['TailSlap',22,11,.26,.51,'TailFin',[-.16,-.05,.05]],
-  ['HeadRam',16,7,.18,.76,'Head',[.27,.14,0]],
-  ['PawStrike',17,8,.20,.51,'NearPaw',[.04,-.15,.035]],
-  ['BellyShove',20,9,.16,.44,'Belly',[.21,-.03,0]]
+  ['TailSlap',22,11,.26,0.521,'TailFin',[-0.1345,-0.0179,0.1411]],
+  ['HeadRam',16,7,.18,0.63,'Head',[0.1894,0.0635,-0.1514]],
+  ['PawStrike',17,8,.20,0.677,'NearPaw',[0.0717,-0.086,0.0675]],
+  ['BellyShove',20,9,.16,0.354,'Belly',[0.1392,-0.0748,-0.0398]]
 ].map(([clip,end,contact,reach,level,bone,offset]) => ({
   clip,duration:end/50,hit:contact/50,reach,level,bone,offset
 }));
 export function startNormal(index) {
   const update=startBasic(moves,index);
   return (dt,gap,bottom,top,onHit) => update(dt,gap,bottom,top,() =>
-    onHit(3,'weak',{bone:'Belly',offset:[.16,.02,0],duration:.10}));
+    onHit(3,'weak',{bone:'Belly',offset:[.139,-.075,-.04],duration:.10}));
 }
 export function locomotion(axis,facing) {
   if (!axis) return {clip:'Idle',speed:0};

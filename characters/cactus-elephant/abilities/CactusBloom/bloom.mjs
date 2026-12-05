@@ -8,7 +8,7 @@ export function startCactusBloom() {
   const spent = new Set();
   return (dt, gap, bottom, top, onHit) => {
     const previous = time;
-    time = Math.min(1.85, time + Math.max(0, dt));
+    time = Math.min(.94, time + Math.max(0, dt));
     for (let i = 0; i < 3; i++) {
       const start = first + .26 * i / speed;
       const left = .54 + width * i;
@@ -28,6 +28,6 @@ export function startCactusBloom() {
       spent.add(i);
       onHit(3, 'weak', {direction:'up', index:i});
     }
-    return {clip:'CactusBloom', time, done:time >= 1.85};
+    return {clip:'CactusBloom', time, done:time >= .94};
   };
 }

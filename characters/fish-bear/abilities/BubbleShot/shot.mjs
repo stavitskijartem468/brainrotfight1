@@ -2,7 +2,7 @@
 const release = 24 / 50;
 const end = 80 / 50;
 const mouthX = .18681545;
-const mouthY = .73025038;
+const mouthY = .70319956;
 const speed = 1.62;
 
 export function startBubbleShot() {

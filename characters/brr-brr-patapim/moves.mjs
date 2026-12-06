@@ -55,3 +55,4 @@ export function startFall(x,lift,velocity=0,fighterHeight=height) {
       x:x+velocity*air,lift:Math.max(0,lift-7.4*fighterHeight*air*air),done:recovery>=.14};
   };
 }
+export {startRootStomp} from './abilities/RootStomp/stomp.mjs';

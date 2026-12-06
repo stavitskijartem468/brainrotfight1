@@ -5,7 +5,7 @@ export function startVineWhip() {
     const previous = time;
     time = Math.min(44 / 50, time + Math.max(0, dt));
     if (!hit && previous < 25 / 50 && time >= 22 / 50 &&
-        gap >= 0 && gap <= 1.04 && bottom <= .79 && top >= .53) {
+        gap >= 0 && gap <= 2.08 && bottom <= .79 && top >= .53) {
       hit = true;
       onHit(3, 'weak');
     }

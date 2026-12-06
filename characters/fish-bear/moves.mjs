@@ -61,3 +61,5 @@ export {startBubbleShot} from './abilities/BubbleShot/shot.mjs';
 export {startPawTailSpin} from './abilities/PawTailSpin/spin.mjs';
 
 export {startSwimDive} from './abilities/SwimDive/dive.mjs';
+
+export {startTailSpringKick} from './abilities/TailSpringKick/kick.mjs';

@@ -56,3 +56,4 @@ export function startFall(x,lift,velocity=0,fighterHeight=height) {
   };
 }
 export {startRootStomp} from './abilities/RootStomp/stomp.mjs';
+export {startVineWhip} from './abilities/VineWhip/whip.mjs';

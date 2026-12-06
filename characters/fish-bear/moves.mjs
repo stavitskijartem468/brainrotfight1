@@ -59,3 +59,5 @@ export function startFall(x,lift,velocity=0,fighterHeight=height) {
 export {startBubbleShot} from './abilities/BubbleShot/shot.mjs';
 
 export {startPawTailSpin} from './abilities/PawTailSpin/spin.mjs';
+
+export {startSwimDive} from './abilities/SwimDive/dive.mjs';

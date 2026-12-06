@@ -4,12 +4,12 @@ export {gamepadButtons} from '../basic-attack.mjs';
 export {verticalInput} from '../vertical-movement.mjs';
 export {startHitReaction, hitSpark} from '../hit-reaction.mjs';
 export const model = new URL('./BrrBrrPatapim.glb', import.meta.url);
-export const height = 0.96252;
+export const height = 0.96348;
 export const moves = [
   ['BranchJab',16,7,.11,.553,'NearHand',[.008,-.098,.010]],
   ['RootUppercut',19,9,.09,.633,'FarHand',[.012,-.094,-.012]],
   ['LowSweep',20,10,.22,.159,'NearToes',[.13,-.018,.012]],
-  ['SolePush',22,11,.36,.387,'FarToes',[.13,-.018,-.012]]
+  ['SolePush',22,11,.36,.385,'FarToes',[.13,-.018,-.012]]
 ].map(([clip,end,contact,reach,level,bone,offset]) => ({
   clip,duration:end/50,hit:contact/50,reach,level,bone,offset
 }));

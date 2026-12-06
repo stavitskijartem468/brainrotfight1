@@ -1,7 +1,7 @@
 // Contact positions in fighter-local units, with +X facing the opponent.
 const contacts = [
   {time:12/50, x:.9120, y:.8015, radius:.055},
-  {time:23/50, x:1.5017, y:.4242, radius:.085}
+  {time:23/50, x:1.5017, y:.4073, radius:.085}
 ];
 
 export function startPawTailSpin() {

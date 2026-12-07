@@ -218,8 +218,7 @@ if(action && tickMove(action,dt)){action=null;if(queued&&active){launch(queued);
 if(attackSide && !controlledCross)x=limitGround(x,attackSide);
 }
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
-let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#142733');sky.addColorStop(.58,'#b88364');sky.addColorStop(.59,'#504244');sky.addColorStop(1,'#17272d');g.fillStyle=sky;g.fillRect(0,0,w,h);
-g.fillStyle='#37404a';for(let j=-12;j<13;j++){let px=screen(j*2.6);g.beginPath();g.moveTo(px-scale*2,h*.60);g.lineTo(px,h*(.28+Math.abs(Math.sin(j))*.17));g.lineTo(px+scale*2,h*.60);g.fill()}
+drawRooftop(g,w,h,floor,cx,scale,cameraPitch);
 drawModels(w,h,floor,dt,rise,rotorDt);
 effects(g,screen,floor,active?dt:0);
 requestAnimationFrame(frame)}

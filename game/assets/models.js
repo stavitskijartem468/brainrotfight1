@@ -62,7 +62,19 @@ function posedBodyBounds(actor){
   if(!mesh.isMesh||['Club','BatArm','FreeArm'].includes(mesh.name))return;
   const samples=mesh.userData.contactSamples??=contactSamples(mesh);
   for(const i of samples){
+   if ((actor===actors[1] && mesh===actor.jaws[0]) ||
+       (actor===actors[2] && mesh.name==='Body')) {
+    box.expandByPoint(surfacePoint(actor,mesh,i));
+    continue;
+   }
    contactPoint.fromBufferAttribute(mesh.geometry.attributes.position,i);
+   for(const [k,morph] of (mesh.geometry.morphAttributes.position||[]).entries()){
+    const weight=mesh.morphTargetInfluences?.[k]||0;
+    if(!weight)continue;
+    const delta=new THREE.Vector3().fromBufferAttribute(morph,i);
+    if(!mesh.geometry.morphTargetsRelative)delta.sub(new THREE.Vector3().fromBufferAttribute(mesh.geometry.attributes.position,i));
+    contactPoint.addScaledVector(delta,weight);
+   }
    if(mesh.isSkinnedMesh)mesh.applyBoneTransform(i,contactPoint);
    box.expandByPoint(contactPoint.applyMatrix4(mesh.matrixWorld));
   }

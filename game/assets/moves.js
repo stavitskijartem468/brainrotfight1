@@ -372,9 +372,18 @@ function effects(g,screen,floor,dt){
   if(m.baseball){
    const old=m.x;m.x+=m.dir*8*Math.min(dt,m.life);m.life-=dt;
    const box=posedBodyBounds(actors[opponentId()]);
-   const crossed=Math.max(old,m.x)>=box.min.x&&Math.min(old,m.x)<=box.max.x;
-   const pressed=victimPose.clip==='GroundPress'&&victimPose.time>=.16-1e-6;
-   if(crossed&&!m.passed){m.passed=true;if(!pressed){bursts.push({x:THREE.MathUtils.clamp(m.x,box.min.x,box.max.x),y:m.y,age:0,spark:true});impactCamera(2,0,m);damage(8,'weak');m.life=0;}}
+   const radius=.075;
+   const nearEdge=m.dir>0?box.min.x-radius:box.max.x+radius;
+   const impactX=m.dir>0?Math.max(old,nearEdge):Math.min(old,nearEdge);
+   const intersects=impactX*m.dir<=m.x*m.dir &&
+     impactX*m.dir<=(m.dir>0?box.max.x+radius:-box.min.x+radius) &&
+     m.y+radius>=box.min.y && m.y-radius<=box.max.y;
+   if(intersects){
+    const contact={x:THREE.MathUtils.clamp(impactX,box.min.x,box.max.x),
+      y:THREE.MathUtils.clamp(m.y,box.min.y,box.max.y)};
+    bursts.push({...contact,age:0,spark:true});
+    impactCamera(2,0,contact);damage(8,'weak');m.life=0;
+   }
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);else drawBall(m);continue;
   }
   if(m.coconut){const old=m.x;m.x+=m.dir*9*Math.min(dt,m.life);m.spin+=18*dt;m.life-=dt;

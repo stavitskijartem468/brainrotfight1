@@ -26,15 +26,13 @@ const crocLowTop=.18, crocSalvoTop=.12;
 function crocFeet(p,height){return (p.heightFraction||0)+(p.height||0)/height;}
 const arenaLines={low:.31,middle:.58,high:.85};
 function receiverAbove(line){
- const pose=victimPose,i=opponentId();
- if(pose.clip==='HalfJump'){
-  const base=i===1?.42:0,u=THREE.MathUtils.clamp((pose.time-.12)/.36,0,1);
-  return base+(arenaGridHeight*arenaLines.middle-base)/.86*4*u*(1-u)>arenaGridHeight*arenaLines[line];
- }
- return posedBodyBounds(actors[i]).min.y>arenaGridHeight*arenaLines[line];
+ return posedBodyBounds(actors[opponentId()]).min.y > arenaGridHeight*arenaLines[line];
 }
-function crocMeleeDodged(k,p,height){
- return k===0?receiverAbove('middle'):p.clip==='GroundPress'&&p.time>=.16-1e-6;
+function receiverBelow(height){
+ return posedBodyBounds(actors[opponentId()]).max.y < height;
+}
+function crocMeleeDodged(k){
+ return k===0 ? receiverAbove('middle') : receiverBelow(arenaGridHeight*arenaLines.middle);
 }
 function initializeMove(a){
  const k=a.k,dir=a.dir,start=a.origin;
@@ -359,7 +357,7 @@ function effects(g,screen,floor,dt){
    const old=m.x,step=Math.min(dt,m.life);m.age+=step;m.life-=step;m.x+=m.dir*2.1*ballerinaScale*step;
    const box=posedBodyBounds(actors[opponentId()]);
    const crossing=Math.max(old,m.x)>=box.min.x&&Math.min(old,m.x)<=box.max.x;
-   if(crossing&&victimPose.clip!=='GroundPress'&&m.y>=box.min.y&&m.y<=box.max.y){
+   if(crossing&&m.y+.11*ballerinaScale>=box.min.y&&m.y-.11*ballerinaScale<=box.max.y){
     bursts.push({x:m.x,y:m.y,z:0,spark:true,age:0});impactCamera(4,2,{x:m.x,y:m.y});damage(ballerinaSpecials[2].damage,'weak');m.life=0;
    }
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);
@@ -389,8 +387,7 @@ function effects(g,screen,floor,dt){
   if(m.coconut){const old=m.x;m.x+=m.dir*9*Math.min(dt,m.life);m.spin+=18*dt;m.life-=dt;
    const box=posedBodyBounds(actors[opponentId()]);
    const crossed=Math.max(old,m.x)+.14>=box.min.x&&Math.min(old,m.x)-.14<=box.max.x;
-   const pressed=victimPose.clip==='GroundPress'&&victimPose.time>=.16-1e-6;
-   if(crossed&&!m.passed){m.passed=true;if(!pressed){if(opponentId()===1)bursts.push({capyMark:3,dir:m.dir,age:0,spark:true,delay:Math.max(0,13/24-(action?.t??1)),duration:5/24});impactCamera(0,3,m);damage(skillHits[0][3].hp,skillHits[0][3].reaction);m.life=0;}}
+   if(crossed&&m.y+.14>=box.min.y&&m.y-.14<=box.max.y){if(opponentId()===1)bursts.push({capyMark:3,dir:m.dir,age:0,spark:true,delay:Math.max(0,13/24-(action?.t??1)),duration:5/24});impactCamera(0,3,m);damage(skillHits[0][3].hp,skillHits[0][3].reaction);m.life=0;}
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);else nut(m);continue;}
   g.save();g.translate(screen(m.x),project(m.y,m.z));g.rotate(m.angle||0);g.scale(m.dir,1);
   const l=m.length*scale;g.fillStyle='#777b60';g.beginPath();g.moveTo(-l*.5,-l*.09);g.lineTo(l*.28,-l*.09);g.lineTo(l*.54,0);g.lineTo(l*.28,l*.09);g.lineTo(-l*.5,l*.09);g.fill();

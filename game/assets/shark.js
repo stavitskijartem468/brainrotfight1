@@ -140,8 +140,7 @@ function prepareShark(actor,model){
 }
 // Vertical coverage of a single contact. All four slots still require horizontal reach.
 function sharkVerticalContact(slot,pose){
- const pressed=pose.clip==='GroundPress'&&pose.time>=.16-1e-6;
- if(slot===1)return !pressed; // Lower edge is the top of the fully pressed silhouette.
+ if(slot===1)return !receiverBelow(arenaGridHeight*arenaLines.middle);
  if(slot===3)return true;
  return !receiverAbove('middle');
 }

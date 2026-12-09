@@ -38,7 +38,7 @@ function tickBallerinaSpecial(a,dt){
 function strikeBallerina(a){
  if(!a.pending)return;
  a.pending=false;
- if(a.k===3?receiverAbove('middle'):victimPose.clip==='GroundPress'&&victimPose.time>=.16)return;
+ if(a.k===3?receiverAbove('middle'):receiverBelow((a.k===1?.88:.76)*fighterHeight[opponentId()]))return;
  const v=actors[4],box=posedBodyBounds(actors[opponentId()]);
  const joints=a.k===1?['Cup']:['LPointe','RPointe'];
  for(const name of joints){

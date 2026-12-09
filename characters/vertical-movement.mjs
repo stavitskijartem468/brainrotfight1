@@ -23,7 +23,7 @@ export function createVerticalMovement() {
       const u=Math.min(1,Math.max(0,(cross.time-.04)/.48));
       const done=cross.time>=.68;
       const progress=u*u*u*(10+u*(-15+6*u));
-      const arc=Math.sin(Math.PI*u)**2;
+      const arc=16*u*u*(1-u)*(1-u);
       const lift=.5*cross.opponentHeight*arc;
       const foregroundOffset=(cross.foregroundClearance ?? .45*Math.max(cross.height,cross.opponentHeight))*arc;
       const result={clip:'JumpOver',time:cross.time,airborne:u>0&&u<1,

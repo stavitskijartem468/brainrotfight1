@@ -138,6 +138,13 @@ function prepareShark(actor,model){
   if(track)for(let i=2;i<track.values.length;i+=3)track.values[i]=0;
  }
 }
+// Vertical coverage of a single contact. All four slots still require horizontal reach.
+function sharkVerticalContact(slot,pose){
+ const pressed=pose.clip==='GroundPress'&&pose.time>=.16-1e-6;
+ if(slot===1)return !pressed; // Lower edge is the top of the fully pressed silhouette.
+ if(slot===3)return true;
+ return !receiverAbove('middle');
+}
 function poseSharkAttack(actor,a,dt){
  const p=a?.skill?a.pose:null;
  actor.jaw.value=(p?.jaw||0)*.48;
@@ -283,6 +290,7 @@ function poseSharkAttack(actor,a,dt){
   actor.root.position.z=.19*Math.sin(Math.PI*Math.min(1,p.flipFrame/24));
 
  }
+ const verticalAction=['HalfJump','JumpOver','GroundPress'].includes(victimPose.clip);
  const kickFront=k===3&&p.flipFrame<9;
  const points=actor.landmarks[k===0?'nose':k===1?'tail':kickFront?'front':'rear'];
  let best=null,dist=Infinity;
@@ -290,7 +298,7 @@ function poseSharkAttack(actor,a,dt){
  else for(const i of points){
   if(k===3&&!kickFront&&actor.sharkMesh.geometry.attributes.position.getX(i)<0)continue;
   const v=surfacePoint(actor,actor.sharkMesh,i);
-  const delta=Math.hypot(v.x-mark.x,v.y-mark.y);
+  const delta=verticalAction?Math.abs(v.x-mark.x):Math.hypot(v.x-mark.x,v.y-mark.y);
   if(delta<dist){best=v;dist=delta;}
  }
  if(!best)return;
@@ -305,7 +313,9 @@ function poseSharkAttack(actor,a,dt){
  actor.root.position.y+=dy;
  if(p.strikeFrame<0)return;
  (a.checked??=[]).push(p.strikeFrame);
- if(Math.hypot(mark.x-best.x-dx,mark.y-best.y-dy)>.19)return;
+ if(!sharkVerticalContact(k,victimPose))return;
+ const distance=verticalAction?Math.abs(mark.x-best.x-dx):Math.hypot(mark.x-best.x-dx,mark.y-best.y-dy);
+ if(distance>.19)return;
  const spark={x:mark.x,y:mark.y,z:mark.z,age:0,spark:true,strong:k===1,duration:.19};
  if(k===3){a.flipAnchor??=attachSpark(spark);spark.anchor=a.flipAnchor;}
  bursts.push(spark);

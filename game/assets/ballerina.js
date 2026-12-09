@@ -2,31 +2,63 @@
 const ballerinaScale=1.10*batterScale*1.09431/1.194989;
 const ballerinaLength=(.262966+.151507)*ballerinaScale;
 const ballerinaBasics = [
-  { clip:'PalmTap', duration:.22, hit:.095, reach:.14, level:.72, damage:3 },
-  { clip:'PortDeBras', duration:.26, hit:.12, reach:.16, level:.72, damage:3 },
-  { clip:'LowBrush', duration:.24, hit:.105, reach:.20, level:.18, damage:3 },
-  { clip:'Battement', duration:.25, hit:.115, reach:.29, level:.34, damage:3 }
+ {name:'Пируэт',clip:'Pirouette',joint:'Shin',hit:2/24,level:.43,reach:.25},
+ {name:'Гран жете',clip:'GrandJete',joint:'Pointe',hit:9/24,level:.68,reach:.56},
+ {name:'Фуэте',clip:'Fouette',joint:'Shin',hit:12/24,level:.43,reach:.29},
+ {name:'Реверанс',clip:'Reverence',joint:'Cup',hit:11/24,level:.70,reach:.25}
+].map(move=>({...move,duration:.60,damage:3}));
+basics.push(ballerinaBasics);
+const ballerinaSpecials=[
+ {name:'Три гран жете',clip:'TripleJete',duration:1.80,beats:[.315,.915,1.515],damage:3},
+ {name:'Прыжок с ударом чашкой',clip:'CupSideLeap',duration:.756,beats:[9/24],damage:10},
+ {name:'Танец бабочек',clip:'ButterflySwarm',duration:.70,beats:[.32],damage:3},
+ {name:'Пять оборотов с ударом прямой ногой',clip:'FiveTurnKick',duration:1.60,beats:[.354,.614,.874,1.134,1.394],damage:3}
 ];
-const ballerinaSpecials = [
-  { clip:'Pirouette', combo:'□ △ ○', duration:.60, hit:.30, reach:.25, level:.37, damage:8 },
-  { clip:'GrandJete', combo:'△ ○ ✕', duration:.60, hit:.30, reach:.56, level:.61, damage:10 },
-  { clip:'Fouette', combo:'✕ □ △', duration:.60, hit:.39, reach:.29, level:.34, damage:10 },
-  { clip:'Reverence', combo:'○ ✕ □', duration:.60, hit:.33, reach:.25, level:.24, damage:8 }
-];
-
-const ballerinaBasicNames=['Удар ладонью','Удар рукой по дуге','Низкая подсечка','Батман'];
-basics.push(ballerinaBasics.map((move,i)=>({...move,name:ballerinaBasicNames[i]})));
-
+function tickBallerinaSpecial(a,dt){
+ const move=ballerinaSpecials[a.k], t=a.t, p=a.pose;
+ p.clip=move.clip;p.time=t;
+ if(a.k===0){
+  const step=Math.min(2,Math.floor(t/.60)),phase=t-step*.60;
+  if(a.step!==step){a.step=step;a.startX=x;a.dir=Math.sign(enemy-x)||a.dir;}
+  x=THREE.MathUtils.clamp(a.startX+a.dir*fighterHeight[4]*THREE.MathUtils.smoothstep(phase,.13,.50),-8,8);
+  if(phase>=.50){
+   const side=Math.sign(x-enemy)||a.dir;
+   if(Math.abs(x-enemy)<contactSpacing)x=THREE.MathUtils.clamp(enemy+side*contactSpacing,-8,8);
+   p.facing=Math.sign(enemy-x)||-a.dir;
+  }else p.facing=a.dir;
+ }else if(a.k===1||a.k===3){
+  x=limitGround(a.origin+a.dir*.4*THREE.MathUtils.smoothstep(t,0,.32),a.dir);
+ }
+ if(move.beats.some(hit=>t-dt<hit&&t>=hit)){
+  if(a.k===2)missiles.push({butterfly:true,x:x+a.dir*.3336*ballerinaScale,y:.7735*ballerinaScale,dir:a.dir,age:0,life:.95});
+  else a.pending=true;
+ }
+ return t>=move.duration;
+}
+function strikeBallerina(a){
+ if(!a.pending)return;
+ a.pending=false;
+ if(a.k===3?receiverAbove('middle'):victimPose.clip==='GroundPress'&&victimPose.time>=.16)return;
+ const v=actors[4],box=posedBodyBounds(actors[opponentId()]);
+ const joints=a.k===1?['Cup']:['LPointe','RPointe'];
+ for(const name of joints){
+  const tip=v.root.getObjectByName(name).getWorldPosition(new THREE.Vector3());
+  const point=box.clampPoint(tip,new THREE.Vector3());
+  if(Math.abs(point.x-tip.x)>(a.k===1?.22:.16))continue;
+  a.mark={x:point.x,y:point.y,z:point.z};a.hit=false;a.damage();break;
+ }
+}
 // Align the animated striking joint with the marked surface of the receiver.
 function poseBallerinaContact(a){
  const move=(a.skill?ballerinaSpecials:ballerinaBasics)[a.k];
- const hit=a.skill?[2,9,12,11][a.k]/24:move.hit;
+ if(a.skill){strikeBallerina(a);return;}
+ const hit=move.hit;
  const target=actors[opponentId()],actor=actors[4],dir=a.dir;
  if(a.inReach===undefined)a.inReach=Math.abs(enemy-a.origin)<=contactSpacing+move.reach+.08;
  if(!a.inReach)return;
  const box=posedBodyBounds(target);
  const fraction=a.skill?[.43,.68,.43,.70][a.k]:move.level;
- const joint=a.skill?['Shin','Pointe','Shin','Cup'][a.k]:['Hand','Hand','Pointe','Pointe'][a.k];
+ const joint=move.joint;
  const points=(joint==='Cup'?['Cup']:['L'+joint,'R'+joint]).map(name=>{
   const bone=actor.root.getObjectByName(name);
   return bone.localToWorld(new THREE.Vector3(0,joint==='Cup'?.12:0,joint==='Cup'?.13:joint==='Pointe'?.04:0));

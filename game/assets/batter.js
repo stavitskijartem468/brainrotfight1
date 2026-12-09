@@ -218,21 +218,22 @@ function tickBatter(a,dt){
   const u=clamp(t/.31);
   p.ball=t<.31?{x:a.origin+d*(.26+.1*u),y:.48+.55*Math.sin(Math.PI*u)+.18*u}:null;
   p.swing=-1.35*Math.sin(Math.PI*clamp(t/.52));p.sweep=2.7*Math.sin(Math.PI*clamp((t-.18)/.30));
-  if(t>=.31&&!a.served){a.served=true;missiles.push({baseball:true,x:a.origin+d*.36,y:.66,dir:d,life:2});}
+  if(t>=.31&&!a.served){a.served=true;missiles.push({baseball:true,x:a.origin+d*.36,y:arenaGridHeight*arenaLines.middle,dir:d,life:2});}
  }else if(k===1){
   const brace=Math.sin(Math.PI*clamp((t-.255)/.235));
   p.ankle=.72*brace;p.hip=-1.05*brace;
   p.grasp=.09*Math.sin(Math.PI*clamp(t/.57));p.extend=.18*p.grasp/.09;
   p.growth=1+1.9*clamp((t-.08)/.17);p.swing=-2.95*clamp(t/.16)+1.55*clamp((t-.26)/.13);
-  if(t>=.38&&closeGap()<1)a.damage();
+  p.slam=t>=.38&&t-dt<.38;
   if(t>=.42){p.hide=1-clamp((t-.50)/.08);p.growth=1;p.swing*=1-clamp((t-.43)/.10);}
  }else if(k===2){
-  const done=tickRoll(a);
-  p.logTilt=clamp(t/.18)*(1-clamp((t-.46-(a.roll.blocked?.10:0))/.18));
-  p.height=.5*fighterHeight[2]*Math.sin(Math.PI*clamp(t/.22));
+  const flight=clamp((t-.12)/.42);
+  p.height=fighterHeight[2]*2*flight*(1-flight);
+  p.logTilt=Math.sin(Math.PI*flight);
   p.logSpin=-d*clamp((t-.22)/.24)*Math.PI*6;
-  p.wake=t>=.22&&t<.46;
-  return done;
+  x=limitGround(a.origin+d*batterLength*3*flight,d);
+  p.rollBeat=[.26,.34,.42].findIndex(hit=>t>=hit&&t-dt<hit);
+  return t>=.60;
  }else{
   const wind=THREE.MathUtils.smoothstep(t,0,.18);
   const turns=5*clamp((t-.18)/1.50);
@@ -276,13 +277,31 @@ function batterLandmark(kind){
 }
 
 function checkSpinningClub(a){
+ const targetBox=posedBodyBounds(actors[opponentId()]);
+ const clubMesh=actors[2].parts.find(p=>p.mesh.name==='Club').mesh;
+ const from=clubMesh.localToWorld(handRest.clone()),to=clubMesh.localToWorld(tipRest.clone());
+ if(a.k===1){
+  const reach=from.distanceTo(to)+.035*batterScale*a.pose.growth;
+  const gap=a.dir>0?targetBox.min.x-from.x:from.x-targetBox.max.x;
+  if(a.pose.slam&&gap<=reach&&(enemy-x)*a.dir>=0)a.damage();
+  return;
+ }
+ if(a.k===2){
+  if(a.pose.rollBeat<0||receiverAbove('middle'))return;
+  const body=posedBodyBounds(actors[2]);
+  if(body.max.x>=targetBox.min.x&&body.min.x<=targetBox.max.x){
+   bursts.push({x:THREE.MathUtils.clamp(x,targetBox.min.x,targetBox.max.x),y:targetBox.min.y+.43*fighterHeight[opponentId()],age:0,spark:true});
+   damage(4,'weak');
+  }
+  return;
+ }
  if(!(a.turns>0)||a.t>1.68)return;
  const turn=Math.min(4,Math.floor(a.turns));
  const club=actors[2].parts.find(p=>p.mesh.name==='Club').mesh;
  const grip=club.localToWorld(handRest.clone()),tip=club.localToWorld(tipRest.clone());
  const previous=a.lastClub||{grip,tip};
  a.lastClub={grip,tip};
- if(a.hitTurn===turn)return;
+ if(a.hitTurn===turn||receiverAbove('middle'))return;
  const target=actors[opponentId()],line=new THREE.Line3(),nearest=new THREE.Vector3();
  const radius=.035*batterScale*a.pose.growth;
  target.root.updateMatrixWorld(true);

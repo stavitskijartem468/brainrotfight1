@@ -152,6 +152,27 @@ function attachSpark(b){
  });
  return anchor;
 }
+const arenaGridHeight=1.444508;
+const jumpSoles24=[[0.00024, 0.00024, 0.08879, 0.48358, 0.79031, 0.98405, 1.06599, 1.03494, 0.88201, 0.61667, 0.23865, 0.00024, 0.00024, 0.00024, 0.00024], [0.1666, 0.18743, 0.33192, 0.48142, 0.61493, 0.7227, 0.78508, 0.79314, 0.73617, 0.62054, 0.44315, 0.27391, 0.15882, 0.26554, 0.32679], [0.00019, 0.00019, 0.03634, 0.29805, 0.48902, 0.60926, 0.65877, 0.63755, 0.5456, 0.38292, 0.14951, 0.00019, 0.00019, 0.00019, 0.00019], [0.0, -0.00303, -0.11354, 0.2469, 0.57048, 0.81009, 0.95786, 1.00517, 0.94045, 0.68821, 0.26929, 0.0, 0.0, 0.0, 0.0], [-0.0001, -0.00012, 0.07734, 0.64111, 1.05265, 1.31195, 1.4183, 1.37241, 1.17429, 0.82394, 0.32134, -0.0, -0.00015, -5e-05, -1e-05]];
+function alignArenaPose(v,i,state){
+ if(state.clip==='HalfJump'){
+  const time=state.time,frame=Math.max(0,Math.min(14,time*24-1));
+  const index=Math.floor(frame),samples=jumpSoles24[i];
+  const raw=THREE.MathUtils.lerp(samples[index],samples[Math.min(index+1,14)],frame-index);
+  const u=THREE.MathUtils.clamp((time-.12)/.36,0,1);
+  const base=i===1?.42:0;
+  const target=base+(arenaGridHeight*.58-base)/.86*4*u*(1-u);
+  v.root.position.y+=target-raw;
+ }
+ if(i===1&&state.clip!=='HalfJump')v.root.position.y+=.10*(1-(state.clip==='GroundPress'?THREE.MathUtils.smoothstep(state.time,0,.16):0));
+ if(state.clip==='GroundPress'&&i!==1){
+  const u=THREE.MathUtils.smoothstep(state.time,0,.16);
+  if(i===0||i===3)v.pose.rotateZ(1.48*u);
+  else v.pose.rotateX((i===2?1.10:1.36)*u);
+  const box=posedBodyBounds(v);
+  v.root.position.y-=box.min.y;
+ }
+}
 function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(actors.filter(Boolean).length!==names.length)return;
  if(renderer3.domElement.width!==w||renderer3.domElement.height!==h)renderer3.setSize(w,h,false);
@@ -160,7 +181,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  Object.assign(camera3,{left:-w/2/scale,right:w/2/scale,top:h/2/scale,bottom:-h/2/scale});camera3.updateProjectionMatrix();
  actors.forEach((v,i)=>{
   if(i===3)resetSharkStand(v);
-  const player=i===id,a=player?action:null,state=player?(a?.pose||verticalPose):victimPose;
+  const player=i===id,a=player?action:duel?.attack,state=a?.pose||(player?verticalPose:victimPose);
   v.root.visible=player||i===opponentId();
   if(!v.root.visible)return;
   if(i===2){
@@ -168,7 +189,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
    const walkClip=move*facing>0?'WalkForward':'WalkBackward';
    const cycle=THREE.AnimationClip.findByName(actors[0].clips,walkClip).duration;
    v.stepPhase=(v.stepPhase||0)+dt*(move?2*Math.PI/cycle:5);
-   animateBatter(v,state);
+   if(duel&&!player)asOpponent(()=>animateBatter(v,state));else animateBatter(v,state);
    return;
   }
   const facing=state.facing||a?.dir||(player?(Math.sign(enemy-x)||1):(Math.sign(x-enemy)||-1));
@@ -200,7 +221,13 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
   if(i===1 && (state.weights||clip==='Hover'))for(const mesh of v.jaws)
    for(let j=0;j<mesh.morphTargetInfluences.length;j++)mesh.morphTargetInfluences[j]=state.weights?.[j]||0;
  });
- if(active&&!action?.pose?.stand&&!counterRoll?.hit&&!(id===2&&verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
+ for(const i of [id,opponentId()])alignArenaPose(actors[i],i,i===id?(action?.pose||verticalPose):victimPose);
+ if(active&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(id===2&&verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
+ applyAttackPose(dt);
+ if(duel&&active)asOpponent(()=>applyAttackPose(dt));
+ renderer3.render(scene3,camera3);
+}
+function applyAttackPose(dt){
  if(active&&id===0&&opponentId()===1&&action?.contactTime!==undefined&&
     [1,2].includes(action.k)&&action.t<=17/24&&!action.roll?.crossed){
   const shell=posedBodyBounds(actors[0]),target=posedBodyBounds(actors[1]);
@@ -217,13 +244,21 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
   v.root.position.x=Math.max(-8,Math.min(8,v.root.position.x+dx));
   v.root.position.y+=dy;
   const contact=crocTip(v,a.k===1);
-  if(m.ready&&!a.hit&&Math.hypot(contact.x-m.x,contact.y-m.y)<.12){
+  const verticalPoseActive=['GroundPress','HalfJump','JumpOver'].includes(victimPose.clip);
+  const distance=verticalPoseActive?Math.abs(contact.x-m.x):Math.hypot(contact.x-m.x,contact.y-m.y);
+  if(m.ready&&!a.hit&&!a.meleeChecked&&distance<.12){
+   a.meleeChecked=true;
+   if(!crocMeleeDodged(a.k,victimPose,fighterHeight[opponentId()])){
    bursts.push({x:contact.x,y:contact.y,z:contact.z,age:0,spark:true,strong:true,duration:5/24});
    a.damage();
+   }
   }
  }
- if(active&&id===4&&action)poseBallerinaContact(action);
- if(id===2&&action?.skill&&action.k===3)checkSpinningClub(action);
- if(actors[3].root.visible)poseSharkAttack(actors[3],id===3?action:null,dt);
- renderer3.render(scene3,camera3);
+ if(active&&id===4&&action){
+  if(action.skill&&(action.k===0||action.k===3))actors[4].root.position.z=.32;
+  poseBallerinaContact(action);
+ }
+ if(id===2&&action?.skill&&action.k>=1)checkSpinningClub(action);
+ if(actors[3].root.visible&&(!duel||id===3))poseSharkAttack(actors[3],id===3?action:null,dt);
+
 }

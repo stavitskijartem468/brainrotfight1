@@ -1,4 +1,4 @@
-﻿import os, urllib.request
+import os, urllib.request
 import base64, functools, http.server, threading, subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -72,16 +72,17 @@ with sync_playwright() as pw:
    if(k===2){const map=await new THREE.TextureLoader().loadAsync('/review/butterfly.png');for(let i=0;i<12;i++)flock.add(new THREE.Sprite(new THREE.SpriteMaterial({map,transparent:true,depthWrite:false})));}
    const duration=[1.80,.7557142857,1.27,1.60][k];
    poseBallerinaContact=a=>reviewContact(v,a);resolvePosedContact=()=>{};limitGround=x=>x;
-   window.startClip=()=>{action={skill:true,k,t:0,dir:1,pose:{clip,time:0}};};
+   window.startClip=()=>{action={skill:true,k,t:0,origin:x,dir:1,pose:{clip,time:0}};};
    tickMove=(a,dt)=>{
     const prior=a.t;a.t+=dt;
     const onHit=()=>damage(3,'weak');
-    const p=k===0?reviewJete(a,prior,a.t,onHit):ctrl?ctrl(dt,(enemy-x)/ballerinaScale,0,1.15,onHit):{clip,time:a.t};
+    const p=k===0?reviewJete(a,prior,a.t,onHit):ctrl?ctrl(dt,Infinity,0,1.15,onHit):{clip,time:a.t};
     p.glow=0;
     if(p.deltaZ)x+=p.deltaZ*ballerinaScale;
-    if(k===1||k===3){for(const hit of k===1?[9/24]:[.354,.614,.874,1.134,1.394])if(prior<hit&&a.t>=hit&&enemy-x-contactSpacing<=(k===1?.52:.46))a.pending=true;}
-    flock.visible=!!p.projectile;
-    if(p.projectile){const s=p.projectile;flock.children.forEach((b,i)=>{const f=s.butterflies[i];b.position.set(x+(s.z+f.z)*ballerinaScale,(s.y+f.y)*ballerinaScale,(s.x+f.x)*ballerinaScale);b.scale.set(.10*f.wing,.09,1);});}
+    if(k===1||k===3){for(const hit of k===1?[ballerinaDodge.cup.contact]:ballerinaDodge.spin.contacts)if(prior<hit&&a.t>=hit&&enemy-x-contactSpacing<=(k===1?.52:.46))a.pending=true;}
+    if(k===2)reviewSwarm(a,prior,a.t,victimPose,ballerinaScale);
+    flock.visible=!!p.projectile&&!a.swarmHit;
+    if(p.projectile){const s=p.projectile;flock.children.forEach((b,i)=>{const f=s.butterflies[i];b.position.set(x+(s.z+f.z)*ballerinaScale,arenaGridHeight*arenaLines.middle+f.y*ballerinaScale,(s.x+f.x)*ballerinaScale);b.scale.set(.10*f.wing,.09,1);});}
     Object.assign(a.pose,p);return a.t>=duration;
    };return duration;
   }""",[k,clip])

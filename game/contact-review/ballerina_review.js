@@ -1,3 +1,26 @@
+// Heights are fractions of standing target height. GroundPress is fully held at .16 s.
+const ballerinaDodge = {
+ jete: {contact: .34, period: .60, landing: .50, line: .76},
+ cup: {contact: 9/24, line: .88},
+ spin: {contacts: [.354,.614,.874,1.134,1.394], line: .43},
+ swarm: {release: .32, lifetime: .95, origin: .3336, speed: 2.1, height: .7735, radius: .11}
+};
+function ballerinaDodged(slot,pose){
+ if(slot===3)return receiverAbove('middle');
+ return pose.clip==='GroundPress'&&pose.time>=.16-1e-6;
+}
+function reviewSwarm(a,previous,time,pose,scale){
+ const spec=ballerinaDodge.swarm;
+ if(a.swarmHit||time<spec.release||previous>=spec.release+spec.lifetime)return;
+ const at=t=>a.origin+a.dir*scale*(spec.origin+spec.speed*Math.min(spec.lifetime,Math.max(0,t-spec.release)));
+ const start=at(previous),end=at(time),r=spec.radius*scale;
+ const box=posedBodyBounds(actors[opponentId()]);
+ const y=arenaGridHeight*arenaLines.middle;
+ if(ballerinaDodged(2,pose)||Math.max(start,end)+r<box.min.x||Math.min(start,end)-r>box.max.x||
+    y+r<box.min.y||y-r>box.max.y)return;
+ const anchor=attachSpark({x:THREE.MathUtils.clamp(end,box.min.x,box.max.x),y,z:0});
+ if(anchor){a.swarmHit=true;bursts.push({anchor,x:end,y,z:0,age:0,spark:true});damage(3,'weak');}
+}
 // Review controls run after the mixer has evaluated the current pose.
 function reviewJete(a, previous, time, onHit){
  const ease=THREE.MathUtils.smoothstep;
@@ -17,7 +40,7 @@ function reviewJete(a, previous, time, onHit){
  if(landed&&leg.next===undefined)leg.next=Math.sign(enemy-x)||-leg.dir;
  const nextYaw=(leg.next??leg.dir)>0?0:Math.PI;
  const yaw=THREE.MathUtils.lerp(facing,nextYaw,ease(phase,.495,.565));
- if(previous<step*.6+.34&&time>=step*.6+.34)a.striking=true;
+ if(previous<step*.6+ballerinaDodge.jete.contact&&time>=step*.6+ballerinaDodge.jete.contact)a.striking=true;
  a.step=step;a.phase=phase;a.landed=landed;
  return {clip:'TripleJete',time,yaw};
 }
@@ -43,7 +66,8 @@ function reviewContact(v,a){
    }
    if(a.striking){
     a.striking=false;
-    const anchor=attachSpark({x:enemy,y:other.min.y+.76*(other.max.y-other.min.y),z:other.max.z});
+    if(ballerinaDodged(0,victimPose))return;
+    const anchor=attachSpark({x:enemy,y:other.min.y+ballerinaDodge.jete.line*(other.max.y-other.min.y),z:other.max.z});
     if(anchor&&body.max.x>=other.min.x&&body.min.x<=other.max.x){
      const mark=surfacePoint(target,anchor.mesh,anchor.index);
      bursts.push({anchor,x:mark.x,y:mark.y,z:mark.z,spark:true,age:0,duration:5/24});damage(3,'weak');
@@ -96,7 +120,8 @@ function reviewContact(v,a){
   v.root.position.x-=excess;
   tip.x-=excess;
  }
- if(a.pending&&Math.abs(tip.x+dx-mark.x)<.16){
+ const pending=a.pending;a.pending=false;
+ if(pending&&!ballerinaDodged(k,victimPose)&&Math.abs(tip.x+dx-mark.x)<.16){
   bursts.push({anchor,x:mark.x,y:mark.y,z:mark.z,spark:true,age:0,duration:.15});
   damage(3,'weak');a.pending=false;
  }

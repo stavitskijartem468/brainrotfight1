@@ -1,7 +1,7 @@
 let botMatch=null;
 function opponentId(){if(duel)return id===duel.human?duel.cpu:duel.human;return botMatch?.defender??(id===0?1:0);}
 function bodySpacing(a,b){
- const widths=[capyLength,crocodileLength,batterLength,shark.length,ballerinaLength];
+ const widths=[capyLength,crocodileLength,batterLength,shark.length,ballerinaLength,elephantLength,fishBearLength,patapimLength];
  return (widths[a]+widths[b])/2-.08*Math.min(widths[a],widths[b]);
 }
 function startBotMatch(){
@@ -18,7 +18,7 @@ function tickBots(dt){
  if(bot.elapsed>=90){end(false);return;}
  const side=Math.sign(enemy-x)||1;
  const slot=action?.k??bot.attackSlot;
- const responses=[['jump','jump','back','down'],['jump','down','jump','jump'],['down','back','jump','jump'],['jump','down','jump','back'],['down','down','down','jump']];
+ const responses=[['jump','jump','back','down'],['jump','down','jump','jump'],['down','back','jump','jump'],['jump','down','jump','back'],['down','down','down','jump'],['down','jump','back','jump'],['down','down','back','back'],['jump','down','down','jump']];
  const response=bot.evade?responses[id][slot]:null;
  if(!falls[bot.defender]&&!hitStates[bot.defender]?.pose?.frozen&&!action?.roll?.throwPose){
   const threat=!!action||missiles.length>0;
@@ -43,12 +43,13 @@ function tickBots(dt){
  if(Math.abs(enemy-x)>contactSpacing+.22){
   x=limitGround(x+side*2.9*dt,side);return;
  }
+ if(comboBlocked(id))return;
  const k=Math.floor(Math.random()*4);
  bot.attackSlot=k;bot.jumped=false;bot.evade=Math.random()<.78;
  bot.turnComplete=true;bot.wait=.25+Math.random()*.38;
  launch({skill:true,k});
 }
-const names=['Кокосовая капибара','Крокодил','Боец с битой','Акула в кроссовках','Балерина'], skills=[['Укус в прыжке','Перекат','Комета','Бросок кокоса'],['Укус','Удар хвостом','Тяжёлая ракета','Ракетный залп'],['Подача','Гигантская бита','Три оборота в прыжке','Вращение с битой'],['Укус в прыжке','Хвост в стойке','Тройной разворот','Двойное сальто'],ballerinaSpecials.map(move=>move.name)], normal=basics.map(list=>list.map(move=>move.name));
+const names=['Кокосовая капибара','Крокодил','Боец с битой','Акула в кроссовках','Балерина','Слон-кактус','Медведь-рыба','Брр Брр Патапим'], skills=[['Укус в прыжке','Перекат','Комета','Бросок кокоса'],['Укус','Удар хвостом','Тяжёлая ракета','Ракетный залп'],['Подача','Гигантская бита','Три оборота в прыжке','Вращение с битой'],['Укус в прыжке','Хвост в стойке','Тройной разворот','Двойное сальто'],ballerinaSpecials.map(move=>move.name),elephantSpecials,fishBearSkills,patapimSkills], normal=basics.map(list=>list.map(move=>move.name));
 const paths=['013','132','201','320'], figures='□△✕○';
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
 let id=0,x=-2,enemy=2,hp=100,move=0,zone=-1,jump=0,crouch=false,active=false,path='',deadline=0,locked=false,action=null,impact=0,freeze=0,cx=0,scale=80,last=performance.now();
@@ -112,7 +113,7 @@ function highlight(z){
   right.dataset.zone=String(z);
   right.querySelectorAll('span').forEach(el=>el.classList.toggle('current',el.textContent===figures[z]));
 }
-const fighterHeight=[.99,.48,1.10*batterScale,shark.height,1.10*1.10*batterScale];
+const fighterHeight=[.99,.48,1.10*batterScale,shark.height,1.10*1.10*batterScale,shark.height,fishBearHeight,fishBearHeight];
 let vertical=createVerticalMovement(), verticalPose={}, victimPose={}, jumpRequested=false, jumpDirection=0;
 let contactSpacing=(capyLength+crocodileLength)/2-.08*Math.min(capyLength,crocodileLength);
 let upHeld=false,crossLift=0;
@@ -133,8 +134,7 @@ function updateMovement(dt){
  jumpRequested=false;
  if(verticalPose.clip==='JumpOver'){
   x=verticalPose.x;
-  if(id===2)verticalPose.heightFraction*=.70;
-  verticalPose.heightFraction+=crossLift*Math.max(0,1-verticalPose.time/.22);
+  verticalPose.heightFraction=Math.min(.5,verticalPose.heightFraction+crossLift*Math.max(0,1-verticalPose.time/.22));
  }else{
   crossLift=0;
   if(verticalPose.clip==='HalfJump'&&jumpDirection){
@@ -195,6 +195,7 @@ function beginReaction(fighter,strength){
   }};
   vertical=createVerticalMovement();verticalPose={};
  }else hitStates[fighter]={update:startHitReaction(strength,facing,fighterHeight[fighter]),strength,pose:null,remaining:reactions[strength].impact+reactions[strength].hold};
+ if(duel&&strength==='throw')duel.interrupted[fighter]=true;
  if(fighter===id&&strength!=='weak'){
   if(action?.roll)victimPose={};
   action=null;queued=null;path='';progress('');inputStatus.textContent='';
@@ -218,8 +219,19 @@ function tickReactions(dt){
  }
 }
 let readyAt=0;
+let hitPauseUntil=0;
+const comboBlockedUntil=names.map(()=>0);
+function pauseOnSpecialHit(attacker,receiver){
+ const end=last+300;
+ hitPauseUntil=end;
+ comboBlockedUntil[attacker]=end;
+ comboBlockedUntil[receiver]=end+100;
+ queued=null;path='';deadline=0;locked=false;jumpRequested=false;
+ readyAt=0;progress('');inputStatus.textContent='';
+}
+function comboBlocked(fighter,now=last){return now<comboBlockedUntil[fighter];}
 let queued=null;
-function start(i){falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;view=null;hitShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+function start(i){hitPauseUntil=0;comboBlockedUntil.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;view=null;hitShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
 function end(win){if(!active)return;const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
@@ -238,7 +250,7 @@ function stick(el,events){
 stick(left,{onSample(s){
  const up=s.y<-.18;
  const horizontal=Math.abs(s.x)>.16?Math.sign(s.x):0;
- if(active&&up&&!upHeld&&!action&&!playerLocked&&!verticalPose.airborne){
+ if(active&&performance.now()>=hitPauseUntil&&up&&!upHeld&&!action&&!playerLocked&&!verticalPose.airborne){
   jumpRequested=true;jumpDirection=horizontal||Math.sign(move);
  }
  if(horizontal&&(jumpRequested||verticalPose.clip==='HalfJump'))jumpDirection=horizontal;
@@ -265,7 +277,7 @@ function settle(){
 stick(right,{
   onZone(z){
     highlight(z);
-    if(!active||playerLocked||falls[id]||botMatch)return;
+    if(!active||comboBlocked(id,performance.now())||playerLocked||falls[id]||botMatch)return;
     if(z===Zone.neutral){locked=false;return;}
     if(locked)return;
     const now=performance.now()/1000;
@@ -300,7 +312,8 @@ function attackDelta(dt){
  return before+slow*speed+(dt-before-slow);
 }
 function frame(now){let dt=Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=now;
-if(!active){requestAnimationFrame(frame);return;}
+if(!active||now<hitPauseUntil){requestAnimationFrame(frame);return;}
+if(hitPauseUntil){dt=Math.min(dt,(now-hitPauseUntil)/1000);hitPauseUntil=0;}
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
 let rise=0;

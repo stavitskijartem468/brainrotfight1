@@ -4,13 +4,13 @@ const shotProfiles=[
  [[.20,.12,.005,2,.40],[.20,.12,.010,2,.40],[.20,.10,.016,3,.45],[0,.08,.005,1,.40]]
 ];
 shotProfiles.push([[0,.10,.005,1,.4],[.20,.12,.01,2,.4],[.20,.12,.005,2,.45],[0,.08,.005,1,.4]]);
-shotProfiles.push(shotProfiles[0],shotProfiles[0]);
+shotProfiles.push(shotProfiles[0],shotProfiles[0],shotProfiles[2],shotProfiles[2],shotProfiles[2]);
 const cameraPitch=Math.PI/20;
 let view=null,hitShot=null;
 function impactCamera(fighter,skill,point){
  const [depth,approach,shake,frames,release]=shotProfiles[fighter][skill];
  hitShot={depth,approach,shake,release,point,age:0};
- freeze=frames/60;
+
 }
 function cameraAxis(value){return {value,velocity:0};}
 // Critically damped spring, approximately 95% settled at duration.
@@ -21,13 +21,14 @@ function cameraFollow(axis,target,duration,dt){
  axis.velocity=(axis.velocity-omega*slope*dt)*decay;
 }
 function updateCamera(w,h,dt){
- const midpoint=(x+enemy)/2;
+ const crossing=verticalPose.clip==='JumpOver'&&verticalPose.airborne;
+ const midpoint=crossing&&view?view.target:(x+enemy)/2;
  const a=action?.pose||verticalPose, b=victimPose;
- function feet(i,p){return (i===1?.32:0)+(p.height||0)+(p.heightFraction||0)*fighterHeight[i];}
+ function feet(i,p){return (i===1?.32:0)+(p.height||0)+(p.cameraLift??(p.heightFraction||0)*fighterHeight[i]);}
  const ay=feet(id,a),by=feet(opponentId(),b);
  const top=Math.max(ay+fighterHeight[id],by+fighterHeight[opponentId()]),bottom=Math.min(ay,by);
  const midY=(top+bottom)/2;
- const widths=[capyLength,crocodileLength,batterLength,shark.length,ballerinaLength];
+ const widths=[capyLength,crocodileLength,batterLength,shark.length,ballerinaLength,elephantLength,fishBearLength,patapimLength];
  const leftEdge=Math.min(x-widths[id]/2,enemy-widths[opponentId()]/2);
  const rightEdge=Math.max(x+widths[id]/2,enemy+widths[opponentId()]/2);
  const near=(contactSpacing+(capyLength+crocodileLength)/2)/.45;

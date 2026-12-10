@@ -8,7 +8,7 @@ document.body.insertBefore(renderer3.domElement,document.querySelector('header')
 scene3.add(new THREE.HemisphereLight(0xfff3db,0xaabbd0,1.8));
 const sun=new THREE.DirectionalLight(0xffe6c1,1.6);sun.position.set(3,6,5);scene3.add(sun);
 const actors=[], loader=new THREE.GLTFLoader();
-const loaded=Promise.all(['capy','croc','batter','shark','ballerina'].map(async(name,i)=>{
+const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant','fish-bear','patapim'].map(async(name,i)=>{
  const file=await loader.loadAsync('models/'+name+'.glb');
  const root=new THREE.Group(),pose=new THREE.Group(),model=file.scene;
  root.add(pose);pose.add(model);scene3.add(root);
@@ -27,7 +27,10 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina'].map(async(
  if(i===3){
   const {x,y,z}=shark.bodyScale;
   root.scale.set(x,y,z);
- }else root.scale.setScalar(i===4?ballerinaScale:i===2?batterScale:i===1?1.95:1.26);
+ }else if(i===7)root.scale.setScalar(patapimScale);
+ else if(i===6)root.scale.setScalar(fishBearScale);
+ else if(i===5)root.scale.setScalar(elephantScale);
+ else root.scale.setScalar(i===4?ballerinaScale:i===2?batterScale:i===1?1.95:1.26);
  actors[i]={root,pose,spine,spineClock:0,jaws,parts,mixer:new THREE.AnimationMixer(model),clips:file.animations};
  if(i===3)prepareShark(actors[i],model);
  if(i===1){
@@ -59,7 +62,7 @@ function posedBodyBounds(actor){
  const box=new THREE.Box3();
  actor.root.updateMatrixWorld(true);
  actor.root.traverse(mesh=>{
-  if(!mesh.isMesh||['Club','BatArm','FreeArm'].includes(mesh.name))return;
+  if(!mesh.isMesh||((actor===actors[6]||actor===actors[7])&&!mesh.isSkinnedMesh)||(actor===actors[5]&&mesh.name!=='CactusElephant')||['Club','BatArm','FreeArm'].includes(mesh.name))return;
   const samples=mesh.userData.contactSamples??=contactSamples(mesh);
   for(const i of samples){
    contactPoint.fromBufferAttribute(mesh.geometry.attributes.position,i);
@@ -155,6 +158,7 @@ function attachSpark(b){
 const arenaGridHeight=1.444508;
 const jumpSoles24=[[0.00024, 0.00024, 0.08879, 0.48358, 0.79031, 0.98405, 1.06599, 1.03494, 0.88201, 0.61667, 0.23865, 0.00024, 0.00024, 0.00024, 0.00024], [0.1666, 0.18743, 0.33192, 0.48142, 0.61493, 0.7227, 0.78508, 0.79314, 0.73617, 0.62054, 0.44315, 0.27391, 0.15882, 0.26554, 0.32679], [0.00019, 0.00019, 0.03634, 0.29805, 0.48902, 0.60926, 0.65877, 0.63755, 0.5456, 0.38292, 0.14951, 0.00019, 0.00019, 0.00019, 0.00019], [0.0, -0.00303, -0.11354, 0.2469, 0.57048, 0.81009, 0.95786, 1.00517, 0.94045, 0.68821, 0.26929, 0.0, 0.0, 0.0, 0.0], [-0.0001, -0.00012, 0.07734, 0.64111, 1.05265, 1.31195, 1.4183, 1.37241, 1.17429, 0.82394, 0.32134, -0.0, -0.00015, -5e-05, -1e-05]];
 function alignArenaPose(v,i,state){
+ if(i>=5)return;
  if(state.clip==='HalfJump'){
   const time=state.time,frame=Math.max(0,Math.min(14,time*24-1));
   const index=Math.floor(frame),samples=jumpSoles24[i];
@@ -193,12 +197,33 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
    return;
   }
   const facing=state.facing||a?.dir||(player?(Math.sign(enemy-x)||1):(Math.sign(x-enemy)||-1));
-  const clip=state.clip||(i===1?'Hover':player&&move&&!jump&&!a?(move*facing>0?'WalkForward':'WalkBackward'):'Idle');
+  const clip=state.clip||(i===1?'Hover':(player?move:i===duel?.cpu?duel.intent:0)&&!jump&&!a?((player?move:duel.intent)*facing>0?'WalkForward':'WalkBackward'):'Idle');
   if(v.name!==clip){
    v.anim?.stop();v.hover?.stop();v.anim=v.mixer.clipAction(THREE.AnimationClip.findByName(v.clips,clip));v.anim.play();v.name=clip;
 
   }
   if(state.time!=null){v.anim.paused=true;v.anim.time=Math.min(state.time,v.anim.getClip().duration-1e-6);v.mixer.update(dt);}else {v.anim.paused=false;v.mixer.update(dt);}
+  if(i===7){
+   const roots=v.root.getObjectByName('BindingRoots');
+   roots.visible=clip==='RootBind'&&!!a?.rootTarget;
+   if(roots.visible)roots.position.x=(a.rootTarget.x-(player?x:enemy))*facing/patapimScale;
+  }
+  if(i===6)v.root.getObjectByName('BubbleProjectile').visible=false;
+  if(i===5){
+   const flowerOffset=a?.bloom ? (a.bloom.x-(player?x:enemy))*facing/elephantScale-.77 : 0;
+   const shift=clip==='CactusBloom';
+   const previous=v.flowerOffset||0;
+   if(shift||previous){
+    v.pose.traverse(node=>{
+     if(/^RisingCactus[0-2]$/.test(node.name)){
+      node.position.x+=shift?flowerOffset-previous:-previous;
+     }
+    });
+   }
+   v.flowerOffset=shift?flowerOffset:0;
+   const thorn=v.root.getObjectByName('ThrownThorn');
+   if(thorn)thorn.visible=clip==='ThornPitch'&&state.time<50/60;
+  }
   const reaction=state.clip==='ThrownOver'?null:hitStates[i]?.pose;
   if(v.reactionName!==reaction?.clip){
    v.reaction?.stop();
@@ -210,8 +235,8 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
    v.reaction.time=Math.min(reaction.time,v.reaction.getClip().duration-1e-6);
    v.mixer.update(0);
   }
-  v.root.position.set(player?x:enemy,(i===1?.32:0)+(player?playerRise:0)+(state.height||0)+(state.heightFraction||0)*fighterHeight[i],0);
-  v.root.rotation.y=facing*Math.PI/2;
+  v.root.position.set(player?x:enemy,(i===1?.32:0)+(player?playerRise:0)+(state.height||0)+(state.heightFraction||0)*fighterHeight[i],state.foregroundOffset||0);
+  v.root.rotation.y=i>=5?(facing>0?0:Math.PI):facing*Math.PI/2;
   v.pose.rotation.order='YXZ';v.pose.rotation.set(state.pitch||0,state.yaw||0,state.bank||0);
 
   if(i===1){
@@ -222,7 +247,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
    for(let j=0;j<mesh.morphTargetInfluences.length;j++)mesh.morphTargetInfluences[j]=state.weights?.[j]||0;
  });
  for(const i of [id,opponentId()])alignArenaPose(actors[i],i,i===id?(action?.pose||verticalPose):victimPose);
- if(active&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(id===2&&verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
+ if(active&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
  applyAttackPose(dt);
  if(duel&&active)asOpponent(()=>applyAttackPose(dt));
  renderer3.render(scene3,camera3);

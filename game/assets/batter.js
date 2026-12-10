@@ -155,7 +155,7 @@ function animateBatter(v,state){
   state.hip=(state.hip||0)-{weak:.10,medium:.32,strong:.60}[reaction.strength]*weight;
   state.yaw=(state.yaw||0)+.16*weight;
  }
- v.root.position.set(x,(state.height||0)+(state.heightFraction||0)*fighterHeight[2]+Math.abs(wave)*.018,0);
+ v.root.position.set(x,(state.height||0)+(state.heightFraction||0)*fighterHeight[2]+Math.abs(wave)*.018,state.foregroundOffset||0);
  v.root.rotation.y=(state.facing||action?.dir||Math.sign(enemy-x)||1)*Math.PI/2;
  v.pose.rotation.order='YXZ';
  v.pose.rotation.set(state.pitch||0,state.yaw||0,state.bank||0);
@@ -175,15 +175,14 @@ function animateBatter(v,state){
   const direction=state.travelDirection;
   const dive=ease((t-.05)/.21)*(1-ease((t-.30)/.20));
   const spin=ease((t-.29)/.22);
-  const target=actors[opponentId()];
-  const top=posedBodyBounds(target).max.y;
   v.root.rotation.y=direction*Math.PI*(.5+spin);
   v.pose.rotation.x=1.94*dive;
   const hip=vec(0,.35,0);
   v.pose.position.copy(hip).sub(hip.clone().applyQuaternion(v.pose.quaternion));
-  state.vault={direction,top,plant:ease((t-.105)/.07)*(1-ease((t-.26)/.095))};
+
  }
  poseLimbs(v,state,wave);
+ if(state.groundRoll)v.root.position.y-=posedBodyBounds(v).min.y;
 }
 function tickBatter(a,dt){
  const p=a.pose,k=a.k,t=a.t,d=a.dir;
@@ -227,13 +226,20 @@ function tickBatter(a,dt){
   p.slam=t>=.38&&t-dt<.38;
   if(t>=.42){p.hide=1-clamp((t-.50)/.08);p.growth=1;p.swing*=1-clamp((t-.43)/.10);}
  }else if(k===2){
-  const flight=clamp((t-.12)/.42);
-  p.height=fighterHeight[2]*2*flight*(1-flight);
-  p.logTilt=Math.sin(Math.PI*flight);
-  p.logSpin=-d*clamp((t-.22)/.24)*Math.PI*6;
-  x=limitGround(a.origin+d*batterLength*3*flight,d);
-  p.rollBeat=[.26,.34,.42].findIndex(hit=>t>=hit&&t-dt<hit);
-  return t>=.60;
+  const roll=clamp((t-.16)/.44);
+  const rise=THREE.MathUtils.smoothstep(t,.60,.82);
+  p.logTilt=THREE.MathUtils.smoothstep(t,0,.16)*(1-rise);
+  p.logSpin=-d*roll*Math.PI*6;
+  p.groundRoll=true;
+  const previous=x;
+  x=limitGround(a.origin+d*3*capyLength*roll,d);
+  p.rollSweep=t>=.16&&t-dt<.60?{previous,current:x}:null;
+  if(a.sweepReaction){
+   const thrown=a.sweepReaction(dt);
+   victimPose=thrown.done?{}:{clip:thrown.clip,time:thrown.time,height:thrown.lift,facing:-d};
+   if(thrown.done)a.sweepReaction=null;
+  }
+  return t>=.82&&!a.sweepReaction;
  }else{
   const wind=THREE.MathUtils.smoothstep(t,0,.18);
   const turns=5*clamp((t-.18)/1.50);
@@ -287,11 +293,21 @@ function checkSpinningClub(a){
   return;
  }
  if(a.k===2){
-  if(a.pose.rollBeat<0||receiverAbove('middle'))return;
+  const sweep=a.pose.rollSweep;
+  if(!sweep||a.hit||receiverAbove('low'))return;
   const body=posedBodyBounds(actors[2]);
-  if(body.max.x>=targetBox.min.x&&body.min.x<=targetBox.max.x){
-   bursts.push({x:THREE.MathUtils.clamp(x,targetBox.min.x,targetBox.max.x),y:targetBox.min.y+.43*fighterHeight[opponentId()],age:0,spark:true});
-   damage(4,'weak');
+  const offset=sweep.previous-sweep.current;
+  const left=Math.min(body.min.x,body.min.x+offset);
+  const right=Math.max(body.max.x,body.max.x+offset);
+  if(right>=targetBox.min.x-.06&&left<=targetBox.max.x+.06){
+   a.hit=true;
+   const contact=a.dir>0?targetBox.min.x:targetBox.max.x;
+   const y=arenaGridHeight*arenaLines.low;
+   bursts.push({x:contact,y,receiver:opponentId(),age:0,spark:true});
+   const hit=skillHits[2][2];
+   impactCamera(2,2,{x:contact,y});
+   damage(hit.hp,hit.reaction);
+   if(active)a.sweepReaction=startSideThrow(x,enemy,fighterHeight[2],fighterHeight[opponentId()],true);
   }
   return;
  }

@@ -1,4 +1,4 @@
-﻿// The duel runs both fighters every tick. The existing move controllers use
+// The duel runs both fighters every tick. The existing move controllers use
 // attacker-relative coordinates, so run each with its own action and effects.
 let duel=null;
 function startDuel(human){
@@ -23,10 +23,10 @@ function asOpponent(run){
 }
 const duelDefense=[
  ['jump','jump','back','down'],['jump','down','jump','jump'],
- ['down','back','jump','jump'],['jump','down','jump','back'],['down','down','down','jump']
+ ['down','back','jump','jump'],['jump','down','jump','back'],['down','down','down','jump'],['down','jump','back','jump'],['down','down','back','back'],['jump','down','down','jump']
 ];
 // Effective horizontal reach beyond body contact, in arena units.
-const duelReach=[[.5,2.8,2.6,6],[.7,.8,5,6],[5,.85,2,1.1],[.65,.65,2.6,.8],[1.4,.55,2.5,.5]];
+const duelReach=[[.5,2.8,2.6,6],[.7,.8,5,6],[5,.85,2,1.1],[.65,.65,2.6,.8],[1.4,.55,2.5,.5],[3,1.4,1.3,4],[2,.9,1,1.2],[1,1.6,1.8,2]];
 function pickAttack(gap,targetPose){
  const options=basics[id].map((basic,k)=>({k,skill:false,reach:basic.reach??.18,
   score:3/(basic.duration||.25)}));
@@ -71,7 +71,7 @@ function tickDuel(dt){
   if(jump)d.dodge=null;
   if(verticalPose.done)verticalPose={};
   if(!verticalPose.airborne&&verticalPose.clip!=='GroundPress')x=limitGround(x+d.intent*3*dt,side);
-  if(d.think>0||d.attackDelay>0||verticalPose.airborne||evade)return;
+  if(comboBlocked(id)||d.think>0||d.attackDelay>0||verticalPose.airborne||evade)return;
   d.think=.07+Math.random()*.08;
   const command=pickAttack(gap,victimPose);
   if(command){

@@ -17,6 +17,12 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
  model.traverse(o=>{
   if(!o.isMesh)return;
   o.frustumCulled=false;
+  if(i===6&&o.isSkinnedMesh&&o.material.map&&o.geometry.getAttribute('uv2')){
+   o.geometry.setAttribute('uv1',o.geometry.getAttribute('uv2'));
+   o.material.map.channel=1;
+   o.material.map.colorSpace=THREE.SRGBColorSpace;
+   o.material.map.needsUpdate=true;
+  }
   if(o.morphTargetInfluences)jaws.push(o);
   if(i===2)parts.push(shapeBatter(o));
   if(i===1 && o.morphTargetInfluences){

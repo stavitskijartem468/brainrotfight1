@@ -231,7 +231,7 @@ function pauseOnSpecialHit(attacker,receiver){
 }
 function comboBlocked(fighter,now=last){return now<comboBlockedUntil[fighter];}
 let queued=null;
-function start(i){hitPauseUntil=0;comboBlockedUntil.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;view=null;hitShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+function start(i){hitPauseUntil=0;comboBlockedUntil.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;view=null;hitShot=null;dodgeShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
 function end(win){if(!active)return;const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
@@ -311,6 +311,28 @@ function attackDelta(dt){
  const slow=Math.min(dt-before,Math.max(0,end-Math.max(start,action.t))/speed);
  return before+slow*speed+(dt-before-slow);
 }
+// Bake the reference plate once. Rebuild the two mannequin footprints
+// from neighbouring rooftop sections at the same elevation.
+const roofPlate=document.createElement('canvas');
+const roofImage=new Image();
+roofImage.onload=()=>{
+ roofPlate.width=roofImage.width;roofPlate.height=roofImage.height;
+ const ctx=roofPlate.getContext('2d');
+ ctx.drawImage(roofImage,0,0);
+ ctx.drawImage(roofImage,469,523,40,64,256,523,40,64);
+ ctx.drawImage(roofImage,564,523,40,64,1143,523,40,64);
+ for(const left of [251,1138])ctx.drawImage(roofImage,left+75,587,64,35,left,587,64,35);
+};
+roofImage.src='rooftop-wide.png';
+function drawRooftop(w,h,floor){
+ g.fillStyle='#775943';g.fillRect(0,0,w,h);
+ if(!roofPlate.width||!roofImage.complete||!roofImage.naturalWidth)return;
+ const zoom=Math.max(scale/55,w/roofPlate.width,h/roofPlate.height);
+ const width=roofPlate.width*zoom,height=roofPlate.height*zoom;
+ const left=Math.max(w-width,Math.min(0,(w-width)/2-cx*scale));
+ const top=Math.max(h-height,Math.min(0,floor-615*zoom));
+ g.drawImage(roofPlate,left,top,width,height);
+}
 function frame(now){let dt=Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=now;
 if(!active||now<hitPauseUntil){requestAnimationFrame(frame);return;}
 if(hitPauseUntil){dt=Math.min(dt,(now-hitPauseUntil)/1000);hitPauseUntil=0;}
@@ -328,8 +350,7 @@ if(action && tickMove(action,dt)){action=null;if(queued&&active){launch(queued);
 if(attackSide && !controlledCross && !(id===4&&action?.skill&&action.k===0))x=limitGround(x,attackSide);
 }
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
-let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#142733');sky.addColorStop(.58,'#b88364');sky.addColorStop(.59,'#504244');sky.addColorStop(1,'#17272d');g.fillStyle=sky;g.fillRect(0,0,w,h);
-g.fillStyle='#37404a';for(let j=-12;j<13;j++){let px=screen(j*2.6);g.beginPath();g.moveTo(px-scale*2,h*.60);g.lineTo(px,h*(.28+Math.abs(Math.sin(j))*.17));g.lineTo(px+scale*2,h*.60);g.fill()}
+drawRooftop(w,h,floor);
 drawModels(w,h,floor,dt,rise,rotorDt);
 effects(g,screen,floor,active?dt:0);
 if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt));

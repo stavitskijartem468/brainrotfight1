@@ -181,7 +181,14 @@ function animateBatter(v,state){
   v.pose.position.copy(hip).sub(hip.clone().applyQuaternion(v.pose.quaternion));
 
  }
- poseLimbs(v,state,wave);
+ if(state.clip==='GroundPress'){
+  poseLimbs(v,{},0);
+  v.pressAnim??=v.mixer.clipAction(THREE.AnimationClip.findByName(v.clips,'GroundPress'));
+  v.pressAnim.play();v.pressAnim.paused=true;v.pressAnim.time=Math.min(state.time,.159999);v.mixer.update(0);
+ }else{
+  v.pressAnim?.stop();
+  poseLimbs(v,state,wave);
+ }
  if(state.groundRoll)v.root.position.y-=posedBodyBounds(v).min.y;
 }
 function tickBatter(a,dt){
@@ -294,12 +301,13 @@ function checkSpinningClub(a){
  }
  if(a.k===2){
   const sweep=a.pose.rollSweep;
-  if(!sweep||a.hit||receiverAbove('low'))return;
+  if(!sweep||a.hit)return;
   const body=posedBodyBounds(actors[2]);
   const offset=sweep.previous-sweep.current;
   const left=Math.min(body.min.x,body.min.x+offset);
   const right=Math.max(body.max.x,body.max.x+offset);
   if(right>=targetBox.min.x-.06&&left<=targetBox.max.x+.06){
+   if(receiverAbove('low')){showDodge();return;}
    a.hit=true;
    const contact=a.dir>0?targetBox.min.x:targetBox.max.x;
    const y=arenaGridHeight*arenaLines.low;
@@ -317,7 +325,11 @@ function checkSpinningClub(a){
  const grip=club.localToWorld(handRest.clone()),tip=club.localToWorld(tipRest.clone());
  const previous=a.lastClub||{grip,tip};
  a.lastClub={grip,tip};
- if(a.hitTurn===turn||receiverAbove('middle'))return;
+ if(a.hitTurn===turn)return;
+ if(receiverAbove('middle')){
+  if(Math.max(tip.x,grip.x,previous.tip.x)>=targetBox.min.x&&Math.min(tip.x,grip.x,previous.tip.x)<=targetBox.max.x)showDodge();
+  return;
+ }
  const target=actors[opponentId()],line=new THREE.Line3(),nearest=new THREE.Vector3();
  const radius=.035*batterScale*a.pose.growth;
  target.root.updateMatrixWorld(true);

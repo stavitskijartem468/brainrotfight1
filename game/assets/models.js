@@ -170,9 +170,6 @@ function alignArenaPose(v,i,state){
  }
  if(i===1&&state.clip!=='HalfJump')v.root.position.y+=.10*(1-(state.clip==='GroundPress'?THREE.MathUtils.smoothstep(state.time,0,.16):0));
  if(state.clip==='GroundPress'&&i!==1){
-  const u=THREE.MathUtils.smoothstep(state.time,0,.16);
-  if(i===0||i===3)v.pose.rotateZ(1.48*u);
-  else v.pose.rotateX((i===2?1.10:1.36)*u);
   const box=posedBodyBounds(v);
   v.root.position.y-=box.min.y;
  }
@@ -181,7 +178,8 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(actors.filter(Boolean).length!==names.length)return;
  if(renderer3.domElement.width!==w||renderer3.domElement.height!==h)renderer3.setSize(w,h,false);
  const pitch=cameraPitch,cy=(floor-h/2)/(scale*Math.cos(pitch));
- camera3.position.set(cx,cy+18*Math.sin(pitch),18*Math.cos(pitch));camera3.lookAt(cx,cy,0);
+ const yaw=(dodgeShot?.weight||0)*.15;
+ camera3.position.set(cx+18*Math.cos(pitch)*Math.sin(yaw),cy+18*Math.sin(pitch),18*Math.cos(pitch)*Math.cos(yaw));camera3.lookAt(cx,cy,0);
  Object.assign(camera3,{left:-w/2/scale,right:w/2/scale,top:h/2/scale,bottom:-h/2/scale});camera3.updateProjectionMatrix();
  actors.forEach((v,i)=>{
   if(i===3)resetSharkStand(v);
@@ -250,7 +248,11 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(active&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
  applyAttackPose(dt);
  if(duel&&active)asOpponent(()=>applyAttackPose(dt));
+ const foreground=dodgeShot && actors[dodgeShot.attacker].root;
+ const depth=foreground?.position.z;
+ if(foreground)foreground.position.z+=.52*dodgeShot.weight;
  renderer3.render(scene3,camera3);
+ if(foreground){foreground.position.z=depth;foreground.updateMatrixWorld(true);}
 }
 function applyAttackPose(dt){
  if(active&&id===0&&opponentId()===1&&action?.contactTime!==undefined&&

@@ -6,7 +6,16 @@ const shotProfiles=[
 shotProfiles.push([[0,.10,.005,1,.4],[.20,.12,.01,2,.4],[.20,.12,.005,2,.45],[0,.08,.005,1,.4]]);
 shotProfiles.push(shotProfiles[0],shotProfiles[0],shotProfiles[2],shotProfiles[2],shotProfiles[2]);
 const cameraPitch=Math.PI/20;
-let view=null,hitShot=null;
+let view=null,hitShot=null,dodgeShot=null;
+function fullPress(p){return p.clip==='GroundPress' && p.time>=.16-1e-6;}
+function showDodge(){
+ if(!dodgeShot || dodgeShot.attacker!==id)dodgeShot={attacker:id,age:0,weight:0};
+ return true;
+}
+function drawDodgedProjectile(m,crossed){
+ if(crossed&&!m.passed && fullPress(victimPose)){m.passed=true;showDodge();}
+ return m.passed;
+}
 function impactCamera(fighter,skill,point){
  const [depth,approach,shake,frames,release]=shotProfiles[fighter][skill];
  hitShot={depth,approach,shake,release,point,age:0};
@@ -46,6 +55,13 @@ function updateCamera(w,h,dt){
  cameraFollow(view.vertical,midY,panTime,dt);
  cameraFollow(view.width,span,emergency?.10:.50,dt);
  let focus=view.pan.value, y=view.vertical.value, width=view.width.value,shakeX=0,shakeY=0;
+ if(dodgeShot){
+  dodgeShot.age+=dt;
+  const t=dodgeShot.age;
+  dodgeShot.weight=THREE.MathUtils.smoothstep(t,0,.07)*(1-THREE.MathUtils.smoothstep(t,.23,.49));
+  width*=1+.09*dodgeShot.weight;
+  if(t>=.49)dodgeShot=null;
+ }
  if(hitShot){
   const shot=hitShot,t=shot.age;
   const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};

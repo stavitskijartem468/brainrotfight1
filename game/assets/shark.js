@@ -313,9 +313,10 @@ function poseSharkAttack(actor,a,dt){
  actor.root.position.y+=dy;
  if(p.strikeFrame<0)return;
  (a.checked??=[]).push(p.strikeFrame);
- if(!sharkVerticalContact(k,victimPose))return;
+
  const distance=verticalAction?Math.abs(mark.x-best.x-dx):Math.hypot(mark.x-best.x-dx,mark.y-best.y-dy);
  if(distance>.19)return;
+ if(!sharkVerticalContact(k,victimPose)){showDodge();return;}
  const spark={x:mark.x,y:mark.y,z:mark.z,age:0,spark:true,strong:k===1,duration:.19};
  if(k===3){a.flipAnchor??=attachSpark(spark);spark.anchor=a.flipAnchor;}
  bursts.push(spark);

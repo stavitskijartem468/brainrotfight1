@@ -33,12 +33,13 @@ function tickElephant(a,dt){
   const travel=k===1?.5*fall+skid*(2-skid):fall*fall*(3-2*fall);
   x=limitGround(a.origin+a.dir*elephantLength*travel,a.dir);
   const window=k===1?t>=.46&&before<1.22:t>=.12&&before<.46;
-  if(window&&!a.hit&&closeGap()<.24&&(k===2||!receiverAbove('middle'))){
+  if(window&&!a.hit&&closeGap()<.24){
+   if(k===1&&receiverAbove('middle')){showDodge();return false;}
    a.hit=true;elephantHit(k,{x:enemy-a.dir*contactSpacing*.45,y:arenaGridHeight*(k===1?arenaLines.low:arenaLines.middle)});
   }
  }
  if(k===3){
-  a.bloom??={x:enemy,dodged:victimPose.airborne};
+  if(!a.bloom){a.bloom={x:enemy,dodged:victimPose.airborne};if(a.bloom.dodged)showDodge();}
   if(!a.hit&&before<.34&&t>=.34&&!a.bloom.dodged){
    const box=posedBodyBounds(actors[opponentId()]);
    if(a.bloom.x>=box.min.x&&a.bloom.x<=box.max.x){

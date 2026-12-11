@@ -35,17 +35,19 @@ function tickPatapim(a,dt){
  if(k===0){
   [24,41,58].forEach((frame,index)=>{
    const left=.54+.465249*index,right=left+.465249;
-   if(active&&crossed(frame)&&!receiverAbove('low')&&overlaps(at(left),at(right)))patapimHit(k,point(at((left+right)/2)),low);
+   if(active&&crossed(frame)&&overlaps(at(left),at(right))){if(receiverAbove('low'))showDodge();else patapimHit(k,point(at((left+right)/2)),low);}
   });
  }
  if(k===1&&!a.hit&&t>=22/50&&before<25/50&&overlaps(at(0),at(2.08))){
   const line=victimPose.airborne&&box.min.y>middle?high:middle;
+  if(box.min.y>line||box.max.y<line)showDodge();
   if(box.min.y<=line&&box.max.y>=line){
    a.hit=true;patapimHit(k,point(x+a.dir*patapimLength),line);
   }
  }
  if(k===2){
   x=limitGround(at(1.92696*THREE.MathUtils.smoothstep(t,12/50,48/50)),a.dir);
+  if(!a.hit&&t>=23/50&&before<44/50&&down&&overlaps(x,x+a.dir*patapimScale*.8))showDodge();
   if(!a.hit&&t>=23/50&&before<44/50&&!down&&overlaps(x,x+a.dir*patapimScale*.8)&&box.min.y<=high&&box.max.y>=middle){
    a.hit=true;patapimHit(k,point(x+a.dir*.6),Math.max(box.min.y,middle));
   }
@@ -53,6 +55,7 @@ function tickPatapim(a,dt){
  if(k===3&&t>=14/50){
   a.rootTarget??={x:enemy};
   const radius=.225*patapimScale;
+  if(!a.hit&&before<47/50&&victimPose.airborne&&overlaps(a.rootTarget.x-radius,a.rootTarget.x+radius))showDodge();
   if(!a.hit&&before<47/50&&!victimPose.airborne&&!receiverAbove('low')&&overlaps(a.rootTarget.x-radius,a.rootTarget.x+radius)){
    a.hit=true;patapimHit(k,point(a.rootTarget.x),low);
   }

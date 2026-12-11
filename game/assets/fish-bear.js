@@ -43,7 +43,7 @@ function tickFishBear(a,dt){
   const edge=a.dir>0?box.min.x:box.max.x;
   const distance=(edge-a.origin)*a.dir;
   if(distance<-.08||distance>reach*fishBearScale)continue;
-  if(low?receiverAbove('low'):victimPose.clip==='GroundPress'&&victimPose.time>=.16)continue;
+  if(low?receiverAbove('low'):fullPress(victimPose)){showDodge();continue;}
   const line=arenaGridHeight*arenaLines[low?'low':'middle'];
   fishBearHit(k,{x:edge,y:THREE.MathUtils.clamp(line,box.min.y,box.max.y)});
  }

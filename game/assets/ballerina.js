@@ -38,13 +38,14 @@ function tickBallerinaSpecial(a,dt){
 function strikeBallerina(a){
  if(!a.pending)return;
  a.pending=false;
- if(a.k===3?receiverAbove('middle'):victimPose.clip==='GroundPress'&&victimPose.time>=.16)return;
+
  const v=actors[4],box=posedBodyBounds(actors[opponentId()]);
  const joints=a.k===1?['Cup']:['LPointe','RPointe'];
  for(const name of joints){
   const tip=v.root.getObjectByName(name).getWorldPosition(new THREE.Vector3());
   const point=box.clampPoint(tip,new THREE.Vector3());
   if(Math.abs(point.x-tip.x)>(a.k===1?.22:.16))continue;
+  if(a.k===3?receiverAbove('middle'):fullPress(victimPose)){showDodge();return;}
   a.mark={x:point.x,y:point.y,z:point.z};a.hit=false;a.damage();break;
  }
 }

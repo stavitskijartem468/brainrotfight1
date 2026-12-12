@@ -15,15 +15,15 @@ export const hitSpark = {
 };
 
 export function startHitReaction(strength, facing, height, fighter) {
-  const sideFall=strength==='strong' && ['coconut-capybara', 'fish-bear'].includes(fighter);
+  const sideFall=strength==='strong' && ['coconut-capybara', 'fish-bear', 'sneaker-shark'].includes(fighter);
   const spec=sideFall
-    ? {...reactions.strong, hold:0, recovery:.60, distance:fighter==='fish-bear'?.18:0}
+    ? {...reactions.strong, hold:0, recovery:.60, distance:fighter==='coconut-capybara'?0:.18}
     : reactions[strength];
   if (!spec || ![1,-1].includes(facing) || !(height>0)) throw new RangeError('Invalid hit reaction');
   let elapsed=0;
   const release=spec.impact+spec.hold;
   const end=release+spec.recovery;
-  const pushDuration=fighter==='fish-bear' && sideFall ? .26 : spec.impact;
+  const pushDuration=sideFall && spec.distance>0 ? .26 : spec.impact;
   const push=t=>1-(1-Math.min(t/pushDuration,1))**2;
   return function update(dt, input, move) {
     if (!Number.isFinite(dt) || dt<0) throw new RangeError('Invalid frame duration');

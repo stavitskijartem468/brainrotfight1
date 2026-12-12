@@ -1,7 +1,11 @@
 import {startBasic,gamepadButtons} from '../basic-attack.mjs';
 export {gamepadButtons};
 export {createVerticalMovement,verticalInput} from '../vertical-movement.mjs';
-export {startHitReaction} from '../hit-reaction.mjs';
+import {startHitReaction as startReaction} from '../hit-reaction.mjs';
+
+export function startHitReaction(strength, facing, height) {
+  return startReaction(strength, facing, height, 'sneaker-shark');
+}
 export {startSideThrow} from '../side-throw.mjs';
 export const height=.57111037;
 export const moves=[

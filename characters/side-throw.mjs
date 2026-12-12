@@ -7,10 +7,10 @@ export function startSideThrow(attacker, victim, attackerHeight, victimHeight, g
   const smooth=x=>x*x*(3-2*x);
   return function update(dt) {
     if (!Number.isFinite(dt) || dt<0) throw new RangeError('Invalid frame duration');
-    elapsed=Math.min(.68,elapsed+dt);
+    elapsed=Math.min(1.04,elapsed+dt);
     const flight=clamp((elapsed-.14)/.42);
     const cross=smooth(flight), turn=smooth(clamp((elapsed-.24)/.32));
-    const done=elapsed>=.68;
+    const done=elapsed>=1.04;
     const strike=smooth(clamp(elapsed/.14))*(1-smooth(clamp((elapsed-.16)/.16)));
     return {
       strike,attackerDip:(groundSweep?-.045:-.24)*attackerHeight*strike,
@@ -18,7 +18,7 @@ export function startSideThrow(attacker, victim, attackerHeight, victimHeight, g
       attackerX:attacker+(victim-attacker)*smooth(clamp((elapsed-.20)/.34))+facing*.22*victimHeight*strike,
       lift:4*flight*(1-flight)*(.75*attackerHeight+.48*victimHeight),
       attackerYaw:Math.PI*turn,
-      attackerClip:'LowTripStrike',clip:'ThrownOver',time:elapsed,done,
+      attackerClip:'LowTripStrike',attackerTime:Math.min(elapsed,.68),clip:'ThrownOver',time:elapsed,done,
       attackerFacing:done?-facing:facing,victimFacing:done?facing:-facing
     };
   };

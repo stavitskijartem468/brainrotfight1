@@ -2,7 +2,12 @@ import {startBasic} from '../basic-attack.mjs';
 import {createVerticalMovement} from '../vertical-movement.mjs';
 export {gamepadButtons} from '../basic-attack.mjs';
 export {verticalInput} from '../vertical-movement.mjs';
-export {startHitReaction, hitSpark} from '../hit-reaction.mjs';
+import {startHitReaction as startReaction} from '../hit-reaction.mjs';
+export {hitSpark} from '../hit-reaction.mjs';
+
+export function startHitReaction(strength, facing, height) {
+  return startReaction(strength, facing, height, 'brr-brr-patapim');
+}
 export const model = new URL('./BrrBrrPatapim.glb', import.meta.url);
 export const height = 0.96348;
 export const moves = [

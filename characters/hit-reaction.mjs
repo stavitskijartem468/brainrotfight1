@@ -15,8 +15,8 @@ export const hitSpark = {
 };
 
 export function startHitReaction(strength, facing, height, fighter) {
-  const sideFall=strength==='strong' && ['coconut-capybara', 'fish-bear', 'sneaker-shark', 'crocodile', 'ballerina', 'batter', 'cactus-elephant'].includes(fighter);
-  const twoPhaseFall=sideFall && ['ballerina', 'batter', 'cactus-elephant'].includes(fighter);
+  const sideFall=strength==='strong' && ['coconut-capybara', 'fish-bear', 'sneaker-shark', 'crocodile', 'ballerina', 'batter', 'cactus-elephant', 'brr-brr-patapim'].includes(fighter);
+  const twoPhaseFall=sideFall && ['ballerina', 'batter', 'cactus-elephant', 'brr-brr-patapim'].includes(fighter);
   const spec=sideFall
     ? {...reactions.strong, hold:0, recovery:twoPhaseFall?.82:.60, distance:fighter==='coconut-capybara'?0:.18}
     : reactions[strength];

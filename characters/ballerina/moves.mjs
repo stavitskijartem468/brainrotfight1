@@ -4,7 +4,12 @@ import { startBasic } from '../basic-attack.mjs';
 export { gamepadButtons } from '../basic-attack.mjs';
 export { createVerticalMovement, verticalInput } from '../vertical-movement.mjs';
 export { startSideThrow } from '../side-throw.mjs';
-export { startHitReaction, hitSpark } from '../hit-reaction.mjs';
+import { startHitReaction as startReaction } from '../hit-reaction.mjs';
+export { hitSpark } from '../hit-reaction.mjs';
+
+export function startHitReaction(strength, facing, height) {
+  return startReaction(strength, facing, height, 'ballerina');
+}
 
 export const height = 1.150996;
 export const moves = [

@@ -2,7 +2,12 @@ import {startBasic} from '../basic-attack.mjs';
 import {createVerticalMovement} from '../vertical-movement.mjs';
 export {gamepadButtons} from '../basic-attack.mjs';
 export {verticalInput} from '../vertical-movement.mjs';
-export {startHitReaction, hitSpark} from '../hit-reaction.mjs';
+import {startHitReaction as startReaction} from '../hit-reaction.mjs';
+export {hitSpark} from '../hit-reaction.mjs';
+
+export function startHitReaction(strength, facing, height) {
+  return startReaction(strength, facing, height, 'fish-bear');
+}
 export const model = new URL('./FishBear.glb', import.meta.url);
 export const height = .976;
 export const moves = [

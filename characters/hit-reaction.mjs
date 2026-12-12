@@ -14,8 +14,11 @@ export const hitSpark = {
   overlay: true
 };
 
-export function startHitReaction(strength, facing, height) {
-  const spec=reactions[strength];
+export function startHitReaction(strength, facing, height, fighter) {
+  const stationaryFall=fighter==='coconut-capybara' && strength==='strong';
+  const spec=stationaryFall
+    ? {...reactions.strong, hold:0, recovery:.60, distance:0}
+    : reactions[strength];
   if (!spec || ![1,-1].includes(facing) || !(height>0)) throw new RangeError('Invalid hit reaction');
   let elapsed=0;
   const release=spec.impact+spec.hold;
@@ -26,7 +29,8 @@ export function startHitReaction(strength, facing, height) {
     const before=elapsed;
     elapsed=Math.min(end,elapsed+dt);
     const frozen=Math.max(0,Math.min(elapsed,release)-Math.max(before,spec.impact));
-    const movementDt=strength==='weak'?dt:Math.max(0,before+dt-Math.max(before,release));
+    const movementUnlock=stationaryFall?end:release;
+    const movementDt=strength==='weak'?dt:Math.max(0,before+dt-Math.max(before,movementUnlock));
     if (movementDt>0) move?.(input,movementDt);
     return {clip:spec.clip,time:elapsed,dx:-facing*height*spec.distance*(push(elapsed)-push(before)),
       sparkScale:elapsed<hitSpark.duration?hitSpark.diameter[strength]:0, baseAnimationDt:dt-frozen, frozen:elapsed>=spec.impact && elapsed<release,done:elapsed>=end};

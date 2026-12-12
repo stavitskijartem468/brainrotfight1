@@ -2,7 +2,12 @@ import {startBasic} from '../basic-attack.mjs';
 export {gamepadButtons} from '../basic-attack.mjs';
 export {verticalInput, createVerticalMovement} from '../vertical-movement.mjs';
 export {startSideThrow} from '../side-throw.mjs';
-export {startHitReaction, hitSpark} from '../hit-reaction.mjs';
+import {startHitReaction as startReaction} from '../hit-reaction.mjs';
+export {hitSpark} from '../hit-reaction.mjs';
+
+export function startHitReaction(strength, facing, height) {
+  return startReaction(strength, facing, height, 'cactus-elephant');
+}
 
 export const height = .581968;
 export const model = new URL('./abilities/WalkForward/CactusElephant.glb', import.meta.url);

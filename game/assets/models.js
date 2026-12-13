@@ -38,6 +38,7 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
  else if(i===5)root.scale.setScalar(elephantScale);
  else root.scale.setScalar(i===4?ballerinaScale:i===2?batterScale:i===1?1.95:1.26);
  actors[i]={root,pose,spine,spineClock:0,jaws,parts,mixer:new THREE.AnimationMixer(model),clips:file.animations};
+ preparePolish(actors[i],i);
  if(i===3)prepareShark(actors[i],model);
  if(i===1){
   const hover=file.animations.find(c=>c.name==='Hover');
@@ -382,8 +383,12 @@ function drawWithRecovery(){
  try{
   apply(id,action);
   if(duel)apply(duel.cpu,duel.attack);
+  applyPolish(id,action);
+  if(duel)applyPolish(duel.cpu,duel.attack);
   renderer3.render(scene3,camera3);
  }finally{
+  restorePolish(actors[id]);
+  if(duel)restorePolish(actors[duel.cpu]);
   for(let j=undo.length-1;j>=0;j--)undo[j]();
   if(undo.length){
    actors[id].root.updateMatrixWorld(true);

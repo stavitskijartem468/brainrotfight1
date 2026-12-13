@@ -1,5 +1,7 @@
 # Brainrot Arena 107 · четыре приёма
 
+**Обновление слона** — [новые сравнения и код](slide/README.md). Для актуальной версии нужны 920f862 и d810ab5. Материалы ниже относятся к первому пилоту.
+
 База [de809c0](https://github.com/stavitskijartem468/brainrotfight1/commit/de809c0). Игровая правка ограничена [game/assets/models.js](../assets/models.js). Для переноса достаточно коммита [920f862](https://github.com/stavitskijartem468/brainrotfight1/commit/920f862) с этим файлом. Материалы проверки находятся вне assets.
 
 ## Просмотр

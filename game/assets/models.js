@@ -269,7 +269,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  const foreground=weight?actors[weight>0?id:opponentId()].root:null;
  const depth=foreground?.position.z;
  if(foreground)foreground.position.z+=.52*Math.abs(weight);
- renderer3.render(scene3,camera3);
+ drawWithRecovery();
  if(foreground){foreground.position.z=depth;foreground.updateMatrixWorld(true);}
 }
 function applyAttackPose(dt){
@@ -307,4 +307,83 @@ function applyAttackPose(dt){
  if(id===2&&action?.skill&&action.k>=1)checkSpinningClub(action);
  if(actors[3].root.visible&&(!duel||id===3)&&!['strong','throw'].includes(hitStates[3]?.strength))poseSharkAttack(actors[3],id===3?action:null,dt);
 
+}
+
+// Render-only offsets. Controllers, contact queries and camera use the original pose.
+function drawWithRecovery(){
+ const undo=[];
+ const smooth=THREE.MathUtils.smoothstep;
+ const pulse=(t,a,b,c)=>smooth(t,a,b)*(1-smooth(t,b,c));
+ function save(node){
+  const p=node.position.clone(),q=node.quaternion.clone(),s=node.scale.clone(),visible=node.visible;
+  undo.push(()=>{node.position.copy(p);node.quaternion.copy(q);node.scale.copy(s);node.visible=visible;});
+ }
+ function apply(i,a){
+  if(!a?.skill||!a.pose||hitStates[i]?.pose)return;
+  const v=actors[i],p=a.pose;
+  const t=a.pairTime;
+  function offset(name,dy,angle,axis='x'){
+   const node=v.pose.getObjectByName(name);
+   if(!node)return;
+   save(node);
+   node.position.y+=dy;
+   node.rotation[axis]+=angle;
+  }
+  if(i===0&&p.clip==='RollStand'){
+   const roll=a.k===1&&a.sweep&&t>.62;
+   const comet=a.k===2&&a.connected&&p.flight===1;
+   if(!roll&&!comet)return;
+   // Use landing progress, including the first contact sample before afterHit.
+   const u=roll?(t-.62)/.42:p.time/.12;
+   const load=roll ? pulse(u,0,.22,.61):1-smooth(u,.10,.72);
+   const release=pulse(u,.28,.64,1);
+   const nod=(roll ? pulse(u,.06,.33,.72):pulse(u,0,.25,.77))-.42*pulse(u,.48,.76,1);
+   const drop=(roll ? .026 : .035)*load-.011*release;
+   offset('Shell',-drop,.043*load-.018*release);
+   offset('Head',-drop-.022*nod,.135*nod);
+   offset('Jaw',-drop-.022*nod,.135*nod);
+   for(const side of ['L','R']){
+    offset('Fore'+side,0,-.105*load+.035*release);
+    offset('Hind'+side,0,.075*pulse(u,.06,.32,.83));
+   }
+  }else if(i===5&&a.k===1&&a.pairedThrow&&p.clip==='LowTripStrike'){
+   const phase=hitStates[i===id?opponentId():id]?.pose?.time;
+   if(!(phase>.61))return;
+   const lean=pulse(phase,.61,.74,.95)-.24*pulse(phase,.82,.94,1.04);
+   const nod=pulse(phase,.65,.79,.98)-.32*pulse(phase,.86,.97,1.04);
+   const curl=pulse(phase,.69,.84,1.01)-.38*pulse(phase,.87,.98,1.04);
+   offset('Cactus',-.012*lean,-.03*lean,'z');
+   offset('Shoulders',-.019*lean,-.048*lean,'z');
+   offset('ElephantHead',-.018*lean-.012*nod,-.105*nod,'z');
+   offset('TrunkCurl',0,.29*curl,'z');
+  }else if(i===2&&a.k===2&&a.sweep?.batter&&t>0&&t<1.04){
+   const wrap=pulse(t,0,.105,.49), open=pulse(t,.40,.63,.83);
+   const brace=pulse(t,.59,.775,1.04);
+   const body=v.parts.find(part=>part.mesh.name==='Body');
+   for(const key of ['hip','ankle','squat','stride','kick']){
+    const uniform=body[key],old=uniform.value;
+    undo.push(()=>{uniform.value=old;});
+   }
+   for(const part of v.parts)save(part.mesh);
+   // Match incoming angular velocity at the handoff and ease back to
+   // the authored three turns before the body starts to rise.
+   save(v.pose);
+   const u=Math.min(1,t/.56);
+   v.pose.rotateY(-a.dir*6*Math.PI/.44*t*(1-u)**5);
+   poseLimbs(v,{hip:.055*wrap+.19*brace-.048*pulse(t,.81,.94,1.04),
+    squat:.23*wrap+.52*brace,stride:.15*open,
+    swing:.43*wrap+.59*open,grasp:.022*wrap+.012*open},0);
+  }
+ }
+ try{
+  apply(id,action);
+  if(duel)apply(duel.cpu,duel.attack);
+  renderer3.render(scene3,camera3);
+ }finally{
+  for(let j=undo.length-1;j>=0;j--)undo[j]();
+  if(undo.length){
+   actors[id].root.updateMatrixWorld(true);
+   actors[opponentId()].root.updateMatrixWorld(true);
+  }
+ }
 }

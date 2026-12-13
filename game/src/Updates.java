@@ -15,7 +15,7 @@ import javax.net.ssl.HttpsURLConnection;
 import org.json.JSONObject;
 
 public final class Updates {
- private static final String HOST="brainrot-arena.oldpizzeria.ru";
+ static final String HOST="brainrot-arena.oldpizzeria.ru";
  private final Activity activity;
  private final WebView game;
  private JSONObject release;
@@ -37,7 +37,7 @@ public final class Updates {
     }
     JSONObject candidate=new JSONObject(data.toString("UTF-8"));
     int installed=activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionCode;
-    if(candidate.getInt("versionCode")>installed && candidate.getString("sha256").matches("[a-fA-F0-9]{64}")){
+    if(candidate.getInt("versionCode")>installed && (!candidate.optBoolean("autoContent") || candidate.optInt("minShellVersion",108)>installed) && candidate.getString("sha256").matches("[a-fA-F0-9]{64}")){
      checkedUrl(candidate.getString("apkUrl"));
      found=candidate;
     }
@@ -60,7 +60,7 @@ public final class Updates {
     .setPositiveButton("Скачать",(dialog,which)->download(selected)).show();
  });}
 
- private static URL checkedUrl(String value)throws IOException{
+ static URL checkedUrl(String value)throws IOException{
   URL url=new URL(value);
   if(!"https".equals(url.getProtocol())||!HOST.equals(url.getHost())||
     (url.getPort()!=-1&&url.getPort()!=443)||url.getUserInfo()!=null)throw new IOException();

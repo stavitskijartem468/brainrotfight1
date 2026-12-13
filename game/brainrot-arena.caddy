@@ -1,0 +1,16 @@
+brainrot-arena.oldpizzeria.ru {
+    root * /srv/brainrot-arena/releases
+    @manifest path /latest.json
+    @apk path_regexp apk ^/BrainrotArena-[0-9]+[.]apk$
+    handle @manifest {
+        header Cache-Control "no-store"
+        file_server
+    }
+    handle @apk {
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}

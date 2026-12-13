@@ -27,7 +27,7 @@ function bindStick(element, { layout, fromCenter = false, deadZone = 0.11, onSam
       if (event.pointerId !== pointer) return;
       for (const point of [...(event.getCoalescedEvents?.() || []), event]) {
         const sample = sampleStick(point.clientX - origin[0], point.clientY - origin[1], radius, deadZone);
-        onSample?.(sample);
+        onSample?.(sample,event.type);
         if (sample.zone !== previous) {
           previous = sample.zone;
           onZone?.(sample.zone);
@@ -38,7 +38,7 @@ function bindStick(element, { layout, fromCenter = false, deadZone = 0.11, onSam
       if (event.pointerId !== pointer) return;
       if(event.type==="pointerup") handlers.pointermove(event);
       pointer = null;
-      onSample?.({ x: 0, y: 0, zone: Zone.neutral });
+      onSample?.({ x: 0, y: 0, zone: Zone.neutral }, "release");
       if(event.type==="pointerup") onLift?.();
       else onCancel?.();
     }

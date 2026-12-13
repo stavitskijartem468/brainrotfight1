@@ -39,6 +39,9 @@ const experimentLabels = {
 const experiments = Object.fromEntries(Object.keys(experimentLabels).map(key=>[key,true]));
 function experimentMenu(){
  menuScreen('Баланс · эксперимент');
+ const polishButton=menuButton('Пластика 7 · '+polishLabels[polishMode],()=>{
+  polishMode=(polishMode+1)%4;polishButton.textContent='Пластика 7 · '+polishLabels[polishMode];
+ });
  for(const [key,label] of Object.entries(experimentLabels)){
   const button=menuButton('',()=>{
    experiments[key]=!experiments[key];

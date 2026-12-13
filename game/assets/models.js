@@ -346,9 +346,13 @@ function drawWithRecovery(){
     offset('Fore'+side,0,-.105*load+.035*release);
     offset('Hind'+side,0,.075*pulse(u,.06,.32,.83));
    }
+  }else if(i===5&&a.k===1&&p.clip==='SandalSlide'){
+   drawGroundSlide(v,a,null,save);
   }else if(i===5&&a.k===1&&a.pairedThrow&&p.clip==='LowTripStrike'){
    const phase=hitStates[i===id?opponentId():id]?.pose?.time;
-   if(!(phase>.61))return;
+   if(phase==null)return;
+   drawGroundSlide(v,a,phase,save);
+   if(phase<=.61)return;
    const lean=pulse(phase,.61,.74,.95)-.24*pulse(phase,.82,.94,1.04);
    const nod=pulse(phase,.65,.79,.98)-.32*pulse(phase,.86,.97,1.04);
    const curl=pulse(phase,.69,.84,1.01)-.38*pulse(phase,.87,.98,1.04);
@@ -385,5 +389,46 @@ function drawWithRecovery(){
    actors[id].root.updateMatrixWorld(true);
    actors[opponentId()].root.updateMatrixWorld(true);
   }
+ }
+}
+
+// Keep the paired controller for hit tests. Draw the grounded part of the
+// authored slide through the exchange instead of restarting a sandal kick.
+function drawGroundSlide(v,a,phase,save){
+ const smooth=THREE.MathUtils.smoothstep;
+ const paired=phase!=null;
+ const time=paired ? Math.min(1.52,.46+phase*1.55) : a.pose.time;
+ if(!v.slideSamples){
+  const clip=v.clips.find(c=>c.name==='SandalSlide');
+  v.slideSamples=clip.tracks.map(track=>{
+   const [name,key]=track.name.split('.');
+   return {node:v.pose.getObjectByName(name),key,sample:track.createInterpolant(),dust:name.startsWith('BrakeDust')};
+  });
+ }
+ // Blend directly between two planted poses. The intervening jump
+ // keys lift the leading sandal and would read as a separate kick.
+ const entering=time<.46;
+ const weight=smooth(time,.055,.41);
+ const saved=new Set();
+ for(const {node,key,sample,dust} of v.slideSamples){
+  if(!paired&&dust)continue;
+  if(!saved.has(node)){save(node);saved.add(node);}
+  if(entering){
+   node[key].fromArray(sample.evaluate(0));
+   const target=node[key].clone().fromArray(sample.evaluate(.46));
+   if(key==='quaternion')node[key].slerp(target,weight);
+   else node[key].lerp(target,weight);
+  }else node[key].fromArray(sample.evaluate(time));
+ }
+ const behind=paired ? 1-smooth(phase,.45,.72) : smooth(time,.12,.44)*(1-smooth(time,1.22,1.52));
+ save(v.pose);
+ v.pose.position.z-=a.dir*.76*behind/elephantScale;
+ if(paired){
+  const motion=v.pose.getObjectByName('Motion');
+  save(motion);
+  motion.quaternion.identity();
+  motion.position.set(0,0,0);
+  v.pose.position.y-=a.pose.height/elephantScale;
+  v.pose.rotation.y=Math.PI*smooth(phase,.39,.69);
  }
 }

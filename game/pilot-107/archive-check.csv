@@ -1,0 +1,9 @@
+﻿file,frames,contacts,recovery,idle,matches_events,max_dx_actor,max_dx_target
+01.zip/special2/near-fixed.json,93,"[(14, 13)]",48,77,True,9.248157795127554e-14,1.4033219031261979e-13
+01.zip/special2/near-MK.json,93,"[(14, 13)]",48,77,True,0.0,0.0
+01.zip/special3/near-fixed.json,64,"[(37, 6)]",38,48,True,3.4150460237469815e-13,0.0
+01.zip/special3/near-MK.json,64,"[(37, 6)]",38,48,True,3.4150460237469815e-13,0.0
+03.zip/special3/near-fixed.json,88,"[(9, 8)]",43,72,True,0.005437205151872959,4.1233683134578314e-13
+03.zip/special3/near-MK.json,88,"[(9, 8)]",43,72,True,0.007458115280577604,4.1233683134578314e-13
+06.zip/special2/near-fixed.json,117,"[(38, 10)]",,101,True,0.0063457496175515216,6.311617894994015e-13
+06.zip/special2/near-MK.json,117,"[(38, 10)]",,101,True,0.018126956800327276,6.311617894994015e-13

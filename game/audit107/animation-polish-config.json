@@ -1,0 +1,984 @@
+{
+  "schema": 1,
+  "mode": "proposal only",
+  "base": "8416985",
+  "policy": "Pilot entries summarize existing code and must never be stacked. All other entries disabled until approved.",
+  "entries": [
+    {
+      "id": "1s1",
+      "attack": "Укус в прыжке",
+      "group": "main",
+      "status": "FIX",
+      "priority": "P0",
+      "enabled": false,
+      "modifier": "M04",
+      "nodes": [
+        "Shell",
+        "Head",
+        "Jaw"
+      ],
+      "axis": "Y",
+      "amplitude": -0.015,
+      "units": "model",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        41,
+        45
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.5499999999999844,
+        0.5999999999999825
+      ],
+      "motion": "Прижать голову к скорлупе перед опорой. Разрыв X оставить отдельной блокировкой, кивок его не устранит.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "Shell",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "1s2",
+      "attack": "Перекат",
+      "group": "pilot",
+      "status": "POLISH",
+      "priority": "P1",
+      "enabled": false,
+      "modifier": "M01+M02",
+      "nodes": [
+        "Shell",
+        "Head",
+        "Jaw",
+        "ForeL",
+        "ForeR",
+        "HindL",
+        "HindR"
+      ],
+      "axis": "X",
+      "amplitude": 0.135,
+      "units": "rad",
+      "peak": null,
+      "curve": "see existing implementation, no overlay",
+      "referenceFrames": [
+        52,
+        77
+      ],
+      "phase": "парный выход",
+      "binding": "(pairTime-.62)/.42",
+      "controllerSeconds": [
+        0.22599999999999637,
+        0.22599999999999637
+      ],
+      "motion": "Сохранить реализованный перенос веса и запоздалый кивок.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "mode": "reference",
+      "implementation": "game/assets/models.js · drawWithRecovery",
+      "primary": "Shell",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "1s3",
+      "attack": "Комета",
+      "group": "pilot",
+      "status": "POLISH",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M03+M05",
+      "nodes": [
+        "Shell",
+        "Head",
+        "Jaw",
+        "ForeL",
+        "ForeR",
+        "HindL",
+        "HindR"
+      ],
+      "axis": "Y",
+      "amplitude": -0.035,
+      "units": "model",
+      "peak": null,
+      "curve": "see existing implementation, no overlay",
+      "referenceFrames": [
+        38,
+        48
+      ],
+      "phase": "возврат / опора",
+      "binding": "pose.time/.12 after connected",
+      "controllerSeconds": [
+        0.49176470588235377,
+        0.597647058823538
+      ],
+      "motion": "Сохранить реализованную загрузку и возврат корпуса.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "mode": "reference",
+      "implementation": "game/assets/models.js · drawWithRecovery",
+      "primary": "Shell",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "2s2",
+      "attack": "Удар хвостом",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M01",
+      "nodes": [
+        "Pitch_pivot"
+      ],
+      "axis": "X",
+      "amplitude": -0.055,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        37,
+        51
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.35216666666668434,
+        0.5688333333333666
+      ],
+      "motion": "Короткий противокрен носа после хлёста, погасить до выравнивания. Винты не трогать.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "primary": "Pitch_pivot",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "2s3",
+      "attack": "Тяжёлая ракета",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M05",
+      "nodes": [
+        "Pitch_pivot"
+      ],
+      "axis": "X",
+      "amplitude": -0.045,
+      "units": "rad",
+      "peak": 0.18,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        39,
+        48
+      ],
+      "phase": "выпуск",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.4500000000000319,
+        0.5833333333333747
+      ],
+      "motion": "При выпуске ракеты слегка вскинуть нос и вернуть до попадания.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "primary": "Pitch_pivot",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "3b2",
+      "attack": "Удар сверху",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M04",
+      "nodes": [
+        "BatArm",
+        "FreeArm",
+        "Club"
+      ],
+      "axis": "swing",
+      "amplitude": -0.09,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        10,
+        15
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.1833333333333067,
+        0.2499999999999637
+      ],
+      "motion": "Ослабить хват и свести кисть к исходной дуге через poseLimbs.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "primary": "BatArm",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "3s2",
+      "attack": "Гигантская бита",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P1",
+      "enabled": false,
+      "modifier": "M01+M02",
+      "nodes": [
+        "Body",
+        "BatArm",
+        "FreeArm",
+        "Club"
+      ],
+      "axis": "hip",
+      "amplitude": 0.12,
+      "units": "rad",
+      "peak": 0.32,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        45,
+        73
+      ],
+      "phase": "возврат / опора",
+      "binding": "1 - action.resting / restingAtEntry",
+      "controllerSeconds": [
+        0.5866666666665558,
+        0.60333333333322
+      ],
+      "motion": "Подать плечи за тяжёлой битой, смягчить колени squat 0.22, вернуть кисть с задержкой 0.12 окна.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "primary": "Body",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "3s3",
+      "attack": "Три оборота в прыжке",
+      "group": "pilot",
+      "status": "POLISH",
+      "priority": "P1",
+      "enabled": false,
+      "modifier": "M01+M03",
+      "nodes": [
+        "Body",
+        "BatArm",
+        "FreeArm",
+        "Club"
+      ],
+      "axis": "squat",
+      "amplitude": 0.52,
+      "units": "rad",
+      "peak": null,
+      "curve": "see existing implementation, no overlay",
+      "referenceFrames": [
+        10,
+        72
+      ],
+      "phase": "парный выход",
+      "binding": "pairTime / 1.04",
+      "controllerSeconds": [
+        0.16666666666671517,
+        0.16666666666671517
+      ],
+      "motion": "Сохранить поджатие и раскрытие через poseLimbs, три полных оборота.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "mode": "reference",
+      "implementation": "game/assets/models.js · drawWithRecovery",
+      "primary": "Body",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "4b2",
+      "attack": "Удар хвостом",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P3",
+      "enabled": false,
+      "modifier": "M04",
+      "nodes": [
+        "TailTip"
+      ],
+      "axis": "Y",
+      "amplitude": -0.06,
+      "units": "model",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        11,
+        15
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.19999999999999266,
+        0.2499999999999908
+      ],
+      "motion": "Довести кончик плавника к оси хвоста без изменения основания.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "primary": "TailTip",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "4s1",
+      "attack": "Укус в прыжке",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M03",
+      "nodes": [
+        "Body",
+        "Head",
+        "TailTip"
+      ],
+      "axis": "X",
+      "amplitude": 0.055,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        43,
+        53
+      ],
+      "phase": "возврат / опора",
+      "binding": "normalize current recovery progress",
+      "controllerSeconds": [
+        0.5888055555555886,
+        0.5888055555555886
+      ],
+      "motion": "Кивок после опоры, кончик хвоста вниз на 0.08 рад с запаздыванием 0.15 окна.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "secondary": [
+        {
+          "node": "TailTip",
+          "axis": "X",
+          "amplitude": -0.08,
+          "peak": 0.55
+        }
+      ],
+      "primary": "Body",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "4s2",
+      "attack": "Хвост в стойке",
+      "group": "main",
+      "status": "FIX",
+      "priority": "P0",
+      "enabled": false,
+      "modifier": "M04",
+      "nodes": [
+        "Body",
+        "TailBase",
+        "TailTip"
+      ],
+      "axis": "X",
+      "amplitude": 0.04,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        56,
+        63
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.921467433161598,
+        1.0666258100405197
+      ],
+      "motion": "Закрыть хвост к корпусу перед сменой позы. До разбора корневой поправки не внедрять.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "Body",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "5b2",
+      "attack": "Гран жете",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P1",
+      "enabled": false,
+      "modifier": "M03",
+      "nodes": [
+        "Torso",
+        "LShin",
+        "RShin"
+      ],
+      "axis": "X",
+      "amplitude": 0.085,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        29,
+        36
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.499999999999927,
+        0.5999999999999126
+      ],
+      "motion": "Закрыть колени под тазом и вернуть вертикаль чашки, не менять пуанты.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "Torso",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "5s1",
+      "attack": "Три гран жете",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P0",
+      "enabled": false,
+      "modifier": "M04",
+      "nodes": [
+        "Torso",
+        "Cup"
+      ],
+      "axis": "Z",
+      "amplitude": -0.045,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        94,
+        101
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        1.5333333333331016,
+        1.6333333333331306
+      ],
+      "motion": "Согласовать сторону финиша. Только после решения стыка смягчить наклон чашки.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "Torso",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "5s4",
+      "attack": "Пять оборотов с ударом прямой ногой",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M02",
+      "nodes": [
+        "Torso",
+        "LHand",
+        "RHand"
+      ],
+      "axis": "Z",
+      "amplitude": 0.09,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        97,
+        107
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        1.4333333333338059,
+        1.5833333333338493
+      ],
+      "motion": "Задержать закрытие кистей после корпуса, зеркально для левой и правой рук.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "LHand",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "6b3",
+      "attack": "Подсечка сандалией",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M03",
+      "nodes": [
+        "Shoulders",
+        "ElephantHead"
+      ],
+      "axis": "Z",
+      "amplitude": -0.06,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        9,
+        14
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.16666666666671517,
+        0.23333333333340125
+      ],
+      "motion": "Сместить вес на плечи после постановки, сандалию оставить в опоре.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "primary": "Shoulders",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "6s1",
+      "attack": "Бросок колючки",
+      "group": "main",
+      "status": "POLISH",
+      "priority": "P1",
+      "enabled": false,
+      "modifier": "M02",
+      "nodes": [
+        "ElephantHead",
+        "TrunkCurl"
+      ],
+      "axis": "Z",
+      "amplitude": 0.18,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        77,
+        97
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        1.261128571428966,
+        1.6305880952385958
+      ],
+      "motion": "Отвести кончик хобота под подбородок и расслабить, голова кивает на -0.04 рад раньше.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "secondary": [
+        {
+          "node": "ElephantHead",
+          "axis": "Z",
+          "amplitude": -0.04,
+          "peak": 0.27
+        }
+      ],
+      "primary": "TrunkCurl",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "6s2",
+      "attack": "Скользящая подсечка",
+      "group": "pilot",
+      "status": "POLISH",
+      "priority": "P1",
+      "enabled": false,
+      "modifier": "M01+M04",
+      "nodes": [
+        "Cactus",
+        "Shoulders",
+        "ElephantHead",
+        "TrunkCurl",
+        "FrontSandal",
+        "RearSandal"
+      ],
+      "axis": "Z",
+      "amplitude": 0.29,
+      "units": "rad",
+      "peak": null,
+      "curve": "see existing implementation, no overlay",
+      "referenceFrames": [
+        38,
+        101
+      ],
+      "phase": "парный выход",
+      "binding": "drawGroundSlide, ThrownOver.time",
+      "controllerSeconds": [
+        0.47000000000018866,
+        0.47000000000018866
+      ],
+      "motion": "Оставить скольжение позади соперника и поздний доворот без нового удара.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": false,
+      "mode": "reference",
+      "implementation": "game/assets/models.js · drawWithRecovery",
+      "primary": "Cactus",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "7b2",
+      "attack": "Таран",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P3",
+      "enabled": false,
+      "modifier": "M02",
+      "nodes": [
+        "Dorsal"
+      ],
+      "axis": "X",
+      "amplitude": -0.07,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        12,
+        19
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.2166666666666352,
+        0.3166666666666206
+      ],
+      "motion": "Плавно расправить гребень после тарана.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "Dorsal",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "7s1",
+      "attack": "Пузырь",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P1",
+      "enabled": false,
+      "modifier": "M01+M02",
+      "nodes": [
+        "Belly",
+        "Jaw",
+        "TailFin"
+      ],
+      "axis": "scaleY",
+      "amplitude": -0.035,
+      "units": "ratio",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        54,
+        102
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.8166666666665342,
+        1.5999999999997512
+      ],
+      "motion": "Выдох животом, закрыть пасть на 0.07 рад, затем мягкий взмах плавником на 0.10 рад.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "secondary": [
+        {
+          "node": "Jaw",
+          "axis": "X",
+          "amplitude": -0.07,
+          "peak": 0.33
+        },
+        {
+          "node": "TailFin",
+          "axis": "Y",
+          "amplitude": 0.1,
+          "peak": 0.74
+        }
+      ],
+      "primary": "Belly",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "7s2",
+      "attack": "Удар правой лапой и хвостом",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P0",
+      "enabled": false,
+      "modifier": "M04",
+      "nodes": [
+        "Body",
+        "Belly"
+      ],
+      "axis": "X",
+      "amplitude": 0.045,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        50,
+        58
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.6700000000002464,
+        0.7866666666669468
+      ],
+      "motion": "Свести скручивание плеч и живота перед стойкой. Отдельно решить передачу корня.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "Body",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "7s3",
+      "attack": "Плавучий бросок",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P0",
+      "enabled": false,
+      "modifier": "M03",
+      "nodes": [
+        "Body",
+        "NearHip",
+        "FarHip"
+      ],
+      "axis": "X",
+      "amplitude": 0.09,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        66,
+        73
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.9366666666669905,
+        1.0366666666670195
+      ],
+      "motion": "Подобрать бёдра под таз при посадке. Не компенсировать скачок дальности костями.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "Body",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "7s4",
+      "attack": "Прыжок с хвоста",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P0",
+      "enabled": false,
+      "modifier": "M01",
+      "nodes": [
+        "Belly",
+        "TailFin"
+      ],
+      "axis": "scaleY",
+      "amplitude": -0.04,
+      "units": "ratio",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        70,
+        89
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.9633333333336777,
+        1.2633333333337646
+      ],
+      "motion": "После опоры погасить волну животом и хвостом, без изменения движения ног.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "secondary": [
+        {
+          "node": "TailFin",
+          "axis": "Y",
+          "amplitude": 0.08,
+          "peak": 0.62
+        }
+      ],
+      "primary": "Belly",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "8b4",
+      "attack": "Толчок стопой",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P0",
+      "enabled": false,
+      "modifier": "NONE",
+      "nodes": [
+        "NearFoot",
+        "NearToes",
+        "FarFoot",
+        "FarToes"
+      ],
+      "axis": "none",
+      "amplitude": 0.0,
+      "units": "rad",
+      "peak": null,
+      "curve": null,
+      "referenceFrames": [
+        8,
+        14
+      ],
+      "phase": "проверка",
+      "binding": "none",
+      "controllerSeconds": [
+        0.14999999999999813,
+        0.2333333333333284
+      ],
+      "motion": "Только диагностика дистанции, визуальная компенсация запрещена.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "NearFoot",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    },
+    {
+      "id": "8s2",
+      "attack": "Лиственные хлысты",
+      "group": "approval",
+      "status": "REVIEW",
+      "priority": "P2",
+      "enabled": false,
+      "modifier": "M02",
+      "nodes": [
+        "NearForearm",
+        "FarForearm"
+      ],
+      "axis": "Z",
+      "amplitude": 0.045,
+      "units": "rad",
+      "peak": 0.4,
+      "curve": "smoothstep(0,peak,u)*(1-smoothstep(peak,1,u))",
+      "referenceFrames": [
+        33,
+        42
+      ],
+      "phase": "возврат / опора",
+      "binding": "action.t",
+      "controllerSeconds": [
+        0.4386666666666891,
+        0.5720000000000319
+      ],
+      "motion": "Пустить слабую обратную волну от локтя с задержкой второй руки на 0.12 окна.",
+      "hit": "single pass in matching phase",
+      "miss": "skip until separately validated",
+      "interrupt": "drop before render",
+      "mirror": "local rig, respect facing once",
+      "blocked": true,
+      "primary": "NearForearm",
+      "nodesMeaning": "allowed set, not a bulk transform"
+    }
+  ],
+  "keep": [
+    "1b1",
+    "1b2",
+    "1b3",
+    "1b4",
+    "1s4",
+    "2b1",
+    "2b2",
+    "2b3",
+    "2b4",
+    "2s1",
+    "2s4",
+    "3b1",
+    "3b3",
+    "3b4",
+    "3s1",
+    "3s4",
+    "4b1",
+    "4b3",
+    "4b4",
+    "4s3",
+    "4s4",
+    "5b1",
+    "5b3",
+    "5b4",
+    "5s2",
+    "5s3",
+    "6b1",
+    "6b2",
+    "6b4",
+    "6s3",
+    "6s4",
+    "7b1",
+    "7b3",
+    "7b4",
+    "8b1",
+    "8b2",
+    "8b3",
+    "8s1",
+    "8s3",
+    "8s4"
+  ]
+}

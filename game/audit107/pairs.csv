@@ -1,0 +1,4 @@
+﻿ID,Transfer,Swap,ReceiverGround,Exit,Attacker
+1s2,14,[34],48,77,RollCycle → RollStand
+3s3,9,[29],43,72,logSpin → logTilt → опора
+6s2,38,[60],72,101,"SandalSlide → LowTripStrike, в пилоте Glide"

@@ -47,7 +47,7 @@ function pickAttack(gap,targetPose){
 function tickDuel(dt){
  const d=duel,humanAttack=action,threat=action??missiles[0];
  if(d.interrupted[id]){
-  action=null;queued=null;path='';progress('');locked=true;jumpRequested=false;
+  action=null;progress(path);jumpRequested=false;
   d.interrupted[id]=false;
  }
  asOpponent(()=>{
@@ -58,7 +58,7 @@ function tickDuel(dt){
    if(tickMove(action,attackDelta(dt))){action=null;d.attackDelay=.06+Math.random()*.14;}
    return;
   }
-  if(falls[id]||hitStates[id]?.remaining>0&&hitStates[id].strength!=='weak'||verticalPose.clip==='ThrownOver')return;
+  if(hitStates[id]?.locked||falls[id]||['throw','strong'].includes(hitStates[id]?.strength)||verticalPose.clip==='ThrownOver')return;
   if(threat!==d.threat){
    d.threat=threat;d.dodge=null;
    if(threat&&Math.random()<.65)d.dodge=humanAttack?.skill?duelDefense[d.human][humanAttack.k]:humanAttack?'back':'down';
@@ -70,8 +70,9 @@ function tickDuel(dt){
    {x,opponentX:enemy,gap,height:fighterHeight[id],opponentHeight:fighterHeight[d.human]});
   if(jump)d.dodge=null;
   if(verticalPose.done)verticalPose={};
+  dt=hitStates[id]?.freeStep??dt;
   if(!verticalPose.airborne&&verticalPose.clip!=='GroundPress')x=limitGround(x+d.intent*3*dt,side);
-  if(comboBlocked(id)||d.think>0||d.attackDelay>0||verticalPose.airborne||evade)return;
+  if(d.think>0||d.attackDelay>0||verticalPose.airborne||evade)return;
   d.think=.07+Math.random()*.08;
   const command=pickAttack(gap,victimPose);
   if(command){

@@ -1,0 +1,176 @@
+const balanceMoves = [
+  {"id":0,"slot":0,"keep":false,"damage":[8],"events":[291.7],"reaction":"M","hit":370,"miss":400,"mode":"points","resetEvents":"apk101"},
+  {"id":0,"slot":1,"keep":false,"damage":[13],"events":[220,460],"reaction":"T","hit":390,"miss":490,"mode":"window","blockedReaction":"M","blockedHoldMs":100,"resetEvents":"apk101"},
+  {"id":0,"slot":2,"keep":false,"damage":[6],"events":[250,480],"reaction":"U","hit":170,"miss":300,"mode":"window","hitFrom":"contact","missFrom":"windowEnd","resetEvents":"apk101"},
+  {"id":0,"slot":3,"keep":false,"damage":[7],"events":[440],"reaction":"W","hit":180,"miss":180,"mode":"release","resetEvents":"apk101"},
+  {"id":1,"slot":0,"keep":false,"damage":[11],"events":[166.7,208.3],"reaction":"S","hit":680,"miss":730,"mode":"window","resetEvents":"apk101"},
+  {"id":1,"slot":1,"keep":false,"damage":[9],"events":[250,291.7],"reaction":"M","hit":530,"miss":600,"mode":"window","resetEvents":"apk101"},
+  {"id":1,"slot":2,"keep":false,"damage":[8],"events":[600],"reaction":"W","hit":60,"miss":170,"mode":"points","resetEvents":"apk101"},
+  {"id":1,"slot":3,"keep":false,"damage":[2,2,2,2],"events":[300,400,500,600],"reaction":"W","hit":100,"miss":190,"mode":"points","resetEvents":"apk101"},
+  {"id":2,"slot":0,"keep":false,"damage":[7],"events":[310],"reaction":"W","hit":290,"miss":290,"mode":"release","resetEvents":"apk101"},
+  {"id":2,"slot":1,"keep":false,"damage":[13],"events":[380],"reaction":"S","hit":670,"miss":750,"mode":"points","resetEvents":"apk101"},
+  {"id":2,"slot":2,"keep":false,"damage":[8],"events":[160,600],"reaction":"T","hit":220,"miss":300,"mode":"window","resetEvents":"apk101"},
+  {"id":2,"slot":3,"keep":false,"damage":[2,2,2,2,3],"events":[180,1680],"reaction":"W","hit":170,"miss":260,"mode":"window","resetEvents":"apk101"},
+  {"id":3,"slot":0,"keep":false,"damage":[9],"events":[291.7],"reaction":"M","hit":458.3,"miss":510,"mode":"points","resetEvents":"apk101"},
+  {"id":3,"slot":1,"keep":false,"damage":[10],"events":[333.3],"reaction":"M","hit":516.7,"miss":580,"mode":"points","resetEvents":"apk101"},
+  {"id":3,"slot":2,"keep":false,"damage":[3,3,4],"events":[200,400,600],"reaction":"W","hit":210,"miss":300,"mode":"points","resetEvents":"firstIndexOnly"},
+  {"id":3,"slot":3,"keep":false,"damage":[5,5],"events":[208.3,833.3],"reaction":"W","hit":390,"miss":520,"mode":"points","resetEvents":"apk101"},
+  {"id":4,"slot":0,"keep":true,"damage":[3,3,3],"events":[315,835,1355],"reaction":"W","hit":285,"miss":285,"mode":"points","resetEvents":"apk101","controller":"apk101"},
+  {"id":4,"slot":1,"keep":true,"damage":[10],"events":[375],"reaction":"W","hit":381,"miss":381,"mode":"points","resetEvents":"apk101","controller":"apk101"},
+  {"id":4,"slot":2,"keep":true,"damage":[3],"events":[320],"reaction":"W","hit":380,"miss":380,"mode":"release","resetEvents":"apk101","controller":"apk101"},
+  {"id":4,"slot":3,"keep":true,"damage":[3,3,3,3,3],"events":[354,614,874,1134,1394],"reaction":"W","hit":206,"miss":206,"mode":"points","resetEvents":"firstIndexOnly","controller":"apk101"},
+  {"id":5,"slot":0,"keep":false,"damage":[8],"events":[833.3],"reaction":"W","hit":700,"miss":700,"mode":"release","resetEvents":"apk101"},
+  {"id":5,"slot":1,"keep":false,"damage":[10],"events":[460,1220],"reaction":"T","hit":300,"miss":300,"mode":"window","resetEvents":"apk101"},
+  {"id":5,"slot":2,"keep":false,"damage":[14],"events":[120,460],"reaction":"S","hit":670,"miss":750,"mode":"window","resetEvents":"apk101"},
+  {"id":5,"slot":3,"keep":false,"damage":[9],"events":[340],"reaction":"M","hit":500,"miss":650,"mode":"points","resetEvents":"apk101"},
+  {"id":6,"slot":0,"keep":true,"damage":[8],"events":[480],"reaction":"W","hit":1120,"miss":1120,"mode":"release","resetEvents":"apk101","controller":"apk101"},
+  {"id":6,"slot":1,"keep":true,"damage":[3,3],"events":[240,460],"reaction":"W","hit":340,"miss":340,"mode":"points","resetEvents":"apk101","controller":"apk101"},
+  {"id":6,"slot":2,"keep":true,"damage":[10,10],"events":[400,646.2],"reaction":"W","hit":400,"miss":400,"mode":"points","resetEvents":"apk101","controller":"apk101"},
+  {"id":6,"slot":3,"keep":true,"damage":[3,3,3],"events":[480,740,900],"reaction":"W","hit":380,"miss":380,"mode":"points","resetEvents":"firstIndexOnly","controller":"apk101"},
+  {"id":7,"slot":0,"keep":true,"damage":[3,3,3],"events":[480,820,1160],"reaction":"W","hit":360,"miss":360,"mode":"points","resetEvents":"firstIndexOnly","controller":"apk101"},
+  {"id":7,"slot":1,"keep":true,"damage":[10],"events":[300,540],"reaction":"W","hit":340,"miss":340,"mode":"window","resetEvents":"apk101","controller":"apk101"},
+  {"id":7,"slot":2,"keep":true,"damage":[12],"events":[460,880],"reaction":"M","hit":360,"miss":360,"mode":"window","resetEvents":"apk101","controller":"apk101"},
+  {"id":7,"slot":3,"keep":true,"damage":[8],"events":[520],"reaction":"W","hit":720,"miss":720,"mode":"points","resetEvents":"apk101","controller":"apk101"}
+];
+const experimentLabels = {
+ damage:'Урон', recovery:'Восстановление атакующего', reactions:'Реакции и падения',
+ comet:'Микростан Кометы', guard:'Защита гигантской биты', input:'Ввод обычных ударов'
+};
+const experiments = Object.fromEntries(Object.keys(experimentLabels).map(key=>[key,true]));
+function experimentMenu(){
+ menuScreen('Баланс · эксперимент');
+ for(const [key,label] of Object.entries(experimentLabels)){
+  const button=menuButton('',()=>{
+   experiments[key]=!experiments[key];
+   refresh();
+  });
+  function refresh(){button.textContent=label+' · '+(experiments[key]?'ВКЛ':'ВЫКЛ');}
+  refresh();
+ }
+ menuButton('Назад',choose);
+}
+const wakeTime=Array(8).fill(0);
+let nextNormal=0;
+function experimentalMove(fighter,slot){
+ const spec=balanceMoves[fighter*4+slot];
+ return spec&&!spec.keep?spec:null;
+}
+function batGuarded(){
+ if(!experiments.guard||!duel||opponentId()!==2)return false;
+ const bat=id===duel.human?duel.attack:action;
+ return bat?.skill&&bat.k===1&&bat.t>=.08&&bat.t<=.38;
+}
+function blockThrow(){
+ const victim=opponentId();
+ return batGuarded()||experiments.reactions&&(wakeTime[victim]>0||
+  ['strong','throw'].includes(hitStates[victim]?.strength));
+}
+function registerImpact(a,slot,amount,reaction,special=true,index=0){
+ const spec=experimentalMove(id,slot);
+ if(!spec)return damage(amount,reaction,special,slot);
+ const victim=opponentId();
+ const power=experiments.damage?spec.damage[index]:amount;
+ const repeated=a?.connected;
+ if(a){
+  a.connected=true;
+  a.contactAt??=a.t;
+ }
+ const current=hitStates[victim]?.strength;
+ const protectedFall=experiments.reactions&&(current==='strong'||current==='throw');
+ const skip=protectedFall||a?.guarded||experiments.reactions&&
+  (repeated||wakeTime[victim]>0&&reaction==='strong');
+ const micro=id===0&&slot===2&&experiments.comet;
+ if(micro&&!skip)reaction='medium';
+ damage(power,reaction,special,slot,skip);
+ if(skip||!reaction||a?.pairedThrow)return;
+ const state=hitStates[victim];
+ if(!state||!micro&&!experiments.reactions)return;
+ if(reaction!=='medium'&&reaction!=='strong')return;
+ const strong=reaction==='strong';
+ const duration = micro ? .197 : strong ? .68 : .12;
+ const height=fighterHeight[victim];
+ const direction=Math.sign(enemy-x)||1;
+ const original=state.update;
+ const longFall=[2,4,5,7].includes(victim);
+ let elapsed=0;
+ state.locked=true;
+ state.releaseIn=duration;
+ state.experimentalFall=strong;
+ state.update=dt=>{
+  const before=elapsed;
+  elapsed+=dt;
+  const pose=original(dt*(strong && longFall ? .9/.68 : 1));
+  if(strong){
+   // Keep the original impulse. Hold only the grounded pose, then finish the rise.
+   const clipEnd=longFall ? .90 : .68;
+   const floorTime=clipEnd*.5;
+   const falling=Math.min(1,elapsed/.32);
+   const rising=Math.max(0,Math.min(1,(elapsed-.42)/.26));
+   pose.time=floorTime*falling+(clipEnd-floorTime)*rising;
+  }else{
+   const push=t=>1-(1-Math.min(1,t/.10))**2;
+   pose.dx=micro?0:direction*.24*height*(push(elapsed)-push(before));
+  }
+  state.releaseIn=Math.max(0,duration-elapsed);
+  state.locked=state.releaseIn>1e-8;
+  if(strong)pose.done=!state.locked;
+  return pose;
+ };
+ if(duel?.human===victim){
+  queued=null;path='';progress('');playerLocked=true;locked=true;
+ }
+}
+// End the original strike at its authored speed. Only compress the return
+// if it cannot fit, or let idle play through the remaining recovery.
+function tickMove(a,dt){
+ const spec=a.skill&&experimentalMove(id,a.k);
+ if(!spec||!experiments.recovery||a.pairedThrow)return tickOriginalMove(a,dt);
+ if(a.resting){
+  a.carry=Math.max(0,dt-a.resting);
+  a.resting=Math.max(0,a.resting-dt);
+  return a.resting<1e-8;
+ }
+ const comet=id===0&&a.k===2&&a.connected;
+ if(comet){
+  // The damage clock stops at contact. Sample the remaining authored
+  // flight and landing on the H budget without a second sweep.
+  const duration=spec.hit/1000;
+  a.afterHit=(a.afterHit||0)+dt;
+  const u=Math.min(1,a.afterHit/duration);
+  const from=Math.min(.48,a.contactAt);
+  a.t=from+(.60-from)*u;
+  const pose=cometPoseAfterImpact(a);
+  Object.assign(a.pose,pose);
+  x=limitGround(pose.x,a.dir);
+  a.carry=Math.max(0,a.afterHit-duration);
+  return u>=1-1e-8;
+ }
+ const boundary=(a.slideStop??spec.events.at(-1)/1000)+(a.roll?.blocked ? .10 : 0);
+ if(a.t+1e-8<boundary){
+  const done=tickOriginalMove(a,dt);
+  if(!done||a.pairedThrow)return done;
+  const recovery=(a.connected?spec.hit:spec.miss)/1000;
+  a.resting=Math.max(0,boundary+recovery-a.t);
+  a.pose={};a.strike=null;
+  return !a.resting;
+ }
+ if(!a.recovery){
+  const originalEnd=[[.60,.64,.60,.60],[.5428,.5712,.61,.61],[.60,.60,.82,1.82],
+   [14/24,26/24,20/24,38/24],null,[1.65,1.52,1.78,.94]][id][a.k];
+  const end=a.slideStop!==undefined?a.slideStop+.30:originalEnd+(a.roll?.blocked ? .10 : 0);
+  const target=(a.connected?spec.hit:spec.miss)/1000;
+  a.recovery={remaining:target-(a.t-boundary),rate:Math.max(1,(end-boundary)/target)};
+ }
+ const r=a.recovery;
+ r.remaining-=dt;
+ const done=tickOriginalMove(a,dt*r.rate);
+ if(a.pairedThrow)return done;
+ if(r.remaining<1e-8){
+  a.carry=Math.max(0,-r.remaining);
+  return true;
+ }
+ if(done){
+  a.pose={};a.strike=null;a.resting=r.remaining;
+ }
+ return false;
+}

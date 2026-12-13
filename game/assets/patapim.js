@@ -7,12 +7,12 @@ basics.push([
  {name:'Низкая подсечка',clip:'LowSweep',hit:10/50,duration:20/50,level:.20},
  {name:'Толчок стопой',clip:'SolePush',hit:11/50,duration:22/50,level:.31}
 ]);
-function patapimHit(k,x,y){
+function patapimHit(k,x,y,followUp=false){
  const point={x,y};
  const hit=skillHits[7][k];
  bursts.push({...point,receiver:opponentId(),spark:true,age:0});
- impactCamera(7,k,point);
- damage(hit.hp,hit.reaction);
+
+ damage(hit.hp,followUp?null:hit.reaction,!followUp,k);
 }
 function tickPatapim(a,dt){
  const k=a.k,t=a.t,before=t-dt;
@@ -35,15 +35,10 @@ function tickPatapim(a,dt){
  if(k===0){
   [24,41,58].forEach((frame,index)=>{
    const left=.54+.465249*index,right=left+.465249;
-   if(active&&crossed(frame)&&overlaps(at(left),at(right))){if(receiverAbove('low'))showDodge();else patapimHit(k,point(at((left+right)/2)),low);}
+   if(active&&crossed(frame)&&overlaps(at(left),at(right))&&!receiverAbove('low')){
+    patapimHit(k,point(at((left+right)/2)),low,index>0);
+   }
   });
- }
- if(k===1&&!a.hit&&t>=22/50&&before<25/50&&overlaps(at(0),at(2.08))){
-  const line=victimPose.airborne&&box.min.y>middle?high:middle;
-  if(box.min.y>line||box.max.y<line)showDodge();
-  if(box.min.y<=line&&box.max.y>=line){
-   a.hit=true;patapimHit(k,point(x+a.dir*patapimLength),line);
-  }
  }
  if(k===2){
   x=limitGround(at(1.92696*THREE.MathUtils.smoothstep(t,12/50,48/50)),a.dir);
@@ -55,10 +50,41 @@ function tickPatapim(a,dt){
  if(k===3&&t>=14/50){
   a.rootTarget??={x:enemy};
   const radius=.225*patapimScale;
-  if(!a.hit&&before<47/50&&victimPose.airborne&&overlaps(a.rootTarget.x-radius,a.rootTarget.x+radius))showDodge();
-  if(!a.hit&&before<47/50&&!victimPose.airborne&&!receiverAbove('low')&&overlaps(a.rootTarget.x-radius,a.rootTarget.x+radius)){
-   a.hit=true;patapimHit(k,point(a.rootTarget.x),low);
+  if(crossed(26)&&overlaps(a.rootTarget.x-radius,a.rootTarget.x+radius)){
+   if(victimPose.airborne||receiverAbove('low'))showDodge();
+   else{
+    a.hit=true;patapimHit(k,point(a.rootTarget.x),low);
+   }
   }
  }
  return t>=[76,44,62,62][k]/50;
+}
+function poseVineWhip(a){
+ if(a.hit)return;
+ const actor=actors[7],receiver=opponentId();
+ const hands=['NearHand','FarHand'].map(name=>actor.root.getObjectByName(name).getWorldPosition(new THREE.Vector3()));
+ const reach=Math.max(...hands.map(hand=>(hand.x-a.origin)*a.dir));
+ const previous=a.whipReach??0;
+ a.whipReach=reach;
+ if(a.t<.30||a.t>.54||reach<=previous)return;
+ const box=posedBodyBounds(actors[receiver]);
+ const edge=a.dir>0?box.min.x:box.max.x;
+ if((edge-a.origin)*a.dir>reach+.08||((a.dir>0?box.max.x:box.min.x)-a.origin)*a.dir<0)return;
+ const line=arenaGridHeight*arenaLines[victimPose.airborne&&box.min.y>arenaGridHeight*arenaLines.middle?'high':'middle'];
+ if(box.min.y>line||box.max.y<line){showDodge();return;}
+ a.hit=true;
+ patapimHit(1,edge,line);
+ const reaction=hitStates[receiver];
+ if(!reaction)return;
+ const update=reaction.update;
+ let elapsed=0;
+ reaction.pushThroughPose=true;
+ reaction.update=dt=>{
+  const pose=update(dt);
+  const previousTime=elapsed;
+  elapsed=Math.min(.14,elapsed+dt);
+  const push=1-(1-elapsed/.14)**2;
+  const previousPush=1-(1-previousTime/.14)**2;
+  return {...pose,dx:a.dir*fighterHeight[receiver]*.38*(push-previousPush)};
+ };
 }

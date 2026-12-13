@@ -11,11 +11,13 @@ skillHits.push(ballerinaSpecials.map(move=>({hp:move.damage,reaction:"weak"})));
 skillHits.push([{hp:8,reaction:'weak'},{hp:12},{hp:14,reaction:'strong'},{hp:10,reaction:'medium'}]);
 skillHits.push([{hp:8,reaction:'weak'},{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:3,reaction:'weak'}]);
 skillHits.push([{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'}]);
-function damage(amount,reaction,special=true){
+function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  if(!active)return;
- if(special)pauseOnSpecialHit(id,opponentId());
- if(reaction)beginReaction(opponentId(),reaction);else interruptJump(opponentId(),null);
+ if(special)finishImpact();
+ if(skipReaction)reaction=null;
+ else if(reaction)beginReaction(opponentId(),reaction);else if(hitStates[opponentId()]?.strength!=='throw')interruptJump(opponentId(),null);
  if(reaction==='medium'||reaction==='strong')impact=.22;
+ if(amount>0&&hp>0&&skillSlot!=null)arenaLens.hit(arenaLens.projectile??action,skillSlot);
  hp=Math.max(0,hp-amount);
  if(duel){
   duel.health[opponentId()]=hp;
@@ -44,7 +46,7 @@ function initializeMove(a){
  const k=a.k,dir=a.dir,start=a.origin;
  const hit=a.skill?skillHits[id][k]:{hp:3};
  a.pose={};
- a.damage=()=>{
+ a.damage=(followUp=false)=>{
   if(a.hit)return;
   if(!a.skill){
    const level=basics[id][k].level;
@@ -64,8 +66,9 @@ function initializeMove(a){
   }else if(!a.skill&&id!==4)bursts.push({x:enemy-dir*(id===0?crocodileLength:capyLength)/2,
     y:basics[id][k].level,z:0,age:0,spark:true});
   if(id===4&&a.mark)bursts.push({...a.mark,age:0,spark:true,duration:5/24});
-  if(a.skill)impactCamera(id,k,a.mark??{x:a.roll?.flashX??(enemy-dir*(id===0?crocodileLength:capyLength)*.32),y:fighterHeight[opponentId()]*.55});
-  damage(hit.hp,hit.reaction,a.skill);
+
+  if(a.skill)registerImpact(a,k,hit.hp,followUp||a.pairedThrow?null:hit.reaction,!followUp);
+  else damage(hit.hp,hit.reaction,false);
  };
  if(id>=4)return;
  if(!a.skill){a.basic=basic_attack.startBasic(basics[id],k);return;}
@@ -93,14 +96,18 @@ function initializeMove(a){
    if(k===3)a.salvoZone??={x:enemy,feet:crocFeet(victimPose,height)};
    return {x:(a.salvoZone?.x??enemy)+side*.22,y:((a.salvoZone?.feet??0)+crocSalvoTop)*height,z:side*.16};
   },
-  launch:(position,j,size)=>{const shot={...position,dir,length:k===2?size:.27,powered:k===3};missiles.push(shot);return shot;},
+  launch:(position,j,size)=>{
+   const shot={...position,dir,length:k===2?size:.27,powered:k===3,castSource:a};
+   if(!a.detachedRocket)missiles.push(shot);
+   return shot;
+  },
   setTurbine:(shot,v)=>shot.powered=v,
   moveProjectile:(shot,p,ahead,pitch)=>{Object.assign(shot,p);shot.angle=pitch!=null?-pitch*radians*dir:Math.atan2(-(ahead.y-p.y),(ahead.x-p.x)*dir||.00001)*dir;},
-  explode:(shot,p)=>{missiles=missiles.filter(m=>m!==shot);bursts.push({...p,age:0});const height=fighterHeight[opponentId()],feet=crocFeet(victimPose,height);
+  explode:(shot,p)=>{if(!missiles.includes(shot))return;missiles=missiles.filter(m=>m!==shot);bursts.push({...p,age:0});const height=fighterHeight[opponentId()],feet=crocFeet(victimPose,height);
    const vertical=k===2?!receiverAbove('low'):(!victimPose.airborne||a.salvoZone.feet>0)&&feet<=a.salvoZone.feet+crocSalvoTop&&feet+1>=a.salvoZone.feet;
    const box=posedBodyBounds(actors[opponentId()]);
    if(!vertical&&p.x>=box.min.x&&p.x<=box.max.x)showDodge();
-   if(vertical&&p.x>=box.min.x&&p.x<=box.max.x){bursts.push({...p,age:0,spark:true,strong:k===2});impactCamera(1,k,p);damage(hit.hp,hit.reaction);}}
+   if(vertical&&p.x>=box.min.x&&p.x<=box.max.x){bursts.push({...p,age:0,spark:true,strong:k===2});registerImpact(a,k,hit.hp,hit.reaction);}}
  };
  a.controller=k===2?heavy_rocket.createHeavyRocketAbility(spec_heavy_rocket,{height:.46,length:2.3},adapter):rocket_ability.createRocketAbility(spec_rocket_ability,.48,adapter);
  a.controller.activate(enemy);
@@ -127,37 +134,54 @@ function tickRoll(a){
  if(a.t<windup){Object.assign(pose,{clip:'RollHop',time:a.t});return false;}
  const elapsed=a.t-windup;
  const distance=r.travel*Math.min(1,elapsed/duration);
+ if(!r.contactChecked){
+  const target=(enemy-a.origin)*a.dir;
+  r.contact=target-contactSpacing;
+  r.crossed=target>0&&r.travel>=target+contactSpacing;
+  r.blocked=target>=0&&!r.crossed&&r.travel>=r.contact;
+  r.finish=r.crossed?enemy+a.dir*contactSpacing:r.blocked?enemy-a.dir*contactSpacing:a.origin+a.dir*r.travel;
+  r.flashX=enemy-a.dir*(contactSpacing-capyLength/2);
+ }
  const endpoint=r.blocked?limitGround(a.origin+a.dir*r.travel,a.dir):a.origin+a.dir*r.travel;
  const movingX=r.blocked?limitGround(a.origin+a.dir*distance,a.dir):a.origin+a.dir*distance;
  if((r.crossed&&distance>=r.contact || r.blocked&&elapsed>=(id===0&&opponentId()===1?.20:duration)) && !r.contactChecked){
   r.contactChecked=true;
-  if(receiverAbove('low'))showDodge();else{
+  if(receiverAbove('low')){
+   showDodge();
+   if(r.crossed)r.pass={from:x,progress:elapsed};
+  }else{
   const flashX=r.blocked?Math.max(enemy-crocodileLength/2,Math.min(enemy+crocodileLength/2,movingX)):r.flashX;
   if(id!==2&&!(id===0&&opponentId()===1))bursts.push({x:flashX,y:.28,z:0,age:0});
   if(r.crossed){
-   r.throwTime=a.t;
-   r.throwPose=startSideThrow(a.origin,enemy,fighterHeight[id],fighterHeight[opponentId()],true);
+   if((enemy-x)*a.dir>0)startPairedThrow(a);
+   if(a.guarded){
+    r.crossed=false;r.blocked=true;r.finish=enemy-a.dir*contactSpacing;
+   }
   }
   a.damage();
   }
  }
- if(r.throwPose){
-  const pair=r.throwPose(a.t-r.throwTime);
-  r.throwTime=a.t;
-  victimPose=pair.done?{}:{clip:pair.clip,time:pair.time,height:pair.lift,facing:-a.dir};
-  r.throwDone=pair.done;
+ if(a.pairedThrow)return tickPairedThrow(a,0);
+ if(r.pass){
+  // A low attack can pass under a raised target without a paired throw.
+  // Keep the pass continuous instead of pushing the roller out on either side.
+  const u=THREE.MathUtils.smoothstep(elapsed,r.pass.progress,duration+.07);
+  x=THREE.MathUtils.lerp(r.pass.from,r.finish,u);
+  const rise=THREE.MathUtils.smoothstep(elapsed,duration+.07,duration+.18);
+  Object.assign(pose,{clip:u<1?'RollCycle':'RollStand',time:u<1?.31*(u*2%1):.12*rise,
+   facing:a.dir,yaw:a.dir*Math.PI*rise});
+  return rise>=1;
  }
  if(elapsed<duration || r.blocked&&elapsed<duration+hold){
-  x=movingX;
+  x=a.guarded?limitGround(movingX,a.dir):movingX;
   Object.assign(pose,{clip:'RollCycle',time:(distance/1.76%1)*.31, facing:a.dir});
   return false;
  }
  const recovery=elapsed-duration-(r.blocked?hold:0);
- const hit=a.hit;
  const u=Math.min(1,recovery/.18);
 
- x=Math.max(-8,Math.min(8,endpoint+(r.finish-endpoint)*u*u*(3-2*u)));
- Object.assign(pose,{clip:hit?'LowTripStrike':'RollStand',time:hit?recovery:recovery*2/3,facing:r.crossed?-a.dir:a.dir});
+ x=r.blocked?limitGround(endpoint,a.dir):Math.max(-8,Math.min(8,endpoint+(r.finish-endpoint)*u*u*(3-2*u)));
+ Object.assign(pose,{clip:'RollStand',time:recovery*2/3,facing:r.crossed?-a.dir:a.dir});
  if(id===2&&r.blocked&&a.hit){
   // The sweep starts after the roll stops. Recover from the floor before releasing the pose.
   const fall=Math.min(1,recovery/.18);
@@ -172,7 +196,7 @@ function tickRoll(a){
   };
   return rise===1;
  }
- return u>=1 && (!r.throwPose || r.throwDone);
+ return u>=1;
 }
 // Local +Z points towards the opponent. Keep turning through contact and land
 // on a steeper arc while the embedded ShellCheck clip finishes its lunge.
@@ -188,7 +212,64 @@ function shellCheckPose(pose){
  pose.bank=.53*turn*(1-follow);
  pose.height=.23*rise*(1-drop);
 }
-function tickMove(a,dt){
+function startPairedThrow(move){
+ if(blockThrow()){
+  move.guarded=true;
+  return;
+ }
+ const receiver=opponentId();
+ if(id===0||id===2){
+  // Keep the original contact pose. The paired controller owns world motion
+  // until done, but its generic sweep must not replace the authored roll.
+  const phase=id===2?THREE.MathUtils.clamp((move.t-.16)/.44,0,1):
+   Math.max(0,(x-move.origin)*move.dir/1.76);
+  move.sweep={start:x,end:enemy,phase,dir:Math.sign(enemy-x),batter:id===2};
+ }
+ move.pairedThrow=startSideThrow(x,enemy,fighterHeight[id],fighterHeight[receiver],true);
+ hitStates[receiver]={strength:'throw',pose:null};
+ falls[receiver]=null;
+ if(duel)duel.interrupted[receiver]=true;
+ if(receiver===duel?.human)playerLocked=true;
+}
+function sweepPose(s,t){
+ const u=THREE.MathUtils.smoothstep(t,0,.56);
+ const rise=THREE.MathUtils.smoothstep(t,.56,s.batter?.78:.68);
+ const facing=s.dir;
+ if(s.batter)return {groundRoll:true,facing,logTilt:1-rise,
+  logSpin:-facing*6*Math.PI*(s.phase+(1-s.phase)*u),
+  recoveryTurn:-Math.PI*rise};
+ const turns=s.phase+(Math.max(1,Math.ceil(s.phase+.25))-s.phase)*u;
+ return {clip:t<.56?'RollCycle':'RollStand',time:t<.56?.31*(turns%1):Math.min(.12,t-.56),
+  facing,yaw:facing*Math.PI*rise,wake:t<.56};
+}
+function tickPairedThrow(move,dt){
+ const pair=move.pairedThrow(dt),receiver=opponentId();
+ x=pair.attackerX;enemy=pair.victimX;
+ if(move.sweep){
+  move.pairTime=pair.time;
+  x=THREE.MathUtils.lerp(move.sweep.start,move.sweep.end,THREE.MathUtils.smoothstep(pair.time,0,.56));
+ }
+ if(pair.done){
+  if(experiments.reactions)wakeTime[receiver]=.18;
+  hitStates[receiver]=null;
+  verticalPose={facing:pair.attackerFacing};
+  victimPose={facing:pair.victimFacing};
+  if(receiver===duel?.human)playerLocked=false;
+  return true;
+ }
+ const attackerClip=id===2||actors[id].clips.some(clip=>clip.name===pair.attackerClip)?pair.attackerClip:'Idle';
+ move.pose=move.sweep?sweepPose(move.sweep,pair.time):
+  {clip:attackerClip,time:pair.attackerTime,height:pair.attackerDip,yaw:pair.attackerYaw,facing:pair.attackerFacing};
+ victimPose={clip:pair.clip,time:pair.time,height:pair.lift,foregroundOffset:pair.foregroundOffset,facing:pair.victimFacing};
+ hitStates[receiver].pose=victimPose;
+ return false;
+}
+function cometPoseAfterImpact(a){
+ return comet.cometPose(a.t,a.origin,a.cometTarget,.48);
+}
+function tickOriginalMove(a,dt){
+ if(a.pairedThrow)return tickPairedThrow(a,dt);
+ dt=approachImpact(a,dt);
  const k=a.k,t=a.t+=dt,d=a.dir,p=a.pose;
  if(id===3&&a.skill){
   const frame=t*24;
@@ -289,7 +370,7 @@ function tickMove(a,dt){
   return p.done;
  }
  if(id){
-  if(k>=2){a.controller.update(dt);return t>=.61;}
+  if(k>=2){a.rocketTick=last;a.controller.update(dt);return t>=.61;}
   const spec=k?spec_tail_strike:spec_bite;
   const hitTime=(k?6:4)/24;
   const poseTime=t<hitTime?t*spec.hit/hitTime:spec.hit+(t-hitTime)*(spec.recoverEnd-spec.hit)/(spec.recoverEnd-hitTime);
@@ -313,15 +394,19 @@ function tickMove(a,dt){
  }
  if(k===1)return tickRoll(a);
  if(k===2){
-  const state=a.comet(dt,targetBox(),a.damage);
-  x=Math.max(-8,Math.min(8,state.x));Object.assign(p,state);return state.done;
+  let contact=false;
+  const state=a.comet(dt,targetBox(),()=>{contact=true});
+  if(contact&&experiments.recovery&&t>=.48)Object.assign(state,comet.cometPose(.48,a.origin,a.cometTarget,.48));
+  x=Math.max(-8,Math.min(8,state.x));Object.assign(p,state);
+  if(contact)a.damage();
+  return state.done;
  }
  if(k===0){p.clip='JumpBite';p.time=t;if(t>=7/24&&t-dt<7/24&&Math.abs(enemy-a.origin)<2.05){if(receiverAbove('middle'))showDodge();else a.damage();}if(t>=.60)x=Math.max(-8,Math.min(8,a.origin+d*.36*1.26));return t>=.60;}
  const s=coconutThrow.throwPose(t,a.origin,d);p.clip='CoconutThrow';p.time=t;p.swirl=s.swirl;
  if(s.visible&&!a.released && !s.released)p.coconut={x:a.origin+(s.x-a.origin)*1.26,y:s.height*1.26,z:-d*s.depth*1.26,spin:s.spin};
  if(s.released&&!a.released){
   a.released=true;p.coconut=null;const release=coconutThrow.throwPose(.44,a.origin,d);
-  missiles.push({coconut:true,x:a.origin+(release.x-a.origin)*1.26,y:arenaGridHeight*arenaLines.middle,dir:d,life:1.5,spin:s.spin});
+  missiles.push({castSource:action,coconut:true,x:a.origin+(release.x-a.origin)*1.26,y:arenaGridHeight*arenaLines.middle,dir:d,life:1.5,spin:s.spin});
  }
  return s.done;
 }
@@ -332,6 +417,16 @@ Object.assign(sparkCanvas.style,{position:'absolute',inset:'0',pointerEvents:'no
 document.body.insertBefore(sparkCanvas,document.querySelector('header'));
 const sparks=sparkCanvas.getContext('2d');
 function effects(background,screen,floor,dt){
+ // Keep rockets already in flight on the original path if their cast stops.
+ if(id===1&&dt>0){
+  const casts=new Set(missiles.map(shot=>shot.castSource));
+  for(const cast of casts){
+   if(!cast?.controller||cast.rocketTick===last)continue;
+   if(cast!==action)cast.detachedRocket=true;
+   cast.rocketTick=last;
+   cast.controller.update(dt);
+  }
+ }
  let g=background;
  if(sparkCanvas.width!==canvas.width||sparkCanvas.height!==canvas.height){
   sparkCanvas.width=canvas.width;sparkCanvas.height=canvas.height;
@@ -342,13 +437,6 @@ function effects(background,screen,floor,dt){
  const pose=action?.pose;
  function drawBall(p){g.fillStyle='#fffcf2';g.beginPath();g.arc(screen(p.x),project(p.y),scale*.075,0,7);g.fill();g.strokeStyle='#b84843';g.beginPath();g.arc(screen(p.x)-scale*.055,project(p.y),scale*.066,-1,1);g.stroke();}
  if(pose?.ball)drawBall(pose.ball);
- if(id===0&&action?.comet&&action.t>=.25&&action.t<=.48){
-  const first=comet.cometPose(.25,action.origin,action.cometTarget,.48);
-  const last=comet.cometPose(.48,action.origin,action.cometTarget,.48);
-  g.save();g.strokeStyle='#ffae7480';g.lineWidth=2;g.beginPath();
-  g.moveTo(screen(first.x),project(first.height+.38));g.lineTo(screen(last.x),project(last.height+.38));
-  g.stroke();g.restore();
- }
  if(pose?.wake){for(const line of roll.rollWake({rolling:true,x,facing:action.dir},action.t)){g.strokeStyle='#d7bd8877';g.beginPath();for(const point of line)g.lineTo(screen(point.x),project(point.height));g.stroke();}}
  if(pose?.glow){const ax=screen(x),ay=project((pose.height||0)+.46);g.save();g.translate(ax,ay);g.scale(action.dir,1);const glow=g.createRadialGradient(0,0,0,0,0,scale*.85);glow.addColorStop(0,'#ffec93');glow.addColorStop(.4,'#ff802bd0');glow.addColorStop(1,'#ff481000');g.fillStyle=glow;g.globalAlpha=pose.glow;g.beginPath();g.ellipse(-scale*.25,0,scale*.84,scale*.36,0,0,7);g.fill();g.restore();}
  if(pose?.hitSwirl){
@@ -364,13 +452,14 @@ function effects(background,screen,floor,dt){
  }
  if(pose?.coconut)nut(pose.coconut);
  for(const m of missiles.slice()){
+  arenaLens.projectile=m.castSource;
   g=m.passed?sparks:background;
   if(m.butterfly){
-   const old=m.x,step=Math.min(dt,m.life);m.age+=step;m.life-=step;m.x+=m.dir*2.1*ballerinaScale*step;
+   const old=m.x,step=Math.min(dt,m.life);m.age+=step;m.life-=step;m.x+=m.dir*4.2*ballerinaScale*step;
    const box=posedBodyBounds(actors[opponentId()]);
    const crossing=Math.max(old,m.x)>=box.min.x&&Math.min(old,m.x)<=box.max.x;
    if(crossing&&!drawDodgedProjectile(m,crossing)&&m.y>=box.min.y&&m.y<=box.max.y){
-    bursts.push({x:m.x,y:m.y,z:0,spark:true,age:0});impactCamera(4,2,{x:m.x,y:m.y});damage(ballerinaSpecials[2].damage,'weak');m.life=0;
+    bursts.push({x:m.x,y:m.y,z:0,spark:true,age:0});damage(ballerinaSpecials[2].damage,'weak',true,2);m.life=0;
    }
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);
    else if(butterflyImage.naturalWidth)for(let i=0;i<12;i++){
@@ -380,7 +469,7 @@ function effects(background,screen,floor,dt){
    continue;
   }
   if(m.thorn||m.bubble){
-   const old=m.x;m.x+=m.dir*(m.bubble?1.62*fishBearScale:8)*Math.min(dt,m.life);m.life-=dt;
+   const old=m.x;m.x+=m.dir*(m.bubble?3.24*fishBearScale:8)*Math.min(dt,m.life);m.life-=dt;
    const box=posedBodyBounds(actors[opponentId()]);
    const crossed=Math.max(old,m.x)>=box.min.x&&Math.min(old,m.x)<=box.max.x;
    if(crossed&&!drawDodgedProjectile(m,crossed)){
@@ -401,20 +490,21 @@ function effects(background,screen,floor,dt){
    const box=posedBodyBounds(actors[opponentId()]);
    const crossed=Math.max(old,m.x)>=box.min.x&&Math.min(old,m.x)<=box.max.x;
    const pressed=drawDodgedProjectile(m,crossed);
-   if(crossed&&!m.passed){m.passed=true;if(!pressed){bursts.push({x:THREE.MathUtils.clamp(m.x,box.min.x,box.max.x),y:m.y,age:0,spark:true});impactCamera(2,0,m);damage(8,'weak');m.life=0;}}
+   if(crossed&&!m.passed){m.passed=true;if(!pressed){bursts.push({x:THREE.MathUtils.clamp(m.x,box.min.x,box.max.x),y:m.y,age:0,spark:true});registerImpact(null,0,8,'weak');m.life=0;}}
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);else drawBall(m);continue;
   }
   if(m.coconut){const old=m.x;m.x+=m.dir*9*Math.min(dt,m.life);m.spin+=18*dt;m.life-=dt;
    const box=posedBodyBounds(actors[opponentId()]);
    const crossed=Math.max(old,m.x)+.14>=box.min.x&&Math.min(old,m.x)-.14<=box.max.x;
    const pressed=drawDodgedProjectile(m,crossed);
-   if(crossed&&!m.passed){m.passed=true;if(!pressed){if(opponentId()===1)bursts.push({capyMark:3,dir:m.dir,age:0,spark:true,delay:Math.max(0,13/24-(action?.t??1)),duration:5/24});impactCamera(0,3,m);damage(skillHits[0][3].hp,skillHits[0][3].reaction);m.life=0;}}
+   if(crossed&&!m.passed){m.passed=true;if(!pressed){if(opponentId()===1)bursts.push({capyMark:3,dir:m.dir,age:0,spark:true,delay:Math.max(0,13/24-(action?.t??1)),duration:5/24});registerImpact(null,3,8,'weak');m.life=0;}}
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);else nut(m);continue;}
   g.save();g.translate(screen(m.x),project(m.y,m.z));g.rotate(m.angle||0);g.scale(m.dir,1);
   const l=m.length*scale;g.fillStyle='#777b60';g.beginPath();g.moveTo(-l*.5,-l*.09);g.lineTo(l*.28,-l*.09);g.lineTo(l*.54,0);g.lineTo(l*.28,l*.09);g.lineTo(-l*.5,l*.09);g.fill();
   g.fillStyle='#414b43';g.fillRect(-l*.46,-l*.17,l*.14,l*.34);
   if(m.powered){g.fillStyle='#ffae45';g.beginPath();g.moveTo(-l*.5,-l*.07);g.lineTo(-l*.95,0);g.lineTo(-l*.5,l*.07);g.fill();}g.restore();
  }
+ arenaLens.projectile=null;
  g=background;
  for(const b of bursts){
 

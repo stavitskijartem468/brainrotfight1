@@ -673,45 +673,46 @@ function startSideThrow(attacker, victim, attackerHeight, victimHeight, groundSw
   const smooth=x=>x*x*(3-2*x);
   return function update(dt) {
     if (!Number.isFinite(dt) || dt<0) throw new RangeError('Invalid frame duration');
-    elapsed=Math.min(.68,elapsed+dt);
+    elapsed=Math.min(1.04,elapsed+dt);
     const flight=clamp((elapsed-.14)/.42);
+    const arc=16*flight*flight*(1-flight)*(1-flight);
     const cross=smooth(flight), turn=smooth(clamp((elapsed-.24)/.32));
-    const done=elapsed>=.68;
+    const done=elapsed>=1.04;
     const strike=smooth(clamp(elapsed/.14))*(1-smooth(clamp((elapsed-.16)/.16)));
     return {
       strike,attackerDip:(groundSweep?-.045:-.24)*attackerHeight*strike,
       victimX:victim+(attacker-victim)*cross,
       attackerX:attacker+(victim-attacker)*smooth(clamp((elapsed-.20)/.34))+facing*.22*victimHeight*strike,
-      lift:4*flight*(1-flight)*(.75*attackerHeight+.48*victimHeight),
+      lift:.5*victimHeight*arc,
+      foregroundOffset:.65*Math.max(attackerHeight,victimHeight)*arc,
       attackerYaw:Math.PI*turn,
-      attackerClip:'LowTripStrike',clip:'ThrownOver',time:elapsed,done,
+      attackerClip:'LowTripStrike',attackerTime:Math.min(elapsed,.68),clip:'ThrownOver',time:elapsed,done,
       attackerFacing:done?-facing:facing,victimFacing:done?facing:-facing
     };
   };
 }
 
-// Positional impulse is measured in standing fighter heights.
 const reactions = {
   weak:   {clip:'HitWeak',   impact:.05, hold:0,   recovery:.13, distance:0,   angles:[4,5,3]},
   medium: {clip:'HitMedium', impact:.06, hold:.10, recovery:.16, distance:.38, angles:[10,12,7]},
   strong: {clip:'HitStrong', impact:.08, hold:.20, recovery:.22, distance:.84, angles:[19,23,14]}
 };
 
-function startHitReaction(strength, facing, height) {
-  const spec=reactions[strength];
+function startHitReaction(strength, facing, height, fighter) {
+  const longFall=[2,4,5,7].includes(fighter);
+  const strong=strength==='strong'&&fighter!==undefined;
+  const spec=strong?{...reactions.strong,hold:0,recovery:longFall?.82:.60,distance:fighter===0?0:.18}:reactions[strength];
   if (!spec || ![1,-1].includes(facing) || !(height>0)) throw new RangeError('Invalid hit reaction');
   let elapsed=0;
-  const release=spec.impact+spec.hold;
-  const end=release+spec.recovery;
-  const push=t=>1-(1-Math.min(t/spec.impact,1))**2;
+  const end=spec.impact+spec.recovery;
+  const push=t=>1-(1-Math.min(t/(strong?(longFall?.20:.26):spec.impact),1))**2;
   return function update(dt, input, move) {
     if (!Number.isFinite(dt) || dt<0) throw new RangeError('Invalid frame duration');
     const before=elapsed;
     elapsed=Math.min(end,elapsed+dt);
-    const frozen=Math.max(0,Math.min(elapsed,release)-Math.max(before,spec.impact));
-    const movementDt=strength==='weak'?dt:Math.max(0,before+dt-Math.max(before,release));
-    if (movementDt>0) move?.(input,movementDt);
-    return {clip:spec.clip,time:elapsed,dx:-facing*height*spec.distance*(push(elapsed)-push(before)),
-      baseAnimationDt:dt-frozen, frozen:elapsed>=spec.impact && elapsed<release,done:elapsed>=end};
+    move?.(input,dt);
+    const clipTime=elapsed+(elapsed>=spec.impact?spec.hold:0);
+    return {clip:spec.clip,time:clipTime,dx:-facing*height*spec.distance*(push(elapsed)-push(before)),
+      baseAnimationDt:dt, frozen:false,done:elapsed>=end};
   };
 }

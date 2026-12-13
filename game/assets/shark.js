@@ -146,7 +146,7 @@ function sharkVerticalContact(slot,pose){
  return !receiverAbove('middle');
 }
 function poseSharkAttack(actor,a,dt){
- const p=a?.skill?a.pose:null;
+ const p=a?.skill&&!a.resting?a.pose:null;
  actor.jaw.value=(p?.jaw||0)*.48;
  actor.mouth.visible=actor.jaw.value>.01;
  actor.lowerJaw.rotation.x=actor.jaw.value;
@@ -316,13 +316,19 @@ function poseSharkAttack(actor,a,dt){
 
  const distance=verticalAction?Math.abs(mark.x-best.x-dx):Math.hypot(mark.x-best.x-dx,mark.y-best.y-dy);
  if(distance>.19)return;
- if(!sharkVerticalContact(k,victimPose)){showDodge();return;}
+ if(!sharkVerticalContact(k,victimPose)){
+  if(k!==2)showDodge();
+  return;
+ }
  const spark={x:mark.x,y:mark.y,z:mark.z,age:0,spark:true,strong:k===1,duration:.19};
  if(k===3){a.flipAnchor??=attachSpark(spark);spark.anchor=a.flipAnchor;}
  bursts.push(spark);
- const hit=skillHits[3][k];damage(hit.hp,hit.reaction);impactCamera(3,k,mark);
+ const hit=skillHits[3][k];
+ const followUp=k===2&&p.strikeFrame!==0;
+ registerImpact(a,k,hit.hp,followUp?null:hit.reaction,!followUp,p.strikeFrame);
+
  if(k===3)freeze=0;
- if(k===2){
+ if(k===2&&!followUp&&hitStates[opponentId()]?.strength==='weak'){
   freeze=0;
   const start=enemy,time=.16,length=shark.length;
   const hitState=hitStates[opponentId()],update=hitState.update;

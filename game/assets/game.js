@@ -20,7 +20,7 @@ function tickBots(dt){
  const slot=action?.k??bot.attackSlot;
  const responses=[['jump','jump','back','down'],['jump','down','jump','jump'],['down','back','jump','jump'],['jump','down','jump','back'],['down','down','down','jump'],['down','jump','back','jump'],['down','down','back','back'],['jump','down','down','jump']];
  const response=bot.evade?responses[id][slot]:null;
- if(!falls[bot.defender]&&!hitStates[bot.defender]?.pose?.frozen&&!action?.roll?.throwPose){
+ if(!hitStates[bot.defender]?.locked&&!falls[bot.defender]&&!['strong','throw'].includes(hitStates[bot.defender]?.strength)){
   const threat=!!action||missiles.length>0;
   let projectileNear=false;
   for(const shot of missiles)if(Math.abs(shot.x-enemy)<2.1)projectileNear=true;
@@ -43,7 +43,6 @@ function tickBots(dt){
  if(Math.abs(enemy-x)>contactSpacing+.22){
   x=limitGround(x+side*2.9*dt,side);return;
  }
- if(comboBlocked(id))return;
  const k=Math.floor(Math.random()*4);
  bot.attackSlot=k;bot.jumped=false;bot.evade=Math.random()<.78;
  bot.turnComplete=true;bot.wait=.25+Math.random()*.38;
@@ -76,7 +75,8 @@ function choose(){
  menuButton('Игра с ботом',()=>pickFighter(true));
  menuButton('Тренировка',()=>pickFighter(false));
  menuButton('Бот против бота',startBotMatch);
- renderUpdate();window.ArenaUpdates?.check();
+ menuButton("Баланс · эксперимент",experimentMenu);
+ cameraMenu();renderUpdate();window.ArenaUpdates?.check();
 }
 function pickFighter(versus){
  menuScreen('Выберите бойца');
@@ -120,7 +120,8 @@ let upHeld=false,crossLift=0;
 function closeGap(){return Math.max(0,Math.abs(enemy-x)-contactSpacing);}
 function limitGround(position,side){
  const boundary=enemy-side*contactSpacing;
- return Math.max(-8,Math.min(8,side>0?Math.min(boundary,position):Math.max(boundary,position)));
+ const contactLimited=side>0?Math.min(boundary,position):Math.max(boundary,position);
+ return THREE.MathUtils.clamp(contactLimited,Math.max(-8,enemy-maxFightDistance),Math.min(8,enemy+maxFightDistance));
 }
 function updateMovement(dt){
  const height=fighterHeight[id], side=Math.sign(enemy-x)||1;
@@ -150,21 +151,18 @@ const hitStates=names.map(()=>null);
 let counterRoll=null;
 function tickCounterRoll(dt){
  if(!counterRoll)return;
- const r=counterRoll;
- r.time+=dt;
- if(!r.hit){
-  const gap=(enemy-x)*r.side-contactSpacing;
-  if(gap>0)enemy-=r.side*Math.min(gap,dt*7);
-  victimPose={clip:'RollCycle',time:r.time*2%.31,facing:-r.side};
-  if((enemy-x)*r.side>contactSpacing+.001)return;
-  r.hit=true;r.time=0;r.contact=enemy;
-  beginReaction(id,'throw');
-  bursts.push({receiver:id,x:x+r.side*batterLength*.35,y:.20,age:0,spark:true,strong:true});
+ if(!counterRoll.update){
+  enemy-=counterRoll.side*Math.min(Math.max(0,(enemy-x)*counterRoll.side-contactSpacing),dt*7);
+  if((enemy-x)*counterRoll.side>contactSpacing+.001)return;
+  counterRoll.update=startSideThrow(enemy,x,fighterHeight[opponentId()],fighterHeight[id],true);
+  hitStates[id]={strength:'throw',pose:null};
+  playerLocked=true;
  }
- const u=Math.min(1,r.time/.58);
- enemy=r.contact-2*r.side*contactSpacing*u*u*(3-2*u);
- victimPose=u<1?{clip:'RollCycle',time:r.time*2%.31,facing:-r.side}:{clip:'RollStand',time:r.time-.58,facing:r.side};
- if(r.time>=.82){victimPose={};counterRoll=null;}
+ const pair=counterRoll.update(dt);
+ x=pair.victimX;enemy=pair.attackerX;
+ verticalPose=pair.done?{facing:pair.victimFacing}:{clip:pair.clip,time:pair.time,height:pair.lift,foregroundOffset:pair.foregroundOffset,facing:pair.victimFacing};
+ victimPose=pair.done?{facing:pair.attackerFacing}:{clip:pair.attackerClip,time:pair.attackerTime,height:pair.attackerDip,yaw:pair.attackerYaw,facing:pair.attackerFacing};
+ if(pair.done){hitStates[id]=null;playerLocked=false;counterRoll=null;}
 }
 const falls=names.map(()=>null);
 function interruptJump(fighter,strength){
@@ -187,51 +185,41 @@ let playerLocked=false;
 function beginReaction(fighter,strength){
  if(strength!=='throw')interruptJump(fighter,strength);
  const facing=(fighter===id?Math.sign(enemy-x):Math.sign(x-enemy))||1;
- if(strength==='throw'){
-  let time=0;
-  hitStates[fighter]={strength,remaining:.82,update(dt){
-   time=Math.min(.82,time+dt);
-   return {clip:'ThrownOver',time,facing,dx:0,done:time>=.82};
-  }};
-  vertical=createVerticalMovement();verticalPose={};
- }else hitStates[fighter]={update:startHitReaction(strength,facing,fighterHeight[fighter]),strength,pose:null,remaining:reactions[strength].impact+reactions[strength].hold};
- if(duel&&strength==='throw')duel.interrupted[fighter]=true;
+ hitStates[fighter]={update:startHitReaction(strength,facing,fighterHeight[fighter],fighter),strength,pose:null};
  if(fighter===id&&strength!=='weak'){
   if(action?.roll)victimPose={};
   action=null;queued=null;path='';progress('');inputStatus.textContent='';
-  jumpRequested=false;playerLocked=true;locked=true;
+  jumpRequested=false;playerLocked=strength==='strong';locked=playerLocked;
  }
 }
 function tickReactions(dt){
  for(let fighter=0;fighter<names.length;fighter++){
+  wakeTime[fighter]=Math.max(0,wakeTime[fighter]-dt);
   advanceFall(fighter,dt);
   const hit=hitStates[fighter];
-  if(!hit)continue;
+  if(!hit||hit.strength==='throw')continue;
   const player=fighter===id;
+  hit.freeStep=hit.locked?Math.max(0,dt-hit.releaseIn):dt;
   const pose=hit.update(dt);
   hit.pose=pose;
-  hit.remaining-=dt;
   if(player){
    x=Math.max(-8,Math.min(8,x+pose.dx));
-   playerLocked=hit.strength!=='weak'&&hit.remaining>0;
-  }else if(!victimPose.clip)enemy=Math.max(-8,Math.min(8,enemy+pose.dx));
+   playerLocked=hit.locked??(hit.strength==='strong'&&!pose.done);
+   if(hit.strength==='strong'&&pose.done)locked=false;
+  }else if(!victimPose.clip||hit.pushThroughPose||hit.strength==='strong')enemy=Math.max(-8,Math.min(8,enemy+pose.dx));
+  if(pose.done&&hit.experimentalFall)wakeTime[fighter]=.18;
   if(pose.done)hitStates[fighter]=null;
  }
 }
 let readyAt=0;
-let hitPauseUntil=0;
-const comboBlockedUntil=names.map(()=>0);
-function pauseOnSpecialHit(attacker,receiver){
- const end=last+300;
- hitPauseUntil=end;
- comboBlockedUntil[attacker]=end;
- comboBlockedUntil[receiver]=end+100;
+function finishImpact(){
+ if(action)action.cameraFinished=true;
+ if(action?.skill)cameraRig.shake(shotProfiles[id][action.k][2]);
  queued=null;path='';deadline=0;locked=false;jumpRequested=false;
  readyAt=0;progress('');inputStatus.textContent='';
 }
-function comboBlocked(fighter,now=last){return now<comboBlockedUntil[fighter];}
 let queued=null;
-function start(i){hitPauseUntil=0;comboBlockedUntil.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;view=null;hitShot=null;dodgeShot=null;hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+function start(i){nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
 function end(win){if(!active)return;const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
@@ -250,7 +238,7 @@ function stick(el,events){
 stick(left,{onSample(s){
  const up=s.y<-.18;
  const horizontal=Math.abs(s.x)>.16?Math.sign(s.x):0;
- if(active&&performance.now()>=hitPauseUntil&&up&&!upHeld&&!action&&!playerLocked&&!verticalPose.airborne){
+ if(active&&up&&!upHeld&&!action&&!playerLocked&&!verticalPose.airborne){
   jumpRequested=true;jumpDirection=horizontal||Math.sign(move);
  }
  if(horizontal&&(jumpRequested||verticalPose.clip==='HalfJump'))jumpDirection=horizontal;
@@ -259,13 +247,18 @@ stick(left,{onSample(s){
  zone=s.zone;
 }});
 function launch(command){
+  if(!command.skill&&experiments.input&&experimentalMove(id,0)){
+   const now=performance.now()/1000;
+   if(now<nextNormal){queued=command;return;}
+   nextNormal=now+.8;
+  }
   action={...command,t:0,dir:Math.sign(enemy-x)||1,origin:x,hit:false};
   verticalPose={};vertical=createVerticalMovement();jumpRequested=false;
   initializeMove(action);
   inputStatus.textContent=Array.from(command.skill?paths[command.k]:String(command.k),z=>figures[z]).join(' ')+' · '+(command.skill?skills:normal)[id][command.k];
 }
 function fire(skill){
-  const command={k:Number(path[0]),skill};
+  const command={k:Number(path[0]),skill,accepted:performance.now()};
   readyAt=performance.now()/1000+.8;path='';locked=true;
   if(action) queued=command;
   else launch(command);
@@ -277,7 +270,7 @@ function settle(){
 stick(right,{
   onZone(z){
     highlight(z);
-    if(!active||comboBlocked(id,performance.now())||playerLocked||falls[id]||botMatch)return;
+    if(!active||playerLocked||botMatch)return;
     if(z===Zone.neutral){locked=false;return;}
     if(locked)return;
     const now=performance.now()/1000;
@@ -295,7 +288,8 @@ stick(right,{
 });
 const crocSlowWindows=[[2,5,.65],[4,8,.65],[9,12,.65],[6,9,.60]];
 function attackDelta(dt){
- if(!action?.skill||(id!==1&&id!==3))return dt;
+ if(action?.pairedThrow)return dt;
+ if(action?.cameraFinished||!action?.skill||(id!==1&&id!==3))return dt;
  if(id===3&&action.k===3){
   let elapsed=0,remaining=dt;
   for(const [end,speed] of [[1/24,1.69],[2/24,.92*1.69],[6/24,1.2*1.69],[10/24,1.69],[12/24,1.3],[25/24,1],[29/24,1.6]]){
@@ -334,20 +328,44 @@ function drawRooftop(w,h,floor){
  g.drawImage(roofPlate,left,top,width,height);
 }
 function frame(now){let dt=Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=now;
-if(!active||now<hitPauseUntil){requestAnimationFrame(frame);return;}
-if(hitPauseUntil){dt=Math.min(dt,(now-hitPauseUntil)/1000);hitPauseUntil=0;}
+if(!active){requestAnimationFrame(frame);return;}
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
 let rise=0;
+const previousX=x,previousEnemy=enemy;
 if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
-dt=attackDelta(dt);tickCounterRoll(dt);tickReactions(dt);
+tickCounterRoll(dt);tickReactions(dt);
 if(duel&&active)tickDuel(dt);
 if(botMatch)tickBots(dt);
-else if(!action&&!playerLocked&&!falls[id])updateMovement(dt);
+else if(!action&&!playerLocked&&!falls[id])updateMovement(hitStates[id]?.freeStep??dt);
 const attackSide=action?.dir;
-const controlledCross=action?.roll;
-if(action && tickMove(action,dt)){action=null;if(queued&&active){launch(queued);queued=null;}}
-if(attackSide && !controlledCross && !(id===4&&action?.skill&&action.k===0))x=limitGround(x,attackSide);
+const attackClip=action?.pose?.clip;
+const controlledCross=action?.pairedThrow||action?.roll||attackClip==='SandalSlide';
+let carry=0;
+if(action && tickMove(action,attackDelta(dt))){
+ carry=action.carry||0;
+ action=null;
+}
+if(!action&&queued&&active&&!playerLocked){
+ const command=queued;
+ queued=null;
+ launch(command);
+ if(action&&carry>0&&command.accepted!==undefined){
+  const remaining=Math.min(carry,Math.max(0,(now-command.accepted)/1000));
+  if(remaining>0)tickMove(action,attackDelta(remaining));
+ }
+}
+if(attackSide && !controlledCross && !action?.pairedThrow && attackClip!=='VineWhip' && !(id===4&&action?.skill&&action.k===0))x=limitGround(x,attackSide);
+}
+const separation=Math.abs(enemy-x);
+if(separation>maxFightDistance){
+ const direction=Math.sign(enemy-x);
+ const excess=separation-maxFightDistance;
+ const playerRetreat=Math.max(0,(previousX-x)*direction);
+ const opponentRetreat=Math.max(0,(enemy-previousEnemy)*direction);
+ const playerShare=playerRetreat+opponentRetreat>0?playerRetreat/(playerRetreat+opponentRetreat):.5;
+ x+=direction*excess*playerShare;
+ enemy-=direction*excess*(1-playerShare);
 }
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
 drawRooftop(w,h,floor);

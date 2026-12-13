@@ -79,7 +79,9 @@ public final class Updates {
  private void download(JSONObject selected){
   if(downloading)return;
   downloading=true;
-  Toast.makeText(activity,"Скачивание обновления…",Toast.LENGTH_SHORT).show();
+  AlertDialog progress=new AlertDialog.Builder(activity)
+    .setTitle("Скачивание обновления")
+    .setMessage("Подключение к серверу…").setCancelable(false).show();
   new Thread(()->{
    boolean verified=false;
    File partial=new File(activity.getCacheDir(),"update.part");
@@ -89,11 +91,17 @@ public final class Updates {
      byte[] buffer=new byte[65536];
      int count;
      long total=0;
+     long reported=0;
      while((count=input.read(buffer))!=-1){
       total+=count;
       if(total>256L*1024*1024)throw new IOException();
       output.write(buffer,0,count);
       digest.update(buffer,0,count);
+      if(total-reported>=1024*1024){
+       reported=total;
+       long megabytes=total/(1024*1024);
+       activity.runOnUiThread(()->progress.setMessage("Скачано "+megabytes+" МБ"));
+      }
      }
     }
     StringBuilder hex=new StringBuilder();
@@ -104,8 +112,12 @@ public final class Updates {
    boolean success=verified;
    activity.runOnUiThread(()->{
     downloading=false;
+    progress.dismiss();
     if(success)requestInstall();
-    else Toast.makeText(activity,"Не удалось проверить или скачать обновление",Toast.LENGTH_LONG).show();
+    else new AlertDialog.Builder(activity).setTitle("Обновление не скачано")
+      .setMessage("Проверьте подключение и свободное место. Можно повторить загрузку или скачать APK с сайта.")
+      .setPositiveButton("Повторить",(dialog,which)->download(selected))
+      .setNegativeButton("Закрыть",null).show();
    });
   },"ota-download").start();
  }

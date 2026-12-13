@@ -141,15 +141,7 @@ function animateBatter(v,state){
   state.kick=.45*sweep;state.hip=.3*sweep;state.swing=-.6*sweep;
  }
  const reaction=hitStates[2];
- if(reaction?.pose?.clip==='ThrownOver'){
-  const t=reaction.pose.time;
-  const ease=value=>{const u=Math.max(0,Math.min(1,value));return u*u*(3-2*u);};
-  const fall=ease(t/.18),rise=ease((t-.53)/.29);
-  state={clip:'ThrownOver',facing:reaction.pose.facing,
-   logTilt:fall*(1-rise),logSpin:2*Math.PI*ease((t-.12)/.44),
-   height:1.28*fighterHeight[2]*Math.sin(Math.PI*Math.min(1,t/.70)),
-   recoveryTurn:Math.PI*rise};
- }else if(reaction?.pose){
+ if(reaction?.pose&&!['throw','strong'].includes(reaction.strength)){
   const spec=reactions[reaction.strength],t=reaction.pose.time;
   const weight=Math.min(1,t/spec.impact)*Math.max(0,1-Math.max(0,t-spec.impact-spec.hold)/spec.recovery);
   state.hip=(state.hip||0)-{weak:.10,medium:.32,strong:.60}[reaction.strength]*weight;
@@ -181,10 +173,12 @@ function animateBatter(v,state){
   v.pose.position.copy(hip).sub(hip.clone().applyQuaternion(v.pose.quaternion));
 
  }
- if(state.clip==='GroundPress'){
+ if(['GroundPress','ThrownOver'].includes(state.clip)||reaction?.strength==='strong'&&reaction.pose){
+  const clip=reaction?.strength==='strong'?'HitStrong':state.clip;
+  const time=reaction?.strength==='strong'?reaction.pose.time:state.time;
   poseLimbs(v,{},0);
-  v.pressAnim??=v.mixer.clipAction(THREE.AnimationClip.findByName(v.clips,'GroundPress'));
-  v.pressAnim.play();v.pressAnim.paused=true;v.pressAnim.time=Math.min(state.time,.159999);v.mixer.update(0);
+  if(v.pressAnim?.getClip().name!==clip){v.pressAnim?.stop();v.pressAnim=v.mixer.clipAction(THREE.AnimationClip.findByName(v.clips,clip));}
+  v.pressAnim.play();v.pressAnim.paused=true;v.pressAnim.time=Math.min(time,v.pressAnim.getClip().duration-1e-6);v.mixer.update(0);
  }else{
   v.pressAnim?.stop();
   poseLimbs(v,state,wave);
@@ -224,7 +218,7 @@ function tickBatter(a,dt){
   const u=clamp(t/.31);
   p.ball=t<.31?{x:a.origin+d*(.26+.1*u),y:.48+.55*Math.sin(Math.PI*u)+.18*u}:null;
   p.swing=-1.35*Math.sin(Math.PI*clamp(t/.52));p.sweep=2.7*Math.sin(Math.PI*clamp((t-.18)/.30));
-  if(t>=.31&&!a.served){a.served=true;missiles.push({baseball:true,x:a.origin+d*.36,y:arenaGridHeight*arenaLines.middle,dir:d,life:2});}
+  if(t>=.31&&!a.served){a.served=true;missiles.push({castSource:action,baseball:true,x:a.origin+d*.36,y:arenaGridHeight*arenaLines.middle,dir:d,life:2});}
  }else if(k===1){
   const brace=Math.sin(Math.PI*clamp((t-.255)/.235));
   p.ankle=.72*brace;p.hip=-1.05*brace;
@@ -239,14 +233,10 @@ function tickBatter(a,dt){
   p.logSpin=-d*roll*Math.PI*6;
   p.groundRoll=true;
   const previous=x;
-  x=limitGround(a.origin+d*3*capyLength*roll,d);
-  p.rollSweep=t>=.16&&t-dt<.60?{previous,current:x}:null;
-  if(a.sweepReaction){
-   const thrown=a.sweepReaction(dt);
-   victimPose=thrown.done?{}:{clip:thrown.clip,time:thrown.time,height:thrown.lift,facing:-d};
-   if(thrown.done)a.sweepReaction=null;
-  }
-  return t>=.82&&!a.sweepReaction;
+  const intended=THREE.MathUtils.clamp(a.origin+d*3*capyLength*roll,-8,8);
+  x=limitGround(intended,d);
+  p.rollSweep=t>=.16&&t-dt<.60?{previous,current:x,intended}:null;
+  return t>=.82;
  }else{
   const wind=THREE.MathUtils.smoothstep(t,0,.18);
   const turns=5*clamp((t-.18)/1.50);
@@ -290,6 +280,7 @@ function batterLandmark(kind){
 }
 
 function checkSpinningClub(a){
+ if(a.resting)return;
  const targetBox=posedBodyBounds(actors[opponentId()]);
  const clubMesh=actors[2].parts.find(p=>p.mesh.name==='Club').mesh;
  const from=clubMesh.localToWorld(handRest.clone()),to=clubMesh.localToWorld(tipRest.clone());
@@ -304,8 +295,10 @@ function checkSpinningClub(a){
   if(!sweep||a.hit)return;
   const body=posedBodyBounds(actors[2]);
   const offset=sweep.previous-sweep.current;
-  const left=Math.min(body.min.x,body.min.x+offset);
-  const right=Math.max(body.max.x,body.max.x+offset);
+  // Test the authored travel before the standing separation constraint.
+  const advance=sweep.intended-x;
+  const left=body.min.x+Math.min(0,offset,advance);
+  const right=body.max.x+Math.max(0,offset,advance);
   if(right>=targetBox.min.x-.06&&left<=targetBox.max.x+.06){
    if(receiverAbove('low')){showDodge();return;}
    a.hit=true;
@@ -313,9 +306,12 @@ function checkSpinningClub(a){
    const y=arenaGridHeight*arenaLines.low;
    bursts.push({x:contact,y,receiver:opponentId(),age:0,spark:true});
    const hit=skillHits[2][2];
-   impactCamera(2,2,{x:contact,y});
-   damage(hit.hp,hit.reaction);
-   if(active)a.sweepReaction=startSideThrow(x,enemy,fighterHeight[2],fighterHeight[opponentId()],true);
+
+   // A blocked roll still hits, but cannot swap through the arena edge.
+   if((enemy-a.origin)*a.dir+contactSpacing<=Math.min(3*capyLength,8-a.origin*a.dir))
+    startPairedThrow(a);
+   registerImpact(a,2,hit.hp,null);
+   if(active&&a.pairedThrow)tickPairedThrow(a,0);
   }
   return;
  }
@@ -351,6 +347,6 @@ function checkSpinningClub(a){
  if(contact){
   a.hitTurn=turn;
   bursts.push({...contact.point,anchor:contact.anchor,spark:true,age:0});
-  damage(2,'weak');
+  registerImpact(a,3,2,'weak',true,turn);
  }
 }

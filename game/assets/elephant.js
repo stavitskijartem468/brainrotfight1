@@ -10,9 +10,8 @@ basics.push([
 function elephantHit(k,point){
  const hit=skillHits[5][k];
  bursts.push({...point,receiver:opponentId(),spark:true,age:0});
- impactCamera(5,k,point);
- damage(hit.hp,hit.reaction);
- if(k===1&&active)beginReaction(opponentId(),'throw');
+
+ registerImpact(k===0?null:action,k,hit.hp,k===1?null:hit.reaction);
 }
 function tickElephant(a,dt){
  const k=a.k,t=a.t,before=t-dt;
@@ -25,17 +24,17 @@ function tickElephant(a,dt){
  const duration=[1.65,1.52,1.78,.94][k];
  Object.assign(a.pose,{clip:['ThornPitch','SandalSlide','SideDrop','CactusBloom'][k],time:t});
  if(k===0&&before<50/60&&t>=50/60){
-  missiles.push({thorn:true,x:x+a.dir*.516263*elephantScale,y:arenaGridHeight*arenaLines.middle,dir:a.dir,life:1.2});
+  missiles.push({castSource:action,thorn:true,x:x+a.dir*.516263*elephantScale,y:arenaGridHeight*arenaLines.middle,dir:a.dir,life:1.2});
  }
- if(k===1||k===2){
+ if(k===1)return tickSandalSlide(a,dt);
+ if(k===2){
   const clamp=u=>Math.max(0,Math.min(1,u));
-  const skid=clamp((t-.46)/.76),fall=clamp((t-.12)/.34);
-  const travel=k===1?.5*fall+skid*(2-skid):fall*fall*(3-2*fall);
+  const fall=clamp((t-.12)/.34);
+  const travel=fall*fall*(3-2*fall);
   x=limitGround(a.origin+a.dir*elephantLength*travel,a.dir);
-  const window=k===1?t>=.46&&before<1.22:t>=.12&&before<.46;
+  const window=t>=.12&&before<.46;
   if(window&&!a.hit&&closeGap()<.24){
-   if(k===1&&receiverAbove('middle')){showDodge();return false;}
-   a.hit=true;elephantHit(k,{x:enemy-a.dir*contactSpacing*.45,y:arenaGridHeight*(k===1?arenaLines.low:arenaLines.middle)});
+   a.hit=true;elephantHit(k,{x:enemy-a.dir*contactSpacing*.45,y:arenaGridHeight*arenaLines.middle});
   }
  }
  if(k===3){
@@ -48,4 +47,30 @@ function tickElephant(a,dt){
   }
  }
  return t>=duration;
+}
+function tickSandalSlide(action,dt){
+ const {dir,origin,t,pose}=action;
+ const skid=THREE.MathUtils.clamp((t-.46)/.76,0,1);
+ const fall=THREE.MathUtils.clamp((t-.12)/.34,0,1);
+ const destination=THREE.MathUtils.clamp(origin+dir*1.5*elephantLength,-8,8);
+ const position=origin+dir*elephantLength*(.5*fall+skid*(2-skid));
+ if(!action.pairedThrow){
+  x=limitGround(position,dir);
+  if((position-x)*dir>1e-6){
+   const bounds=posedBodyBounds(actors[opponentId()]);
+   const middle=(bounds.min.x+bounds.max.x)/2;
+   const landing=enemy+dir*contactSpacing;
+   if(!action.guarded&&t>=.46&&(destination-middle)*dir>=0&&Math.abs(landing)<=8&&!receiverAbove('middle')){
+    startPairedThrow(action);
+    elephantHit(1,{x:dir>0?bounds.min.x:bounds.max.x,y:arenaGridHeight*arenaLines.low});
+   }else if(t>=.46){
+    if(receiverAbove('middle'))showDodge();
+    action.slideStop??=t;
+    pose.time=1.22+t-action.slideStop;
+    return pose.time>=1.52;
+   }
+  }
+ }
+ if(action.pairedThrow)return tickPairedThrow(action,0);
+ return t>=1.52;
 }

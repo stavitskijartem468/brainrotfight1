@@ -3,11 +3,11 @@ const pulse = (a, b, c, t) => ramp(a, b, t) - ramp(b, c, t)
 const V = (...xyz) => new THREE.Vector3(...xyz)
 const tau = 2 * Math.PI
 const offset = (x = 0, y = 0, spin = 0) => ({ x, y, spin })
-function pivot(part, center, q) {
+export function pivot(part, center, q) {
   part.quaternion.copy(q)
   part.position.sub(center).applyQuaternion(q).add(center)
 }
-function aim(mesh, origin, rest, target, dir) {
+export function aim(mesh, origin, rest, target, dir) {
   const q = new THREE.Quaternion().setFromUnitVectors(
     rest.clone().sub(origin).normalize(),
     dir.clone().normalize(),

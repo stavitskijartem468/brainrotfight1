@@ -3,13 +3,15 @@ import { scripts, ramp } from './poses.js'
 import { load } from './actors.js'
 const scene = new THREE.Scene(),
   camera = new THREE.OrthographicCamera(-8 / 9, 8 / 9, 0.5, -0.5, 0.1, 30)
-const renderer = new THREE.WebGLRenderer({
-  canvas: document.querySelector('#models'),
-  alpha: true,
-  antialias: true,
-})
+const renderer =
+  globalThis.arenaRenderer ??
+  new THREE.WebGLRenderer({
+    canvas: document.querySelector('#models'),
+    alpha: true,
+    antialias: true,
+  })
 renderer.outputEncoding = THREE.sRGBEncoding
-renderer.setSize(1600, 900, false)
+if (!globalThis.arenaRenderer) renderer.setSize(1600, 900, false)
 camera.position.z = 5
 scene.add(new THREE.HemisphereLight(0xfffaff, 0xb7c5ed, 1.52))
 function light(color, power, x, y, z) {
@@ -19,7 +21,7 @@ function light(color, power, x, y, z) {
 }
 light(0xfff6df, 1.64, 3, 5, 5)
 light(0x90eeff, 3, -2, 2, -4)
-const actors = {}
+export const actors = {}
 export async function setup(progress) {
   const ids = Object.keys(scripts)
   let loaded = 0
@@ -57,5 +59,48 @@ export function stage(shots, { angle, fixed, type }) {
       0,
     )
   }
+  renderer.render(scene, camera)
+}
+
+export async function prepare(id) {
+  if (actors[id]) return
+  const actor = await load(id, scripts[id])
+  actors[id] = actor
+  scene.add(actor.root)
+}
+
+export function release() {
+  const disposable = new Set()
+  for (const [id, actor] of Object.entries(actors)) {
+    scene.remove(actor.root)
+    actor.root.traverse((node) => {
+      if (!node.isMesh) return
+      disposable.add(node.geometry)
+      if (node.skeleton) disposable.add(node.skeleton)
+      for (const mat of [node.material].flat()) {
+        disposable.add(mat)
+        for (const value of Object.values(mat)) if (value?.isTexture) disposable.add(value)
+      }
+    })
+    delete actors[id]
+  }
+  for (const resource of disposable) {
+    resource.dispose()
+    if (resource.isTexture) resource.image?.close?.()
+  }
+  renderer.renderLists.dispose()
+}
+
+export function resultStage(id, motion, phase) {
+  for (const actor of Object.values(actors)) actor.root.visible = false
+  const actor = actors[id],
+    p = profiles[id]
+  const rise = actor.pose(phase, motion) || 0
+  const root = actor.root
+  root.visible = true
+  const height = id === 'croc' ? 0.86 : p.vs * 0.92
+  root.scale.setScalar(height / scripts[id].height)
+  root.rotation.set(0.065, p.yaw + p.origin, 0)
+  root.position.set(-0.37, -0.258 + p.floor + rise, 0)
   renderer.render(scene, camera)
 }

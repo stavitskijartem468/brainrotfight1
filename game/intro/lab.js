@@ -1,8 +1,8 @@
-import { roster } from './actors.js'
-import { scripts } from './poses.js'
-import { setup, stage } from './stage.js'
-import { paint } from './art.js'
-import { sequence } from './sequence.js'
+import { roster } from '../assets/intro/actors.js'
+import { scripts } from '../assets/intro/poses.js'
+import { setup, stage } from '../assets/intro/stage.js'
+import { paint } from '../assets/intro/art.js'
+import { sequence } from '../assets/intro/sequence.js'
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map((e) => [e.id, e]))
 const picks = [ui.left, ui.right]
 let solo = null,

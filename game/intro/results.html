@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Brainrot Arena · Result Preview Lab</title>
+  <link rel="icon" href="data:," /><link rel="stylesheet" href="../assets/intro/result.css" />
+  <style>
+    body {
+      margin: 0;
+      background: #090e18;
+      color: white;
+      font: 14px system-ui;
+    }
+    main {
+      width: min(98vw, 1160px);
+      margin: auto;
+    }
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 0;
+    }
+    nav > *,
+    footer > * {
+      font: inherit;
+      color: inherit;
+    }
+    nav a {
+      color: #bbff49;
+      margin-right: auto;
+    }
+    nav select,
+    footer button,
+    footer select {
+      padding: 8px;
+      background: #1a2537;
+      border: 1px solid #354059;
+      border-radius: 5px;
+    }
+    input {
+      accent-color: #bbff49;
+    }
+    #seek {
+      flex: 1;
+      min-width: 80px;
+    }
+    #box {
+      margin: auto;
+      width: min(100%, calc((100dvh - 120px) * 1.77778));
+    }
+    #box:fullscreen {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      background: black;
+    }
+    .result-stage {
+      margin: auto;
+    }
+    @media (max-height: 500px) {
+      body {
+        font-size: 12px;
+      }
+      nav,
+      footer {
+        gap: 4px;
+      }
+      #box {
+        width: min(100%, calc((100dvh - 105px) * 1.77778));
+      }
+    }
+  </style>
+  <main>
+    <nav>
+      <a href="./">← Intro Lab</a
+      ><select id="fighter" aria-label="Боец"></select>
+      <select id="mood" aria-label="Исход">
+        <option value="win">Победа</option>
+        <option value="loss">Поражение</option>
+      </select>
+      <label><input id="fx" type="checkbox" checked />Фон</label
+      ><label><input id="ui" type="checkbox" checked />Интерфейс</label>
+    </nav>
+    <div id="box">
+      <div class="result-stage">
+        <canvas id="art" width="1600" height="900"></canvas><canvas id="models"></canvas
+        ><canvas id="titles" width="1600" height="900"></canvas>
+      </div>
+    </div>
+    <footer>
+      <button id="play">Пауза</button><button id="prev">−1</button><button id="next">+1</button>
+      <input type="range" min="0" step="any" id="seek" aria-label="Время" /><output></output>
+      <select id="fps">
+        <option>60 FPS</option>
+        <option>30 FPS</option>
+      </select>
+      <select id="speed">
+        <option value=".25">0,25×</option>
+        <option value=".5">0,5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+      </select>
+      <button id="full">На весь экран</button>
+    </footer>
+  </main>
+  <script src="../assets/models/three.min.js"></script>
+  <script src="../assets/models/GLTFLoader.js"></script>
+  <script type="module" src="results.js"></script>
+</html>

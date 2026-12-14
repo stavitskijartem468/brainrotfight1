@@ -26,7 +26,7 @@ function burst(c, fish, t, x, y, color) {
     c.restore()
   }
 }
-function motifs(c, fish, t, x, y, bright, dark) {
+function motifs(c, fish, t, x, y, bright, dark, drift = 0) {
   const hit = t - (fish ? scripts.shark.hit : scripts.patapim.hit)
   if (fish) {
     // Separate ribbons trace takeoff and the two fans of spray.
@@ -66,7 +66,7 @@ function motifs(c, fish, t, x, y, bright, dark) {
   } else {
     const swirl = 1 - ramp(0.14, 0.74, t)
     for (let i = 0; i < 52; i++) {
-      const a = i * 2.39 + swirl * 4.1
+      const a = i * 2.39 + swirl * 4.1 + drift
       c.save()
       c.translate(
         x + Math.cos(a) * (420 - 180 * swirl + 110 * noise(i)),
@@ -117,7 +117,7 @@ function glow(clock) {
   fg.restore()
 }
 
-function panel({ id, t, side, vs, gap }, fx, type) {
+function panel({ id, t, side, vs, gap, result = false, drift = 0 }, fx, type) {
   const fish = id === 'shark'
   const profile = profiles[id]
   const [dark, mid, bright] = profile.colors
@@ -138,8 +138,8 @@ function panel({ id, t, side, vs, gap }, fx, type) {
   }
   c.fillStyle = dark
   c.fillRect(0, 0, 1600, 900)
-  const x = 800 - 900 * placement(profile, vs, gap, type) - (vs ? 25 : type ? 9.7 : 0),
-    y = vs ? 670 : 802
+  const x = result ? 467 : 800 - 900 * placement(profile, vs, gap, type) - (vs ? 25 : type ? 9.7 : 0),
+    y = result ? 684 : vs ? 670 : 802
   if (fx) {
     const shift = 180 * (1 - ramp(0, 0.35, t))
     c.save()
@@ -170,7 +170,7 @@ function panel({ id, t, side, vs, gap }, fx, type) {
     }
     if (fish)
       for (let i = 0; i < 38; i++) {
-        const a = i * 2.39 + (0.96 - ramp(0, 1.67, t)) * 2
+        const a = i * 2.39 + drift + (0.96 - ramp(0, 1.67, t)) * 2
         c.save()
         c.translate(x + Math.cos(a) * (316 + noise(i) * 255), 444 + Math.sin(a) * 410)
         c.rotate(a + 0.81)
@@ -181,7 +181,7 @@ function panel({ id, t, side, vs, gap }, fx, type) {
 
         c.restore()
       }
-    if (fish || id === 'patapim') motifs(c, fish, t, x, y, bright, dark)
+    if (fish || id === 'patapim') motifs(c, fish, t, x, y, bright, dark, drift)
     else theme(c, profile, x, y, t, scripts[id].hit, vs)
     const impact = t - scripts[id].hit
     burst(c, fish, impact, x, y, bright)
@@ -189,19 +189,20 @@ function panel({ id, t, side, vs, gap }, fx, type) {
     if (id === 'patapim') burst(c, false, t - 1.23, x, 343, bright)
     c.fillStyle = '#06132080'
     c.beginPath()
-    c.ellipse(x, y, vs ? profile.shadow : (profile.shadow * 367) / 275, 34, 0, 0, 7)
+    c.ellipse(x, y, vs || result ? profile.shadow : (profile.shadow * 367) / 275, 34, 0, 0, 7)
     c.fill()
   }
   c.restore()
 }
-function label({ id, t, side, vs, gap }) {
+function label({ id, t, side, vs, gap, result = false }) {
   const c = fg,
     profile = profiles[id],
     color = profile.colors[2]
   const enter = vs ? 1 : ramp(1.54, 1.77, t)
   if (!enter) return
   c.save()
-  c.translate(800 + side * (vs ? -profile.nameX - gap : 463 + 310 * (1 - enter)), vs ? 753 : 440)
+  if (result) c.translate(467, 795)
+  else c.translate(800 + side * (vs ? -profile.nameX - gap : 463 + 310 * (1 - enter)), vs ? 753 : 440)
   c.rotate(-0.086)
   c.transform(1, 0, -0.15, 1, 0, 0)
   const name = roster[id].toUpperCase(),
@@ -256,4 +257,30 @@ export function paint(shots, options, clock) {
       fg.restore()
     }
   }
+}
+
+export function resultArt(id, win, time, fx, ui) {
+  const drift = time * (win ? 0.55 : 0.23)
+  const shot = { id, side: 1, t: 3 + drift, vs: false, gap: 0, result: true, drift }
+  panel(shot, fx, true)
+  fg.clearRect(0, 0, 1600, 900)
+  if (!ui) return
+  const accent = win ? '#ffed45' : '#ff625e'
+  poly(bg, '#060d20ed', 1020, 0, 1600, 0, 1600, 900, 845, 900)
+  poly(bg, accent, 1014, 0, 1022, 0, 847, 900, 839, 900)
+  poly(bg, '#ffffff0d', 958, 349, 1600, 195, 1600, 229, 951, 393)
+  poly(bg, '#ffffff0d', 890, 735, 1600, 560, 1600, 688, 863, 869)
+  label({ ...shot, vs: true })
+  fg.save()
+  fg.translate(467, 127)
+  fg.rotate(-0.07)
+  fg.font = 'italic 1000 126px Arial, sans-serif'
+  fg.lineWidth = 20
+  fg.lineJoin = 'round'
+  fg.textAlign = 'center'
+  fg.strokeStyle = '#041021'
+  fg.strokeText(win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ', 0, 0, 826)
+  fg.fillStyle = accent
+  fg.fillText(win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ', 0, -4, 826)
+  fg.restore()
 }

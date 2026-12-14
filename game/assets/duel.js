@@ -1,8 +1,11 @@
 // The duel runs both fighters every tick. The existing move controllers use
 // attacker-relative coordinates, so run each with its own action and effects.
 let duel=null;
-function startDuel(human){
- const cpu=(human+1+Math.floor(Math.random()*(names.length-1)))%names.length;
+function pickOpponent(human,previous){
+ const pool=names.map((_,i)=>i).filter(i=>i!==human&&i!==previous);
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function startDuel(human,cpu=pickOpponent(human)){
  duel={human,cpu,health:names.map(()=>100),interrupted:[],attack:null,shots:[],sparks:[],
   motion:createVerticalMovement(),intent:0,attackDelay:.12,think:0,threat:null,dodge:null};
  start(human);contactSpacing=bodySpacing(human,cpu);

@@ -10,7 +10,7 @@ export const roster = {
   patapim: 'Брр-Брр Патапим',
 }
 export async function load(id, script) {
-  const { scene: model } = await new THREE.GLTFLoader().loadAsync('../assets/models/' + id + '.glb')
+  const { scene: model } = await new THREE.GLTFLoader().loadAsync(new URL('../models/' + id + '.glb', import.meta.url).href)
   const nodes = {},
     rest = []
   model.traverse((o) => {
@@ -52,9 +52,9 @@ export async function load(id, script) {
   return {
     id,
     root,
-    pose(t) {
+    pose(t, motion = script.pose) {
       rest.forEach((reset) => reset())
-      return script.pose(nodes, t)
+      return motion(nodes, t)
     },
   }
 }

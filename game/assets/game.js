@@ -219,8 +219,17 @@ function finishImpact(){
  readyAt=0;progress('');inputStatus.textContent='';
 }
 let queued=null;
-function start(i){nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
-function end(win){if(!active)return;const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
+function start(i){if(!active&&!finishing){last=performance.now();requestAnimationFrame(frame);}document.body.classList.remove("finishing");nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+let finishing=null;
+function end(win){
+ if(!active)return;
+ if(!botMatch&&window.postBattle){
+  active=false;
+  finishing={human:duel?.human??id,cpu:duel?.cpu??opponentId(),versus:!!duel,win};
+  document.body.classList.add("finishing");
+  return;
+ }
+ const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
   let travel;
@@ -327,13 +336,26 @@ function drawRooftop(w,h,floor){
  const top=Math.max(h-height,Math.min(0,floor-615*zoom));
  g.drawImage(roofPlate,left,top,width,height);
 }
-function frame(now){let dt=Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=now;
-if(!active){requestAnimationFrame(frame);return;}
+function frame(now){let dt=Math.max(0,Math.min(1/24,(now-last)/1000));const rotorDt=dt;last=now;
+if(!active&&!finishing)return;
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
 let rise=0;
 const previousX=x,previousEnemy=enemy;
-if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
+if(finishing){
+ const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause;
+ tickCounterRoll(dt);
+ tickReactions(dt);
+ const finishThrow=()=>{if(action?.pairedThrow&&tickPairedThrow(action,dt))action=null;};
+ finishThrow();
+ if(duel)asOpponent(finishThrow);
+ if(!freeze&&!counterRoll&&!falls.some(Boolean)&&!hitStates.some(Boolean)){
+  const result=finishing;
+  finishing=null;
+  window.postBattle(result);
+  return;
+ }
+}else if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
 tickCounterRoll(dt);tickReactions(dt);
 if(duel&&active)tickDuel(dt);
 if(botMatch)tickBots(dt);
@@ -374,7 +396,7 @@ effects(g,screen,floor,active?dt:0);
 if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt));
 requestAnimationFrame(frame)}
 menu.textContent='Загрузка бойцов…';
-loaded.then(()=>{choose();requestAnimationFrame(frame)}).catch(e=>{menu.textContent='Ошибка загрузки бойцов: '+e.message;});
+loaded.then(()=>{choose()}).catch(e=>{menu.textContent='Ошибка загрузки бойцов: '+e.message;});
 const surrender=document.createElement('button');
 surrender.textContent='Сдаться';
 surrender.style.cssText='position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#26353c;color:#eedbc1;font-size:12px;padding:7px 12px';

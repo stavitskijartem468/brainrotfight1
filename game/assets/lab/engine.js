@@ -1,6 +1,7 @@
 // Loaded exclusively inside the isolated lab frame, after game.js.
 loaded.then(async()=>{
  const $=key=>parent.document.getElementById(key),val=k=>$(k).value,idx=k=>$(k).selectedIndex;
+ const trails=typeof trailHost!=='undefined'?await trailHost.ready:null;
  const T=THREE,R=renderer3,S=scene3,C=camera3,render=R.render.bind(R),out=$('view'),ctx=out.getContext('2d');
  const h=S.children.find(o=>o.isHemisphereLight),edge=new T.DirectionalLight(0x9beaff,1.9);
  edge.position.set(-2,2,-4);S.add(edge);
@@ -43,6 +44,7 @@ loaded.then(async()=>{
   surfaces=[...new Set([...orig].filter(([m])=>actors[i].root.getObjectById(m.id)).map(([,mat])=>mat))];
   $('surface').replaceChildren(new Option('Все материалы',''),...surfaces.map((m,n)=>new Option(m.name||'Материал '+(n+1),n)));
   $('clip').replaceChildren(...actors[i].clips.map((a,n)=>new Option(a.name,n)));
+  if(trails){trails.reset();trailHost.place()}
   ready=false;frame(last+16);ready=true;
  }
  function clearVariants(){
@@ -127,6 +129,11 @@ loaded.then(async()=>{
   const on=light(k),list=actorList(),v=views[slot],c=v.getContext('2d'),w=R.domElement.width,H=R.domElement.height;
   if(v.width!==w||v.height!==H){v.width=w;v.height=H}
   c.clearRect(0,0,w,H);if(!idx('bg'))c.drawImage(canvas,0,0,w,H);
+  if(trails){
+   const tone=val('arena');
+   if(tone!=='base'){c.fillStyle=tone==='light'?'rgba(246,242,230,.52)':'rgba(6,13,26,.66)';c.fillRect(0,0,w,H)}
+   trails.group.visible=slot===1&&trails.options.enabled&&k!=='F';
+  }
   if(mirror){actors[duel.cpu].root.visible=false;mirror.root.visible=true;mirror.root.position.copy(actors[id].root.position);mirror.root.position.x=enemy;mirror.root.quaternion.copy(actors[id].root.quaternion);mirror.root.rotateY(Math.PI)}
   C.zoom=+val('zoom');C.updateProjectionMatrix();C.updateMatrixWorld(true);
   const hidden=[];
@@ -148,6 +155,7 @@ loaded.then(async()=>{
   if(ref){list[0].root.visible=false;ref.visible=true;ref.position.copy(list[0].root.position);ref.quaternion.copy(list[0].root.quaternion);ref.scale.copy(list[0].root.scale)}
   try{
    render(S,C);c.drawImage(R.domElement,0,0);
+   if(trails&&slot===1)trailHost.debug(c,w,H);
    const textures=new Set();
    for(const v of list)v.root.traverseVisible(m=>{if(m.isMesh)for(const t of Object.values(m.material))if(t?.isTexture&&t.image?.width)textures.add(t)});
    metrics[k]={maps:textures.size,MiB:[...textures].reduce((sum,t)=>sum+t.image.width*t.image.height*4*(t.generateMipmaps?4/3:1)/1048576,0),...R.info.render,textures:R.info.memory.textures,materials:new Set(list.flatMap(v=>{const a=[];v.root.traverseVisible(m=>{if(m.isMesh)a.push(m.material)});return a})).size}
@@ -161,13 +169,14 @@ loaded.then(async()=>{
  R.render=()=>{
   if(!ready)return;
   R.setSize(800,450,false);
-  if(val('layout')!=='one')pass('A',0);pass(mode,1);
+  if(trails){trails.options.profile=profile;trails.update(last,C)}
+  if(val('layout')!=='one')pass(trails?mode:'A',0);pass(mode,1);
  };
  function finish(){
   for(const v of views)if(v.width)v.getContext('2d').drawImage(sparkCanvas,0,0,v.width,v.height);
   compose();const r=metrics[mode];$('status').textContent=mode+' · '+r.triangles.toLocaleString()+' △ · '+r.calls+' calls · '+views[1].width+'×'+views[1].height
  }
- function tick(dt){if(!ready)return;frame(last+dt*1000);finish()}
+ function tick(dt){if(!ready)return;frame(last+dt*1000);if(trails&&!active)trails.reset();finish()}
  async function show(k){
   const seq=++serial;ready=false;
   if(profile!==idx('profile')){clearVariants();profile=idx('profile')}
@@ -181,7 +190,8 @@ loaded.then(async()=>{
   }
   if(seq!==serial)return;mode=k;ready=true;drawWithRecovery();finish()
  }
- window.lab={show,compose,tick,reset,metrics,inspect(){
+ window.lab={show,compose,tick,reset,metrics,redraw(){if(ready){drawWithRecovery();finish()}},state(){return {t:action?.t,damage:100-hp,active:!!action,ready}},inspect(){
+   if(trails)trails.reset();
    const a=actors[id],clip=a.clips[+val('clip')];
    a.mixer.stopAllAction();a.name=clip.name;a.anim=a.mixer.clipAction(clip);a.anim.play();a.anim.paused=true;
    a.anim.time=Math.max(0,clip.duration-1e-5)*Number(val('seek'))/100;a.mixer.update(0);

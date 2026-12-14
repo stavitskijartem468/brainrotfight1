@@ -41,6 +41,7 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
  preparePolish(actors[i],i);
  if(i===3)prepareShark(actors[i],model);
  if(i===4)prepareBallet(actors[i]);
+ if(i===6)prepareFishFlow(actors[i]);
  if(i===1){
   const hover=file.animations.find(c=>c.name==='Hover');
   const shaft=t=>/propeller/i.test(t.name);
@@ -384,6 +385,7 @@ function drawWithRecovery(){
  try{
   apply(id,action);
   if(duel)apply(duel.cpu,duel.attack);
+  drawFishFlow(id===6?action:duel?.cpu===6?duel.attack:null);
   drawBallet(id===4?action:duel?.cpu===4?duel.attack:null);
   drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
   applyPolish(id,action);
@@ -394,6 +396,7 @@ function drawWithRecovery(){
   if(duel)restorePolish(actors[duel.cpu]);
   restoreSharkContinuity();
   restoreBallet();
+  restoreFishFlow();
   for(let j=undo.length-1;j>=0;j--)undo[j]();
   if(undo.length){
    actors[id].root.updateMatrixWorld(true);

@@ -65,3 +65,163 @@ function tickFishBear(a,dt){
  }
  return t>=durations[k];
 }
+
+// Render pass only. The mixer and contact solver retain their original pose.
+function prepareFishFlow(v){
+ const bones={},saved=[];
+ v.pose.traverse(n=>{
+  if(!n.isBone)return;
+  bones[n.name]=n;
+  saved.push({n,p:n.position.clone(),q:n.quaternion.clone(),s:n.scale.clone()});
+ });
+ const channel=(clip,key)=>THREE.AnimationClip.findByName(v.clips,clip)
+   .tracks.find(track=>track.name===key).createInterpolant();
+ v.fishFlow={bones,saved,active:false,ankle:new THREE.Vector3(),rotation:new THREE.Quaternion(),
+  tail:channel('TailSlap','Tail.quaternion'),
+  fin:channel('TailSlap','TailFin.quaternion'),
+  arm:channel('PawStrike','NearArm.quaternion'),
+  paw:channel('PawStrike','NearPaw.quaternion'),
+  belly:channel('BellyShove','Belly.position'),
+  volume:channel('BellyShove','Belly.scale')};
+}
+function fishPulse(t,start,peak,end){
+ return THREE.MathUtils.smoothstep(t,start,peak)*(1-THREE.MathUtils.smoothstep(t,peak,end));
+}
+// Unit speed at entry, zero at release. Distal joints follow a little later.
+function fishReturn(t,start,end,lag){
+ const u=THREE.MathUtils.clamp((t-start)/(end-start),0,1);
+ return start+(end-start)*(u+u*u*(1-u)*(1-lag*(1-u)));
+}
+// Articulate the knee in the hip frame. Inverse rotation on the shin
+// and the compensated ankle keep the original planted foot transform.
+function fishBrace(s,hip,shin,foot,angle){
+ if(!angle)return;
+ const ankle=foot.getWorldPosition(s.ankle);
+ const rotation=foot.getWorldQuaternion(s.rotation);
+ hip.rotateZ(angle);
+ shin.rotateZ(-2*angle);
+ foot.position.copy(shin.worldToLocal(ankle));
+ shin.getWorldQuaternion(foot.quaternion);
+ foot.quaternion.invert().multiply(rotation);
+}
+function drawFishFlow(a){
+ const v=actors[6],s=v.fishFlow;
+ if(!a?.pose||a.resting||!v.root.visible||v.name!==a.pose.clip||hitStates[6]?.pose)return;
+ const t=a.pose.time,k=a.k+(a.skill?4:0),b=s.bones,P=fishPulse;
+ if(!Number.isFinite(t)||(k===4&&t>=1.14))return;
+ for(const {n,p,q,s:scale} of s.saved){
+  p.copy(n.position);q.copy(n.quaternion);scale.copy(n.scale);
+ }
+ s.active=true;
+ switch(k){
+ case 0:{
+  // Follow the existing body wind-up, keep the full one-frame fin squash.
+  const wind=P(t,0,.105,.208);
+  b.Tail.rotateY(.09*wind);b.TailFin.rotateY(.14*P(t,.03,.13,.215));
+  if(t>.255){
+   b.Tail.quaternion.fromArray(s.tail.evaluate(fishReturn(t,.255,.44,.8)));
+   b.TailFin.quaternion.fromArray(s.fin.evaluate(fishReturn(t,.255,.44,2.4)));
+  }
+  b.Dorsal.rotateZ(-.13*P(t,.255,.324,.44));
+  break;
+ }
+ case 1:{
+  const load=P(t,0,.065,.138),catchWeight=P(t,.175,.217,.32);
+  b.Head.rotateZ(.055*load+.066*catchWeight);
+  b.Belly.position.x+=-.013*load+.024*P(t,.115,.194,.32);
+  b.Belly.scale.y*=1-.044*catchWeight;
+  fishBrace(s,b.NearHip,b.NearShin,b.NearFoot,.115*(load+catchWeight));
+  fishBrace(s,b.FarHip,b.FarShin,b.FarFoot,.09*(load+catchWeight));
+  break;
+ }
+ case 2:{
+  const load=P(t,0,.067,.152);
+  b.NearPaw.rotateZ(-.135*load);
+  b.FarArm.rotateZ(.18*load-.15*P(t,.085,.179,.34));
+  b.Head.rotateY(-.08*P(t,.05,.17,.34));
+  if(t>.195){
+   b.NearArm.quaternion.fromArray(s.arm.evaluate(fishReturn(t,.195,.34,.65)));
+   b.NearPaw.quaternion.fromArray(s.paw.evaluate(fishReturn(t,.195,.34,2)));
+  }
+  break;
+ }
+ case 3:{
+  const compress=P(t,0,.077,.175),push=P(t,.085,.185,.365);
+  b.Belly.scale.y*=1+.045*compress;
+  if(t>.215){
+   const u=fishReturn(t,.215,.40,1.65);
+   b.Belly.position.fromArray(s.belly.evaluate(u));
+   b.Belly.scale.fromArray(s.volume.evaluate(u));
+  }
+  b.Head.rotateZ(-.105*compress+.094*push);
+  b.Tail.rotateZ(.135*compress-.16*P(t,.105,.22,.38));
+  b.TailFin.rotateZ(-.15*P(t,.14,.255,.40));
+  fishBrace(s,b.NearHip,b.NearShin,b.NearFoot,.14*compress+.08*push);
+  fishBrace(s,b.FarHip,b.FarShin,b.FarFoot,.11*compress+.07*push);
+  break;
+ }
+ case 4:{
+  const gather=P(t,.065,.26,.45),breath=P(t,.525,.645,.89);
+  b.Belly.scale.z*=1+.057*gather;
+  b.Belly.position.y-=.012*P(t,.52,.70,.97);
+  b.Jaw.rotateZ(-.069*P(t,.29,.407,.47)-.051*breath);
+  b.NearGill.rotateY(-.13*breath);b.FarGill.rotateY(.13*breath);
+  b.Head.rotateZ(.08*P(t,.52,.615,.805));
+  b.Body.rotateZ(-.032*P(t,.56,.675,.79));
+  b.Dorsal.rotateZ(.16*P(t,.59,.78,1.02));
+  b.Tail.rotateY(-.15*P(t,.56,.755,1.045));
+  b.TailFin.rotateY(-.21*P(t,.66,.85,1.14));
+  break;
+ }
+ case 5:{
+  // Carry the paw's momentum across the zero of both translation slopes.
+  const pass=P(t,.17,.30,.445);
+  b.Head.rotateY(-.095*pass);
+  b.FarArm.rotateZ(.23*pass);
+  b.NearPaw.rotateZ(-.13*P(t,.28,.37,.45));
+  b.Tail.rotateY(-.09*P(t,.20,.305,.435));
+  b.TailFin.rotateY(-.15*P(t,.245,.35,.45)+.11*P(t,.50,.61,.785));
+  b.Dorsal.rotateZ(.12*P(t,.485,.585,.76));
+  b.Belly.position.y-=.017*P(t,.53,.645,.8);
+  break;
+ }
+ case 6:{
+  // Preserve the clip's swimming frequency. Continue only the last stroke.
+  const land=42/65,swim=P(t,.17,.395,land);
+  b.Head.rotateZ(.076*swim-.062*P(t,land,.739,.90));
+  b.Belly.position.y-=.018*P(t,.24,.46,.63);
+  b.Dorsal.rotateZ(-.105*swim+.145*P(t,.58,.725,.935));
+  b.Tail.rotateY(-.145*P(t,.665,.733,.855));
+  b.TailFin.rotateY(-.235*P(t,.69,.78,.92));
+  b.Belly.scale.y*=1+.042*P(t,.71,.82,.98);
+  break;
+ }
+ case 7:{
+  const load=P(t,.015,.085,.14),release=P(t,.225,.32,.455);
+  b.Tail.rotateZ(-.082*load+.105*release);
+  b.TailFin.rotateZ(-.12*load+.16*P(t,.255,.355,.47));
+  const beat=P(t,.34,.48,.635)-P(t,.635,.74,.825)+P(t,.825,.90,1.02);
+  b.NearArm.rotateZ(-.135*beat);b.FarArm.rotateZ(.135*beat);
+  b.Head.rotateZ(.047*beat);b.Dorsal.rotateZ(-.11*beat);
+  b.Belly.position.x-=.012*beat;
+  // The straight striking leg is untouched. Fold the opposite knee.
+  b.FarShin.rotateZ(-.135*P(t,.39,.49,.616));
+  b.NearShin.rotateZ(-.13*P(t,.647,.74,.815)-.09*P(t,.83,.90,.96));
+  const land=P(t,.97,1.056,1.24);
+  b.Belly.scale.y*=1-.072*land;
+  b.Belly.scale.z*=1+.045*land;
+  b.Head.rotateZ(-.078*P(t,.985,1.075,1.25));
+  b.TailFin.rotateZ(.16*P(t,1.01,1.13,1.28));
+  break;
+ }
+ }
+}
+function restoreFishFlow(){
+ const v=actors[6],s=v.fishFlow;
+ if(!s.active)return;
+ for(const {n,p,q,s:scale} of s.saved){
+  n.position.copy(p);n.quaternion.copy(q);n.scale.copy(scale);
+ }
+ v.root.updateMatrixWorld(true);
+ s.active=false;
+}

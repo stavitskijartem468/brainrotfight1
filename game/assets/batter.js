@@ -350,3 +350,147 @@ function checkSpinningClub(a){
   registerImpact(a,3,2,'weak',true,turn);
  }
 }
+
+// Render-only treatment of the four rigid meshes. The hit solver has
+// already sampled the original segment, previous segment and body pose.
+function prepareBatFlow(v){
+ const parts={};
+ for(const part of v.parts)parts[part.mesh.name]=part;
+ const {Body:body,Club,BatArm,FreeArm}=parts;
+ v.batFlow={
+  club:Club.mesh,arm:BatArm.mesh,free:FreeArm.mesh,active:false,
+  saved:[v.pose,Club.mesh,BatArm.mesh,FreeArm.mesh].map(n=>({
+   n,p:n.position.clone(),q:n.quaternion.clone(),r:n.rotation.clone(),s:n.scale.clone()
+  })),
+  uniforms:['hip','ankle','squat','stride','kick'].map(key=>({u:body[key]})),
+  axis:vec(0,0,0),grip:vec(0,0,0),target:vec(0,0,0),up:vec(0,1,0),
+  origin:vec(0,0,0),palm:vec(0,0,0),span:vec(0,0,0),shoulder:vec(.125,.655,-.049),wrist:vec(.121,.395,.013),
+  delta:new THREE.Quaternion(),turn:new THREE.Quaternion(),rest:tipRest.clone().sub(handRest).normalize()
+ };
+}
+function batArc(s,target,w){
+ if(w<=0)return;
+ target.normalize();
+ s.axis.applyQuaternion(s.delta.identity().slerp(s.turn.setFromUnitVectors(s.axis,target),w)).normalize();
+}
+function batSecondHand(s,hold){
+ if(hold<=0)return;
+ const m=s.free,origin=s.origin.copy(s.shoulder).applyQuaternion(m.quaternion).add(m.position);
+ const palm=s.palm.copy(s.wrist).applyQuaternion(m.quaternion).add(m.position);
+ // Two different stations on the handle. Hand spacing is independent of
+ // barrel scale. Extend only along the forearm, never scale the palm width.
+ palm.lerp(s.target.copy(s.grip).addScaledVector(s.axis,.065),hold);
+ const d=palm.distanceTo(origin),rest=s.span.copy(s.wrist).sub(s.shoulder);
+ const length=Math.sqrt(Math.max(0,d*d-rest.x*rest.x-rest.z*rest.z));
+ const stretch=THREE.MathUtils.clamp(length/Math.abs(rest.y),.8,1.52);
+ rest.y*=stretch;
+ m.scale.y=stretch;
+ m.quaternion.setFromUnitVectors(rest.normalize(),s.target.copy(palm).sub(origin).normalize());
+ m.position.copy(palm).sub(rest.copy(s.wrist).multiply(m.scale).applyQuaternion(m.quaternion));
+}
+function drawBatFlow(a){
+ const v=actors[2],s=v.batFlow,p=a?.pose;
+ if(!p||a.resting||hitStates[2]?.pose||!v.root.visible)return;
+ const k=a.k+(a.skill?4:0),t=a.t,d=a.dir;
+ const S=THREE.MathUtils.smoothstep,P=polishPulse;
+ for(const b of s.saved){
+  b.p.copy(b.n.position);b.q.copy(b.n.quaternion);b.r.copy(b.n.rotation);
+  b.s.copy(b.n.scale);b.visible=b.n.visible;
+ }
+ for(const b of s.uniforms)b.value=b.u.value;
+ s.active=true;
+ let hold=0,aim=false;
+ const club=s.club;
+ if(k===0){
+  const wind=P(t,0,.048,.095),settle=P(t,.136,.172,.22);
+  poseLimbs(v,{swing:p.swing,hip:-.065*wind+.055*settle},0);
+ }else if(k===1&&t<.14){
+  // Round the overhead reversal while retaining the authored impact angle.
+  const u=Math.min(1,t/.068),fall=S(t,.068,.14),lift=u+u*u*(1-u);
+  const raise=lift-.70*fall;
+  poseLimbs(v,{hip:p.hip,overhead:{raise,angle:-1.03+3.75*lift-2.38*fall}},0);
+ }else if(k===2){
+  const weight=P(t,0,.067,.109),release=P(t,.145,.176,.22);
+  poseLimbs(v,{ankle:p.ankle+.048*weight,hip:p.hip-.075*weight+.048*release,
+   swing:-.65*P(t,0,.11,.22)-.10*release,grasp:.014*release},0);
+ }else if(k===3){
+  const load=P(t,0,.066,.117),land=P(t,.155,.196,.24);
+  poseLimbs(v,{kick:p.kick,squat:.21*load+.24*land,
+   hip:-.075*load+.05*land,swing:-.42*P(t,0,.126,.24)},0);
+ }else if(k===4){
+  const wind=P(t,.025,.17,.292),settle=P(t,.35,.45,.60);
+  const sweep=t<.18?0:t<.29?p.sweep*S(t,.18,.26):
+   t<=.35?p.sweep:p.sweep*(1-S(t,.39,.48));
+  poseLimbs(v,{hip:-.09*wind+.085*settle,squat:.16*wind+.17*settle,
+   swing:p.swing*(1-S(t,.435,.52)),sweep,grasp:.018*wind},0);
+ }else if(k===5){
+  const release=S(t,.42,.565);
+  hold=S(t,.005,.08)*(1-S(t,.465,.57));
+  // Preserve the full reach and the exact attacking pose through the slam.
+  if(t>=.42){
+   poseLimbs(v,{ankle:p.ankle,hip:p.hip,swing:-1.4*(1-release),
+    growth:1+1.9*(1-S(t,.42,.532)),grasp:p.grasp},0);
+  }
+ }else if(k===6){
+  if(!a.pairedThrow){
+   const rise=P(t,.60,.717,.82);
+   poseLimbs(v,{hip:.13*rise,squat:.40*rise,swing:.32*rise},0);
+   // Three turns, with matching velocities at the ends of the rolling span.
+   const u=THREE.MathUtils.clamp((t-.16)/.44,0,1);
+   const edge=u<.5?u:1-u;
+   const correction=edge*(1-S(edge,0,.18));
+   v.pose.rotateY(d*6*Math.PI*(u<.5?correction:-correction));
+  }
+ }else if(k===7){
+  // Keep the entire swept interval exact. Build momentum before it and
+  // let the torso follow through after the fifth revolution.
+  const speed=d*2*Math.PI/.30;
+  if(t<.18){
+   const u=t/.18;
+   v.pose.rotation.y+=speed*.18*u*u*(u-1);
+  }else if(t>1.68){
+   const u=Math.min(1,(t-1.68)/.14);
+   v.pose.rotation.y+=speed*.14*u*(1-u)*(1-u);
+  }
+  hold=.65*S(t,.02,.17)*(1-S(t,1.68,1.815));
+ }
+ s.grip.copy(handRest).multiply(club.scale).applyQuaternion(club.quaternion).add(club.position);
+ s.axis.copy(s.rest).applyQuaternion(club.quaternion).normalize();
+ if(k===0){
+  const angle=2.45*(1-Math.min(1,t/.10))-.52*Math.sin(Math.PI*THREE.MathUtils.clamp((t-.10)/.12,0,1));
+  batArc(s,s.target.set(-Math.sin(angle)*d,.05,Math.cos(angle)),S(t,.007,.08)*(1-S(t,.14,.22)));
+  aim=true;
+ }else if(k===1){
+  batArc(s,s.target.copy(s.rest),1-S(t,0,.012)+S(t,.187,.26));
+  aim=true;
+ }else if(k===6||k===2){
+  // Fold alongside the trunk, including the paired pilot's own arm pose.
+  const tilt=p.logTilt||0;
+  batArc(s,s.target.set(0,-1,0),S(tilt,0,.94));
+  s.up.set(0,1,0).applyQuaternion(v.pose.getWorldQuaternion(s.delta).invert());
+  const y=v.pose.localToWorld(s.target.copy(s.grip)).y;
+  const min=THREE.MathUtils.clamp((.015-y)/(batterScale*handRest.distanceTo(tipRest)),-1,.95);
+  const dot=s.axis.dot(s.up);
+  if(dot<min){
+   s.axis.addScaledVector(s.up,-dot).normalize().multiplyScalar(Math.sqrt(1-min*min)).addScaledVector(s.up,min);
+  }
+  aim=true;
+ }else if(k===7&&(t<.18||t>1.68)){
+  batArc(s,s.target.copy(s.rest),t<.18?1-S(t,0,.15):S(t,1.68,1.82));
+  aim=true;
+ }
+ if(aim)rotatePart(club,handRest,tipRest,s.grip,s.target.copy(s.grip).add(s.axis),club.scale.x);
+ batSecondHand(s,hold);
+}
+function restoreBatFlow(){
+ const v=actors[2],s=v.batFlow;
+ if(!s.active)return;
+ for(const b of s.saved){
+  const n=b.n;
+  n.position.copy(b.p);n.quaternion.copy(b.q);n.scale.copy(b.s);n.visible=b.visible;
+  if(n===v.pose)n.rotation.set(b.r.x,b.r.y,b.r.z,b.r.order,false);
+ }
+ for(const b of s.uniforms)b.u.value=b.value;
+ v.root.updateMatrixWorld(true);
+ s.active=false;
+}

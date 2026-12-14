@@ -64,7 +64,7 @@ function renderUpdate(){
 }
 function menuScreen(title){
  menu.style.display='grid';
- menu.innerHTML='<small>BRAINROT ARENA / 115</small>';
+ menu.innerHTML='<small>BRAINROT ARENA / 116</small>';
  const h=document.createElement('h1');h.textContent=title;menu.append(h);
 }
 function menuButton(label,click){

@@ -23,6 +23,7 @@ const arenaLens={
  hit(source,slot){
   if(cameraMode!=='MK'||!source?.skill||slot==null)return;
   const local=this.confirmed.has(source);
+  if(local&&isSharkTripleSpin(id,source))return;
   this.confirmed.add(source);
   this.pending.push({level:+this.slots[id][slot],local});
  },
@@ -58,6 +59,7 @@ const arenaLens={
   return [a*factor,b*factor];
  },
  approach(move,fighter){
+  if(isSharkTripleSpin(fighter,move))return 0;
   if(!move?.skill||this.confirmed.has(move)||this.time-this.lastStrong<.35)return 0;
   const level=+this.slots[fighter][move.k];
   if(level<3)return 0;

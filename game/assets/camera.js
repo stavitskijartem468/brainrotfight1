@@ -91,6 +91,7 @@ const firstStrikeTime=[
  [7/24,.33,.32,.31],[.22,.28,.45,.36],[.31,.38,.30,.32],[7/24,8/24,4.8/24,5/24],
  [.315,9/24,.32,.354],[50/60,.46,.12,.34],[24/50,12/50,26/65,24/50],[24/50,.34,23/50,26/50]
 ];
+function isSharkTripleSpin(fighter, move){return fighter===3&&move?.skill&&move.k===2;}
 function approachImpact(a,dt){
  if(!a.skill||a.cameraFinished)return dt;
  const strike=firstStrikeTime[id][a.k];
@@ -108,7 +109,7 @@ function approachImpact(a,dt){
  const zoomOnly=(id===3&&a.k===2)||((id===4||id===6)&&a.k===3)||(id===7&&a.k===0);
  const depth=(zoomOnly||ranged?.05:shotProfiles[id][a.k][0])*.5;
  const focus=zoomOnly?null:{x:(x+enemy)/2,y:fighterHeight[opponentId()]*.55};
- submitShot(a,30,remaining/speed,1-depth,{source:a,untilHit:true,endTime:strike,target:focus,
+ if(!isSharkTripleSpin(id,a))submitShot(a,30,remaining/speed,1-depth,{source:a,untilHit:true,endTime:strike,target:focus,
   offset:{x:zoomOnly?0:(enemy-x)*depth*.5,y:0,yaw:0}});
  if(advanced>=remaining-1e-8)a.cameraFinished=true;
  return dt-real+advanced;
@@ -138,7 +139,10 @@ function updateCamera(w,h,dt){
  const midpoint=crossing&&view?view.target:(x+enemy)/2;
  const a=action?.pose||verticalPose, b=duel?.attack?.pose||victimPose;
  function feet(i,p){return (i===1?.32:0)+(p.height||0)+(p.cameraLift??(p.heightFraction||0)*fighterHeight[i]);}
- const ay=feet(id,a),by=feet(opponentId(),b);
+ // Frame the spin at its grounded height. Its animated lift is brief
+ // and should not force the safe-area fit to zoom out before impact.
+ const ay=feet(id,isSharkTripleSpin(id,action)?verticalPose:a);
+ const by=feet(opponentId(),isSharkTripleSpin(opponentId(),duel?.attack)?victimPose:b);
  const top=Math.max(ay+fighterHeight[id],by+fighterHeight[opponentId()]),bottom=Math.min(ay,by);
  const midY=(top+bottom)/2;
  const widths=[capyLength,crocodileLength,batterLength,shark.length,ballerinaLength,elephantLength,fishBearLength,patapimLength];

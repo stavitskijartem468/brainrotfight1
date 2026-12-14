@@ -39,6 +39,7 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
  else root.scale.setScalar(i===4?ballerinaScale:i===2?batterScale:i===1?1.95:1.26);
  actors[i]={root,pose,spine,spineClock:0,jaws,parts,mixer:new THREE.AnimationMixer(model),clips:file.animations};
  preparePolish(actors[i],i);
+ if(i===5)prepareElephantFlow(actors[i]);
  if(i===0)prepareCapyFlow(actors[i]);
  if(i===3)prepareShark(actors[i],model);
  if(i===2)prepareBatFlow(actors[i]);
@@ -393,6 +394,7 @@ function drawWithRecovery(){
   drawBallet(id===4?action:duel?.cpu===4?duel.attack:null);
   drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
   drawCrocFlow(id===1?action:duel?.cpu===1?duel.attack:null);
+  drawElephantFlow(id===5?action:duel?.cpu===5?duel.attack:null);
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
   drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
@@ -401,6 +403,7 @@ function drawWithRecovery(){
   restoreBatFlow();
   restorePolish(actors[id]);
   if(duel)restorePolish(actors[duel.cpu]);
+  restoreElephantFlow();
   restoreCrocFlow();
   restoreSharkContinuity();
   restoreBallet();
@@ -451,7 +454,7 @@ function drawGroundSlide(v,a,phase,save){
   motion.quaternion.identity();
   motion.position.set(0,0,0);
   v.pose.position.y-=a.pose.height/elephantScale;
-  v.pose.rotation.y=Math.PI*smooth(phase,.39,.69);
+  v.pose.rotation.y=Math.PI*smooth(phase,.265,.763);
  }
 }
 
@@ -688,6 +691,106 @@ function restoreCrocFlow(){
  for(const b of s.saved){b.n.position.copy(b.p);b.n.quaternion.copy(b.q);}
  for(const b of s.jaws)for(let i=0;i<b.values.length;i++)b.values[i]=b.copy[i];
  v.spine.value.copy(s.spine);
+ v.root.updateMatrixWorld(true);
+ s.active=false;
+}
+
+// Additive presentation only. Motion, sole placement, projectiles and the
+// three target-anchored cactus roots stay under the original controllers.
+function prepareElephantFlow(v){
+ const parts={},saved=[];
+ for(const name of ['Shoulders','ElephantHead','TrunkCurl','FrontUpper','RearUpper',
+  'FrontLegs','RearLeg','CactusFlower0','CactusFlower1','CactusFlower2','CactusFlower3','CactusFlower4']){
+  const n=parts[name]=v.pose.getObjectByName(name);
+  saved.push({n,q:n.quaternion.clone(),p:n.position.clone()});
+ }
+ v.elephantFlow={parts,saved,active:false};
+}
+function drawElephantFlow(a){
+ const v=actors[5],s=v.elephantFlow;
+ if(!a?.pose?.clip||a.resting||hitStates[5]?.pose||!v.root.visible)return;
+ const t=a.t,k=a.k+(a.skill?4:0),P=polishPulse,S=THREE.MathUtils.smoothstep;
+ const b=s.parts;
+ s.active=true;
+ for(const entry of s.saved){
+  entry.p.copy(entry.n.position);entry.q.copy(entry.n.quaternion);
+ }
+ let load=0,head=0,curl=0,bend=0;
+ if(k===0){
+  // Head leads the tip. Leave a clean interval around the actual jab.
+  load=P(t,0,.037,.094);
+  head=.058*load-.043*P(t,.14,.167,.216);
+  curl=-.14*P(t,.019,.066,.103)+.17*P(t,.143,.184,.22);
+ }else if(k===1){
+  const wind=P(t,0,.049,.112),settle=P(t,.155,.196,.25);
+  load=wind+.58*settle;bend=.054*wind;
+  head=-.075*wind+.048*settle;
+  curl=.17*P(t,.022,.073,.118)-.16*P(t,.16,.212,.25);
+ }else if(k===2){
+  // RearSandal is already planted. Flex above it and keep the original
+  // shoulder follow-through from applyPolish.
+  load=P(t,0,.046,.108);
+  b.RearUpper.rotateZ(.069*load);
+  b.RearLeg.rotateZ(-.038*load);
+  curl=.115*P(t,.153,.197,.24);
+ }else if(k===3){
+  const brace=P(t,0,.054,.118),release=P(t,.164,.203,.26);
+  load=brace+.72*release;bend=.078*brace-.05*release;
+  head=-.048*brace+.056*release;
+  curl=.12*P(t,.024,.083,.12)-.15*P(t,.164,.221,.26);
+ }else if(k===4){
+  // Finish preparation before pickup and clear the whole release interval.
+  load=P(t,.012,.175,.365);
+  head=-.058*P(t,.028,.194,.36)+.047*P(t,.89,.989,1.173);
+  curl=.119*P(t,.062,.236,.368)-.17*P(t,.937,1.058,1.226);
+ }else if(k===5){
+  const phase=a.pairedThrow?hitStates[id===5?opponentId():id]?.pose?.time:null;
+  // slideStop seeks the clip to 1.22 even on early contact. Use the actual
+  // elapsed skid until that sample, then dissipate its load during the rise.
+  const approach=a.slideStop??t;
+  const age=phase??(t-approach);
+  const skid=approach+age;
+  const out=phase==null&&a.slideStop==null?S(t,1.22,1.52):S(age,0,phase==null?.30:.58);
+  const brace=P(t,.018,.104,.255);
+  const coast=1-out;
+  load=brace+.86*S(skid,.235,.465)*coast;
+  bend=.064*brace;
+  head=.044*brace-.094*S(skid,.27,.54)*coast;
+  curl=(.18*P(skid,.09,.31,.52)-.21*S(skid,.35,.64))*coast;
+ }else if(k===6){
+  // The drop already has a ballistic path. Follow the sideways roll in
+  // local axes, with one impulse at ground contact and a delayed uncurl.
+  const brace=P(t,0,.052,.118),fall=P(t,.154,.301,.453);
+  const land=P(t,.461,.529,.69),tuck=P(t,.562,.825,1.127);
+  const stand=P(t,1.034,1.271,1.514);
+  load=.84*brace+.68*stand;
+  bend=.075*brace-.084*tuck+.068*stand;
+  b.Shoulders.rotateX(-.055*fall+.061*land);
+  b.ElephantHead.rotateX(-.105*fall+.113*land-.066*stand);
+  b.FrontLegs.rotateZ(-.074*tuck+.048*stand);
+  b.RearLeg.rotateZ(.072*tuck-.047*stand);
+  head=.058*brace-.083*land+.072*stand;
+  curl=.13*fall-.25*P(t,.47,.583,.817)+.19*P(t,1.118,1.384,1.691);
+ }else if(k===7){
+  load=P(t,.015,.153,.31)+.45*P(t,.666,.766,.939);
+  head=-.063*P(t,.026,.186,.33)+.052*P(t,.381,.535,.793);
+  curl=.115*P(t,.071,.232,.336)-.142*P(t,.409,.61,.931);
+  for(let i=0;i<5;i++){
+   const flower=b['CactusFlower'+i];
+   flower.rotateZ((i%2?-1:1)*.105*P(t,.19+i*.019,.32+i*.023,.73));
+  }
+ }
+ b.Shoulders.position.y-=.009*load;
+ b.Shoulders.rotateZ(-.041*load);
+ b.ElephantHead.position.y-=.007*load;
+ b.ElephantHead.rotateZ(head);
+ b.TrunkCurl.rotateZ(curl);
+ b.FrontUpper.rotateZ(-bend);b.RearUpper.rotateZ(.83*bend);
+}
+function restoreElephantFlow(){
+ const v=actors[5],s=v.elephantFlow;
+ if(!s.active)return;
+ for(const {n,p,q} of s.saved){n.position.copy(p);n.quaternion.copy(q);}
  v.root.updateMatrixWorld(true);
  s.active=false;
 }

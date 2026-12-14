@@ -141,7 +141,9 @@ loaded.then(async()=>{
    if(m.isMesh&&m.visible&&orig.get(m)!==surfaces[+val('surface')]){hidden.push(m);m.visible=false}
   });
   const saved=list.map(({root},j)=>{
-   const q=root.quaternion.clone();root.rotateY(+val('yaw')*Math.PI/180);
+   // Combat sets yaw only. A quaternion round trip at PI can leave X and Z at PI.
+   const q=trails?root.rotation.clone():root.quaternion.clone();
+   root.rotateY(+val('yaw')*Math.PI/180);
    root.traverse(m=>{if(m.isMesh){m.material=material(m,j&&!mirror?duel.cpu:id,k);m.castShadow=plane.visible}});
    if(on&&[0,2,4].includes(idx('shade'))){
     const p=new T.Vector3(root.position.x,0,0).project(C),height=Math.max(0,root.position.y)+((j?duel.cpu:id)===1?.32:0);
@@ -162,7 +164,11 @@ loaded.then(async()=>{
   }finally{
    for(const m of hidden)m.visible=true;
    if(ref){ref.visible=false;list[0].root.visible=true}
-   list.forEach(({root},j)=>{root.quaternion.copy(saved[j]);root.traverse(m=>{if(orig.has(m))m.material=orig.get(m)})});
+   list.forEach(({root},j)=>{
+    if(trails)root.rotation.copy(saved[j]);
+    else root.quaternion.copy(saved[j]);
+    root.traverse(m=>{if(orig.has(m))m.material=orig.get(m)})
+   });
    C.zoom=1;C.updateProjectionMatrix()
   }
  }

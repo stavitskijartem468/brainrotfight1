@@ -1,11 +1,11 @@
 // Installed only by the experimental viewer. Sample once per simulation timestamp.
 function createAttackTrails(scene,renderer,actors){
  const T=THREE,V=T.Vector3,N=16,clock=[0,25,50,75,100,130],alpha=[.16,.14,.10,.06,.025,0];
- const options={enabled:true,profile:1,opacity:.16,life:130,width:.35,softness:1,speed:1,fade:1,count:0,color:'#e4e6e5',noise:1,debug:'off'};
+ const options={expansion:.32,legacy:false,enabled:true,profile:1,opacity:.16,life:130,width:.35,softness:1,speed:1,fade:1,count:0,color:'#e4e6e5',noise:1,debug:'off'};
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
- function opacity(ms){
+ function opacity(ms,peak=Math.min(.16,options.opacity)){
   const u=ms*130/options.life*options.fade;
-  for(let i=1;i<6;i++)if(u<clock[i])return (alpha[i-1]+(alpha[i]-alpha[i-1])*smooth((u-clock[i-1])/(clock[i]-clock[i-1])))*clamp(options.opacity/.16);
+  for(let i=1;i<6;i++)if(u<clock[i])return (alpha[i-1]+(alpha[i]-alpha[i-1])*smooth((u-clock[i-1])/(clock[i]-clock[i-1])))*(peak/.16);
   return 0
  }
  function texture(n){
@@ -16,18 +16,28 @@ function createAttackTrails(scene,renderer,actors){
   }
   const t=new T.DataTexture(buf,n,n,T.RedFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t
  }
- const low=texture(128),full=texture(256),uniforms={mist:{value:full},ink:{value:new T.Color()},grain:{value:1},soft:{value:1}};
+ const low=texture(128),full=texture(256),uniforms={mist:{value:full},ink:{value:new T.Color()},grain:{value:1},diagnostic:{value:false},soft:{value:1}};
  // First non-empty fragment wins. Draw newest triangles first; never stack alpha.
  const material=new T.ShaderMaterial({uniforms,transparent:true,side:T.DoubleSide,depthTest:true,depthWrite:false,toneMapped:false,
   stencilWrite:true,stencilRef:0,stencilFunc:T.EqualStencilFunc,stencilZPass:T.IncrementStencilOp,
   vertexShader:`attribute float density; varying vec2 st; varying float strength;
    void main(){st=uv;strength=density;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-  fragmentShader:`varying vec2 st;varying float strength;uniform sampler2D mist;uniform vec3 ink;uniform float grain,soft;
+  fragmentShader:`varying vec2 st;varying float strength;uniform sampler2D mist;uniform vec3 ink;uniform float grain,soft; uniform bool diagnostic;
    void main(){
     float u=abs(st.y*2.-1.);
     float edge=pow(1.-smoothstep(.0,1.,u),soft);
     float n=texture2D(mist,st*vec2(.65,.48)).r;
-    float a=clamp(strength*edge*(1.-grain*.34*(1.-n)),0.,.16);
+    float a;
+    if(strength<0.){
+     if(diagnostic){gl_FragColor=vec4(1.,.04,.68,1.);return;}
+     float radius=u+grain*.14*(n-.67)*u;
+     float core=mix(.48,.22,clamp(soft-1.,0.,1.));
+     edge=1.-smoothstep(core,1.,radius);
+     float textureWeight=smoothstep(.04,.44,u);
+     a=(-strength)*edge*(1.-grain*.23*textureWeight*(1.-n));
+    }else{
+     a=clamp(strength*edge*(1.-grain*.34*(1.-n)),0.,.16);
+    }
     if(a<.001)discard;
     gl_FragColor=vec4(ink,a);
     #include <colorspace_fragment>
@@ -92,6 +102,7 @@ function createAttackTrails(scene,renderer,actors){
    dir.subVectors(h.tip,h.inner);if(dir.lengthSq()>1e-10)h.q.setFromUnitVectors(axis.set(0,1,0),dir.normalize())
   }else h.inner.copy(h.tip);
   const dist=h.p.distanceTo(prev.p),height=fighterHeight[i],scale=b.source==='Club'?Math.min(1.7,Math.max(.7,o.scale.x**.55)):1;
+  h.threshold=b.speed*options.speed;
   h.key=key;h.t=now;h.width=b.size*scale;
   h.root.setFromMatrixPosition(actors[i].root.matrixWorld);
   const fast=b.source==='Club'||b.source==='fin'||b.shape==='turn'||b.shape==='whip';
@@ -101,7 +112,7 @@ function createAttackTrails(scene,renderer,actors){
    l.segment++;h.path=h.speed=h.power=0
   }else{
    h.speed=dist/d;
-   const threshold=b.speed*options.speed;
+   const threshold=h.threshold;
    h.power=smooth((h.speed-threshold*.38)/(threshold*1.25))*smooth((b.end-a.t)/.028);
    if(h.speed<threshold*.32)l.segment++;
    h.path=prev.path+dist/Math.max(.08,h.width*.35);
@@ -122,13 +133,22 @@ function createAttackTrails(scene,renderer,actors){
    if(normal.lengthSq()<1e-10)normal.set(0,1,0);else normal.normalize();
    if(before&&normal.dot(newer.side)<0)normal.negate();
    h.side.copy(normal);
-   const w=.5*options.width*h.width*(1+(options.profile?.16:0)*clamp(age/options.life));
-   const power=opacity(age)*h.power;
+   const pilot=trailConfig[h.key].pilot&&!options.legacy;
+   const expansion=pilot?options.expansion:(options.profile?.16:0);
+   const w=.5*options.width*h.width*(1+expansion*clamp(age/options.life));
+   let power=opacity(age)*h.power;
+   if(pilot){
+    const fast=smooth((h.speed/h.threshold-.32)/.68);
+    const gain=h.speed?fast:Math.min(1,h.power/.77);
+    // The sign selects the pilot shader without a separate material or draw.
+    const peak=Math.min(.5,Math.max(0,options.opacity));
+    power=options.debug==='solid'?-1:-opacity(age,peak)*gain;
+   }
    const v=2*count;
    for(let k=0;k<2;k++){
     temp.copy(h.p).addScaledVector(normal,k?w:-w);l.pos.setXYZ(v+k,temp.x,temp.y,temp.z);l.uv.setXY(v+k,h.path,k);l.fade.setX(v+k,power)
    }
-   if(before&&count&&(power>0||l.fade.getX(v-1)>0)){
+   if(before&&count&&(power!==0||l.fade.getX(v-1)!==0)){
     const ix=l.mesh.geometry.index.array;
     ix[used++]=v-2;ix[used++]=v-1;ix[used++]=v;ix[used++]=v;ix[used++]=v-1;ix[used++]=v+1
    }
@@ -144,7 +164,7 @@ function createAttackTrails(scene,renderer,actors){
   const limit=options.count||limits[options.profile];
   if(now<lastTime||now-lastTime>200)reset();
   cameraZ.set(0,0,1).applyQuaternion(camera.quaternion);
-  uniforms.mist.value=options.profile?full:low;uniforms.grain.value=options.noise*(options.profile?1:.6);uniforms.soft.value=options.softness;uniforms.ink.value.set(options.color);
+  uniforms.diagnostic.value=options.debug==='solid';uniforms.mist.value=options.profile?full:low;uniforms.grain.value=options.noise*(options.profile?1:.6);uniforms.soft.value=options.softness;uniforms.ink.value.set(options.color);
   group.visible=true;
   for(let side=0;side<2;side++){
    const i=side?duel?.cpu:id,a=side?duel?.attack:action;
@@ -159,7 +179,7 @@ function createAttackTrails(scene,renderer,actors){
      for(let k=0;k<config.tracks.length;k++){const t=config.tracks[k];if(t.lane===j&&a.t>=t.start&&a.t<t.end){b=t;break}}
      if(b)add(l,i,a,key,b,now);else l.track=null
     }
-    build(l,now,limit)
+    build(l,now,config.pilot&&!options.count?Math.max(limit,Math.ceil(options.life*.06)+1):limit)
    }
   }
   lastTime=now

@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  for(let j=0;j<l.mesh.geometry.drawRange.count;j++){
  const z=l.mesh.geometry.index.getX(j);
  if(!Number.isFinite(l.pos.getX(z)+l.pos.getY(z)+l.pos.getZ(z)))throw Error('NaN');
- peak=Math.max(peak,l.fade.getX(z))
+ peak=Math.max(peak,Math.abs(l.fade.getX(z)))
  }
  }
  if(count){vis++;if(!action)dirty++;lanes=Math.max(lanes,count);span.push(Math.round(action?.t*1000))}

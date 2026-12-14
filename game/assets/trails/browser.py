@@ -13,6 +13,7 @@ f=p.frames[-1]
 print(f.evaluate('renderer3.getContext().getContextAttributes()'),flush=True)
 f.evaluate("""()=>{
 window.ui=k=>parent.document.getElementById(k);
+ui('layout').value='pair';
 window.poseAt=async(i,k,n,fps=60,target=0)=>{
  ui('fighter').value=i;ui('target').value=i===target?1:target;lab.reset();await lab.show('E');
  ui('attack').value=k;lab.attack();

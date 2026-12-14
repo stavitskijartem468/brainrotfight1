@@ -34,7 +34,7 @@ const trailHost=(()=>{
      ctx.fillRect(p.x-2,p.y-2,4,4);prev=a.segment
     }
     ctx.stroke()
-   }else if(fx.options.debug==='anchors'){
+   }else if(fx.options.debug==='anchors'||fx.options.debug==='solid'){
     const a=l.history[l.index];xy(a.tip);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.fillRect(p.x-3,p.y-3,6,6);
     xy(a.inner);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillRect(p.x-2,p.y-2,4,4)
    }

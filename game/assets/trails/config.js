@@ -14,6 +14,7 @@ const trailConfig=(()=>{
   '6b1':one('trunk',.012,.162,.42,.68,'curl','TrunkCurl'),
   '1s2':one('Shell',.185,.49,.95,.84,'roll')
  };
+ for(const entry of Object.values(pilot))entry.pilot=true;
  const all={
   ...pilot,
   '1b1':one('muzzle',.008,.12,.33,.62,'jab'),

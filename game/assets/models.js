@@ -395,6 +395,7 @@ function drawWithRecovery(){
   drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
   drawCrocFlow(id===1?action:duel?.cpu===1?duel.attack:null);
   drawElephantFlow(id===5?action:duel?.cpu===5?duel.attack:null);
+  drawPatFoliage(id===7?action:duel?.cpu===7?duel.attack:null);
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
   drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
@@ -403,6 +404,7 @@ function drawWithRecovery(){
   restoreBatFlow();
   restorePolish(actors[id]);
   if(duel)restorePolish(actors[duel.cpu]);
+  restorePatFoliage();
   restoreElephantFlow();
   restoreCrocFlow();
   restoreSharkContinuity();
@@ -793,4 +795,69 @@ function restoreElephantFlow(){
  for(const {n,p,q} of s.saved){n.position.copy(p);n.quaternion.copy(q);}
  v.root.updateMatrixWorld(true);
  s.active=false;
+}
+
+// Render-only offsets in clip seconds. Neither ground separation nor the
+// whip's swept hand test may see these temporary local transforms.
+let patFoliage;
+function patPulse(t,start,length){
+ const u=(t-start)/length;
+ return u<=0||u>=1?0:16*u*u*(1-u)*(1-u);
+}
+function drawPatFoliage(a){
+ const actor=actors[7], clip=a?.pose?.clip, t=a?.pose?.time;
+ if(!clip||clip!==actor.name||!Number.isFinite(t))return;
+ let crown=0,head=0,wrist=0,sprigs=false;
+ switch(clip){
+  case 'BranchJab':
+   wrist=.082*patPulse(t,.15,.145);
+   crown=.033*patPulse(t,.165,.15);
+   break;
+  case 'RootStomp': {
+   // Carry the compression past the lowest pelvis key by one and two frames.
+   const phase=t<.82?.48:t<1.16?.82:1.16;
+   head=-.038*patPulse(t,phase,.12);
+   crown=-.067*patPulse(t,phase+.01,.14)+.026*patPulse(t,phase+.15,.15);
+   break;
+  }
+  case 'VineWhip':
+   sprigs=t>.54&&t<.84;
+   break;
+  case 'VineSwing':
+   crown=-.058*patPulse(t,.96,.16)+.022*patPulse(t,1.12,.12);
+   break;
+ }
+ if(!(crown||head||wrist||sprigs))return;
+ if(!patFoliage){
+  const parts=[];
+  actor.pose.traverse(node=>{
+   const match=/^(Near|Far)Sprig(\d+)$/.exec(node.name);
+   if(match)parts.push({node,q:new THREE.Quaternion(),delay:Number(match[2])*.004});
+  });
+  const part=name=>({node:actor.pose.getObjectByName(name),q:new THREE.Quaternion()});
+  patFoliage={parts,head:part('Head'),crown:part('Canopy'),hand:part('NearHand'),saved:[]};
+ }
+ const f=patFoliage;
+ patRotate(f.head,head);
+ patRotate(f.crown,crown);
+ patRotate(f.hand,wrist);
+ if(sprigs)for(const p of f.parts){
+  const u=t-p.delay;
+  patRotate(p,.11*patPulse(u,.54,.14)-.045*patPulse(u,.68,.08));
+ }
+}
+function patRotate(p,angle){
+ if(!angle)return;
+ p.q.copy(p.node.quaternion);
+ patFoliage.saved.push(p);
+ p.node.rotateZ(angle);
+}
+function restorePatFoliage(){
+ if(!patFoliage?.saved.length)return;
+ const saved=patFoliage.saved;
+ while(saved.length){
+  const p=saved.pop();
+  p.node.quaternion.copy(p.q);
+ }
+ actors[7].root.updateMatrixWorld(true);
 }

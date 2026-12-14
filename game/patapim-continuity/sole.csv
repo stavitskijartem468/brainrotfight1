@@ -1,0 +1,113 @@
+scenario,target,fps,initialGap,preCheckGap,damage,boundaryVertexAndBone
+PatContact-8b4-target00-30,Кокосовая капибара,30,0,0.5550474202494982,0,31534/FarToes 31534/FarToes
+PatContact-8b4-target00-60,Кокосовая капибара,60,0,0.6310387304127454,0,31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target01-30,Кокосовая капибара,30,0,0.5550474202494982,0,31534/FarToes 31534/FarToes
+PatContact-8b4-target01-60,Кокосовая капибара,60,0,0.6310387304127456,0,31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target10-30,Крокодил,30,0,0.47389228659143345,0,31534/FarToes 31534/FarToes
+PatContact-8b4-target10-60,Крокодил,60,0,0.5419610399642494,0,31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target11-30,Крокодил,30,0,0.473892286591433,0,31534/FarToes 31534/FarToes
+PatContact-8b4-target11-60,Крокодил,60,0,0.5419610399642494,0,31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target20-30,Боец с битой,30,0,0.47437459373920776,0,4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target20-60,Боец с битой,60,0,0.5500086987194442,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target21-30,Боец с битой,30,0,0.47437459373920754,0,4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target21-60,Боец с битой,60,0,0.5500086987194442,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target30-30,Акула в кроссовках,30,0,0.3243977684260617,0,31534/FarToes 31534/FarToes
+PatContact-8b4-target30-60,Акула в кроссовках,60,0,0.3924842208775825,0,31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target31-30,Акула в кроссовках,30,0,0.3243977684260615,0,31534/FarToes 31534/FarToes
+PatContact-8b4-target31-60,Акула в кроссовках,60,0,0.3924842208775825,0,31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target40-30,Балерина,30,0,0.6933979732741352,0,4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target40-60,Балерина,60,0,0.7697511329160919,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target41-30,Балерина,30,0,0.6933979732741352,0,4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target41-60,Балерина,60,0,0.7697511329160919,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target50-30,Слон-кактус,30,0,0.6245834674796102,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target50-60,Слон-кактус,60,0,0.6917993622263812,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target51-30,Слон-кактус,30,0,0.6245834674796102,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target51-60,Слон-кактус,60,0,0.6917993622263812,0,4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 4296/NearToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target60-30,Медведь-рыба,30,0,0.19105926089455827,0,31534/FarToes
+PatContact-8b4-target60-60,Медведь-рыба,60,0,0.26678040757095167,0,31534/FarToes 31534/FarToes 31534/FarToes
+PatContact-8b4-target61-30,Медведь-рыба,30,0,0.1910592608945585,0,31534/FarToes
+PatContact-8b4-target61-60,Медведь-рыба,60,0,0.26678040757095167,0,31534/FarToes 31534/FarToes 31534/FarToes
+PatWhat-8b4-target00g0-30,Кокосовая капибара,30,0,0.18696597925805802,0,
+PatWhat-8b4-target00g0-60,Кокосовая капибара,60,0,0.18771327887195266,0,
+PatWhat-8b4-target00g0.16-30,Кокосовая капибара,30,0.16,0.18696597925805802,0,
+PatWhat-8b4-target00g0.16-60,Кокосовая капибара,60,0.16,0.18771327887195222,0,
+PatWhat-8b4-target00g0.19-30,Кокосовая капибара,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target00g0.19-60,Кокосовая капибара,60,0.19,0.18999999999999995,0,
+PatWhat-8b4-target01g0-30,Кокосовая капибара,30,0,0.18696597925805802,0,
+PatWhat-8b4-target01g0-60,Кокосовая капибара,60,0,0.18771327887195266,0,
+PatWhat-8b4-target01g0.16-30,Кокосовая капибара,30,0.16,0.18696597925805802,0,
+PatWhat-8b4-target01g0.16-60,Кокосовая капибара,60,0.16,0.18771327887195222,0,
+PatWhat-8b4-target01g0.19-30,Кокосовая капибара,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target01g0.19-60,Кокосовая капибара,60,0.19,0.18999999999999995,0,
+PatWhat-8b4-target10g0-30,Крокодил,30,0,0.10361365940454359,3,
+PatWhat-8b4-target10g0-60,Крокодил,60,0,0.10344335576605612,3,
+PatWhat-8b4-target10g0.16-30,Крокодил,30,0.16,0.16000000000000014,3,
+PatWhat-8b4-target10g0.16-60,Крокодил,60,0.16,0.16000000000000014,3,
+PatWhat-8b4-target10g0.19-30,Крокодил,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target10g0.19-60,Крокодил,60,0.19,0.18999999999999995,0,
+PatWhat-8b4-target11g0-30,Крокодил,30,0,0.10361365940454359,3,
+PatWhat-8b4-target11g0-60,Крокодил,60,0,0.10344335576605612,3,
+PatWhat-8b4-target11g0.16-30,Крокодил,30,0.16,0.16000000000000014,3,
+PatWhat-8b4-target11g0.16-60,Крокодил,60,0.16,0.16000000000000014,3,
+PatWhat-8b4-target11g0.19-30,Крокодил,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target11g0.19-60,Крокодил,60,0.19,0.18999999999999995,0,
+PatWhat-8b4-target20g0-30,Боец с битой,30,0,0.0608839622334818,3,
+PatWhat-8b4-target20g0-60,Боец с битой,60,0,0.06088396223348147,3,
+PatWhat-8b4-target20g0.16-30,Боец с битой,30,0.16,0.16000000000000003,3,
+PatWhat-8b4-target20g0.16-60,Боец с битой,60,0.16,0.16000000000000003,3,
+PatWhat-8b4-target20g0.19-30,Боец с битой,30,0.19,0.19000000000000006,0,
+PatWhat-8b4-target20g0.19-60,Боец с битой,60,0.19,0.19000000000000006,0,
+PatWhat-8b4-target21g0-30,Боец с битой,30,0,0.060883962233481914,3,
+PatWhat-8b4-target21g0-60,Боец с битой,60,0,0.06088396223348125,3,
+PatWhat-8b4-target21g0.16-30,Боец с битой,30,0.16,0.16000000000000003,3,
+PatWhat-8b4-target21g0.16-60,Боец с битой,60,0.16,0.16000000000000003,3,
+PatWhat-8b4-target21g0.19-30,Боец с битой,30,0.19,0.19000000000000006,0,
+PatWhat-8b4-target21g0.19-60,Боец с битой,60,0.19,0.19000000000000006,0,
+PatWhat-8b4-target30g0-30,Акула в кроссовках,30,0,0,3,
+PatWhat-8b4-target30g0-60,Акула в кроссовках,60,0,0,3,
+PatWhat-8b4-target30g0.16-30,Акула в кроссовках,30,0.16,0.16000000000000014,3,
+PatWhat-8b4-target30g0.16-60,Акула в кроссовках,60,0.16,0.16000000000000014,3,
+PatWhat-8b4-target30g0.19-30,Акула в кроссовках,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target30g0.19-60,Акула в кроссовках,60,0.19,0.18999999999999995,0,
+PatWhat-8b4-target31g0-30,Акула в кроссовках,30,0,0,3,
+PatWhat-8b4-target31g0-60,Акула в кроссовках,60,0,0,3,
+PatWhat-8b4-target31g0.16-30,Акула в кроссовках,30,0.16,0.16000000000000014,3,
+PatWhat-8b4-target31g0.16-60,Акула в кроссовках,60,0.16,0.16000000000000014,3,
+PatWhat-8b4-target31g0.19-30,Акула в кроссовках,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target31g0.19-60,Акула в кроссовках,60,0.19,0.18999999999999995,0,
+PatWhat-8b4-target40g0-30,Балерина,30,0,0.2821249514939893,0,
+PatWhat-8b4-target40g0-60,Балерина,60,0,0.28046141191007545,0,
+PatWhat-8b4-target40g0.16-30,Балерина,30,0.16,0.2821249514939891,0,
+PatWhat-8b4-target40g0.16-60,Балерина,60,0.16,0.28046141191007545,0,
+PatWhat-8b4-target40g0.19-30,Балерина,30,0.19,0.2821249514939893,0,
+PatWhat-8b4-target40g0.19-60,Балерина,60,0.19,0.28046141191007556,0,
+PatWhat-8b4-target41g0-30,Балерина,30,0,0.2821249514939893,0,
+PatWhat-8b4-target41g0-60,Балерина,60,0,0.2804614119100757,0,
+PatWhat-8b4-target41g0.16-30,Балерина,30,0.16,0.2821249514939893,0,
+PatWhat-8b4-target41g0.16-60,Балерина,60,0.16,0.28046141191007556,0,
+PatWhat-8b4-target41g0.19-30,Балерина,30,0.19,0.2821249514939891,0,
+PatWhat-8b4-target41g0.19-60,Балерина,60,0.19,0.2804614119100758,0,
+PatWhat-8b4-target50g0-30,Слон-кактус,30,0,0.24770077890262354,0,
+PatWhat-8b4-target50g0-60,Слон-кактус,60,0,0.24466165281273033,0,
+PatWhat-8b4-target50g0.16-30,Слон-кактус,30,0.16,0.24770077890262332,0,
+PatWhat-8b4-target50g0.16-60,Слон-кактус,60,0.16,0.24466165281273033,0,
+PatWhat-8b4-target50g0.19-30,Слон-кактус,30,0.19,0.24770077890262354,0,
+PatWhat-8b4-target50g0.19-60,Слон-кактус,60,0.19,0.24466165281273033,0,
+PatWhat-8b4-target51g0-30,Слон-кактус,30,0,0.24770077890262332,0,
+PatWhat-8b4-target51g0-60,Слон-кактус,60,0,0.24466165281273033,0,
+PatWhat-8b4-target51g0.16-30,Слон-кактус,30,0.16,0.24770077890262332,0,
+PatWhat-8b4-target51g0.16-60,Слон-кактус,60,0.16,0.24466165281273033,0,
+PatWhat-8b4-target51g0.19-30,Слон-кактус,30,0.19,0.24770077890262332,0,
+PatWhat-8b4-target51g0.19-60,Слон-кактус,60,0.19,0.24466165281273033,0,
+PatWhat-8b4-target60g0-30,Медведь-рыба,30,0,0,3,
+PatWhat-8b4-target60g0-60,Медведь-рыба,60,0,0,3,
+PatWhat-8b4-target60g0.16-30,Медведь-рыба,30,0.16,0.16000000000000014,3,
+PatWhat-8b4-target60g0.16-60,Медведь-рыба,60,0.16,0.16000000000000014,3,
+PatWhat-8b4-target60g0.19-30,Медведь-рыба,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target60g0.19-60,Медведь-рыба,60,0.19,0.18999999999999995,0,
+PatWhat-8b4-target61g0-30,Медведь-рыба,30,0,0,3,
+PatWhat-8b4-target61g0-60,Медведь-рыба,60,0,0,3,
+PatWhat-8b4-target61g0.16-30,Медведь-рыба,30,0.16,0.16000000000000014,3,
+PatWhat-8b4-target61g0.16-60,Медведь-рыба,60,0.16,0.16000000000000014,3,
+PatWhat-8b4-target61g0.19-30,Медведь-рыба,30,0.19,0.18999999999999995,0,
+PatWhat-8b4-target61g0.19-60,Медведь-рыба,60,0.19,0.18999999999999995,0,

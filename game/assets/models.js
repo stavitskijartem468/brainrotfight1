@@ -39,6 +39,7 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
  else root.scale.setScalar(i===4?ballerinaScale:i===2?batterScale:i===1?1.95:1.26);
  actors[i]={root,pose,spine,spineClock:0,jaws,parts,mixer:new THREE.AnimationMixer(model),clips:file.animations};
  preparePolish(actors[i],i);
+ if(i===0)prepareCapyFlow(actors[i]);
  if(i===3)prepareShark(actors[i],model);
  if(i===2)prepareBatFlow(actors[i]);
  if(i===4)prepareBallet(actors[i]);
@@ -384,6 +385,7 @@ function drawWithRecovery(){
   }
  }
  try{
+  drawCapyFlow(id===0?action:duel?.cpu===0?duel.attack:null);
   apply(id,action);
   if(duel)apply(duel.cpu,duel.attack);
   drawFishFlow(id===6?action:duel?.cpu===6?duel.attack:null);
@@ -401,6 +403,7 @@ function drawWithRecovery(){
   restoreBallet();
   restoreFishFlow();
   for(let j=undo.length-1;j>=0;j--)undo[j]();
+  restoreCapyFlow();
   if(undo.length){
    actors[id].root.updateMatrixWorld(true);
    actors[opponentId()].root.updateMatrixWorld(true);
@@ -447,4 +450,129 @@ function drawGroundSlide(v,a,phase,save){
   v.pose.position.y-=a.pose.height/elephantScale;
   v.pose.rotation.y=Math.PI*smooth(phase,.39,.69);
  }
+}
+
+// Capybara render pass. The seven bones are siblings, including the jaw.
+// Sample the GLB directly so the combat mixer and its clock stay untouched.
+function prepareCapyFlow(v){
+ const names=['Shell','Head','Jaw','ForeL','ForeR','HindL','HindR'];
+ const nodes=names.map(name=>v.pose.getObjectByName(name));
+ const clips={};
+ for(const c of v.clips){
+  if(!['RollHop','RollCycle','RollStand'].includes(c.name))continue;
+  const tracks=[];
+  for(const track of c.tracks){
+   const [name,key]=track.name.split('.');
+   const n=nodes[names.indexOf(name)];
+   if(n)tracks.push({value:n[key],sample:track.createInterpolant()});
+  }
+  clips[c.name]={tracks,duration:c.duration};
+ }
+ v.capyFlow={nodes,clips,motion:v.pose.getObjectByName('Basic_attack_motion'),active:false,
+  saved:[...nodes,v.pose].map(n=>({n,p:n.position.clone(),q:n.quaternion.clone(),r:n.rotation.clone(),s:n.scale.clone()}))};
+}
+function drawCapyFlow(a){
+ const v=actors[0],s=v.capyFlow,p=a?.pose;
+ if(!p||hitStates[0]?.pose||!v.root.visible)return;
+ const passed=a.resting&&a.roll?.pass&&v.name==='Idle';
+ if(!passed&&v.name!==p.clip)return;
+ const t=p.time,P=polishPulse,S=THREE.MathUtils.smoothstep;
+ const [shell,head,jaw,fl,fr,hl,hr]=s.nodes;
+ if(!passed&&!s.clips[p.clip]&&!['NoseJab','PawTap','PawSweep','ShellCheck','CoconutThrow'].includes(p.clip))return;
+ for(const b of s.saved){
+  b.p.copy(b.n.position);b.q.copy(b.n.quaternion);b.r.copy(b.n.rotation);b.s.copy(b.n.scale);
+ }
+ s.active=true;
+ // An evaded roll has already turned during RollStand. Keep that facing
+ // through the recovery hold instead of flipping twice before control returns.
+ if(passed){
+  v.pose.rotation.y=a.dir*Math.PI;
+  return;
+ }
+ let drop=0,nod=0,tilt=0,lag=0;
+ if(s.clips[p.clip]){
+  const clip=s.clips[p.clip];
+  let phase;
+  if(p.clip==='RollHop'){
+   phase=t/.22;
+   // Ease the takeoff without moving the transition into the ground roll.
+   phase*=.70+.30*S(phase,0,.42);
+  }else if(p.clip==='RollStand'){
+   phase=t/.12;
+  }else if(a.k===2){
+   // Two turns. Start while tucked and brake before RollStand, instead of
+   // accelerating until the last airborne sample.
+   const u=THREE.MathUtils.clamp((a.t-.20)/.28,0,1);
+   phase=2*u*u*(3-2*u);
+  }else{
+   phase=t/.31;
+   const r=a.roll;
+   if(r&&!a.pairedThrow){
+    if(r.pass){
+     const start=(r.pass.from-a.origin)*a.dir/1.76;
+     const u=S(a.t-.22,r.pass.progress,.31);
+     phase=start+(Math.round(start)+2-start)*u;
+    }else if(r.blocked||!r.crossed){
+     // A partial turn held against a wall used to snap upright on exit.
+     const turns=r.travel/1.76;
+     const u=THREE.MathUtils.clamp((a.t-.22)/(r.blocked?.34:.24),0,1);
+     phase=Math.max(1,Math.round(turns))*u*u*(3-2*u);
+    }
+   }
+  }
+  const time=clip.duration*(p.clip==='RollCycle'?phase%1:THREE.MathUtils.clamp(phase,0,1));
+  for(const track of clip.tracks)track.value.fromArray(track.sample.evaluate(time));
+  // Existing RollStand recovery is applied once, after this base sample.
+  return;
+ }
+ if(p.clip==='NoseJab'||p.clip==='PawTap'||p.clip==='PawSweep'){
+  // Cancel the embedded advance only for planted feet, leaving the striking
+  // paw and the fighter's world displacement untouched.
+  const advance=s.motion.position.z;
+  const planted=THREE.MathUtils.clamp(advance+(v.root.position.x-a.origin)*a.dir/v.root.scale.x,0,advance);
+  hl.position.z-=planted;hr.position.z-=planted;
+  if(p.clip!=='PawSweep')fl.position.z-=planted;
+  if(p.clip!=='PawTap')fr.position.z-=planted;
+  if(p.clip==='NoseJab'){
+   const load=P(t,0,.035,.073),follow=P(t,.084,.118,.18);
+   drop=.013*load+.008*follow;tilt=.045*load-.026*follow;
+   lag=-.012*load+.014*follow;nod=.045*follow;
+  }else{
+   const sweep=p.clip==='PawSweep';
+   const weight=sweep?P(t,0,.095,.24):P(t,0,.08,.22);
+   drop=(sweep?.026:.014)*weight;
+   shell.rotation.z+=(sweep?-.054:.048)*weight;
+   shell.position.x+=(sweep?.012:-.012)*weight;
+   nod=(sweep?-.054:.035)*weight;
+  }
+ }else if(p.clip==='ShellCheck'){
+  const push=P(t,0,.038,.102),land=P(t,.174,.226,.27);
+  drop=.024*push+.019*land;tilt=.07*push-.048*land;
+  nod=.065*land;lag=-.018*push+.015*land;
+  fl.rotation.x-=.11*push;fr.rotation.x-=.11*push;
+  hl.rotation.x+=.10*land;hr.rotation.x+=.10*land;
+ }else{
+  const load=P(t,.01,.16,.34),settle=P(t,.45,.51,.60);
+  drop=.019*load+.015*settle;tilt=-.042*load+.038*settle;
+  nod=-.065*load+.08*settle;lag=.012*settle;
+  fl.rotation.x-=.077*settle;fr.rotation.x-=.077*settle;
+  hl.rotation.x+=.065*load;hr.rotation.x+=.065*load;
+ }
+ shell.position.y-=drop;shell.rotation.x+=tilt;
+ head.position.y-=drop;head.position.z+=lag;head.rotation.x+=nod;
+ // Preserve the animated mouth opening about the head pivot.
+ const dy=jaw.position.y-drop-head.position.y,dz=jaw.position.z+lag-head.position.z;
+ jaw.position.y=head.position.y+dy*Math.cos(nod)-dz*Math.sin(nod);
+ jaw.position.z=head.position.z+dy*Math.sin(nod)+dz*Math.cos(nod);
+ jaw.rotation.x+=nod;
+}
+function restoreCapyFlow(){
+ const v=actors[0],s=v.capyFlow;
+ if(!s.active)return;
+ for(const {n,p,q,r,s:scale} of s.saved){
+  n.position.copy(p);n.scale.copy(scale);
+  n.rotation.copy(r);n.quaternion.copy(q);
+ }
+ v.root.updateMatrixWorld(true);
+ s.active=false;
 }

@@ -383,12 +383,14 @@ function drawWithRecovery(){
  try{
   apply(id,action);
   if(duel)apply(duel.cpu,duel.attack);
+  drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
   renderer3.render(scene3,camera3);
  }finally{
   restorePolish(actors[id]);
   if(duel)restorePolish(actors[duel.cpu]);
+  restoreSharkContinuity();
   for(let j=undo.length-1;j>=0;j--)undo[j]();
   if(undo.length){
    actors[id].root.updateMatrixWorld(true);

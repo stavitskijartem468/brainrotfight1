@@ -157,87 +157,7 @@ function poseSharkAttack(actor,a,dt){
  actor.standRest=[];
  for(const bone of rig.bones){
   actor.standRest.push([bone,bone.quaternion.clone(),bone.position.clone()]);
-  const z=bone.position.z;
-  // Each sibling joint follows a tangent of the same curved centreline.
-  const wave=(walking?.17:.075)*Math.sin(actor.waveTime-4*z);
-  const curvature=(stand?.bend??p?.flipBend??(p?.spin?(2.85-1.6*p.extend)*p.spin:0))*facing;
-  const angle=curvature*z;
-  if(Math.abs(curvature)>.001){
-   bone.position.x+=(1-Math.cos(angle))/curvature;
-   bone.position.z+=Math.sin(angle)/curvature-z;
-  }
-  bone.rotateY(wave+angle);
-  if(p?.recoveryFlex){
-   const front=bone.name.startsWith('Front'),rear=bone.name.startsWith('Rear');
-   if(front||rear)bone.rotateX((front?-.16:.20)*p.recoveryFlex);
-   else bone.position.y-=.012*p.recoveryFlex;
-  }
-  if(p?.dorsalBend){
-   // Bend through a short arc under the dorsal fin; the outer sections follow its tangents.
-   const half=.13,offset=z+.055,along=THREE.MathUtils.clamp(offset,-half,half);
-   const k=p.dorsalBend*facing/half,turn=k*along,outer=offset-along;
-   bone.position.x+=2*Math.sin(turn/2)**2/k+outer*Math.sin(turn);
-   bone.position.z+=Math.sin(turn)/k+outer*Math.cos(turn)-offset;
-   bone.rotateY(turn);
-  }
-  if(a?.k===0&&p&&bone.name.startsWith('Tail')){
-   const load=THREE.MathUtils.smoothstep(p.frame,2,7);
-   const release=THREE.MathUtils.smoothstep(p.frame,8,13);
-   const bend=load*(1-release);
-   // Tail joints point back along local -Z. Pitch them down around their bases.
-   bone.rotateX(-(bone.name==='TailTip'?.62:.38)*bend);
-   bone.position.y-=(bone.name==='TailTip'?.085:.025)*bend;
-  }
-  if(p?.flipBend!==undefined){
-   if(bone.name==='Head')bone.rotateX(-.32*p.flipBend/2.45);
-   if(bone.name.startsWith('Tail')){
-    const tip=bone.name==='TailTip';
-    bone.rotateX(-(tip?.74:.38)*p.curl+(tip?.86:.47)*p.tailLift);
-    bone.position.y-=(tip?.065:.018)*p.curl;
-    bone.rotateY(a.dir*(tip?.40:.22)*p.tailFollow);
-   }
-   if(bone.name.startsWith('Front')){
-    const kick=THREE.MathUtils.smoothstep(p.flipFrame,0,1)*(1-THREE.MathUtils.smoothstep(p.flipFrame,3,7));
-    bone.rotateX(-.82*kick);
-    bone.position.x-=a.dir*.065*kick;
-   }
-   if(bone.name.startsWith('Rear')){
-    const tuck=THREE.MathUtils.smoothstep(p.frame,5,15);
-    const extension=THREE.MathUtils.smoothstep(p.frame,15,20);
-    const recovery=1-THREE.MathUtils.smoothstep(p.frame,21,24);
-    bone.rotateX(.95*tuck*(1-.65*extension)*recovery);
-   }
-   if(/^(Front|Rear)/.test(bone.name)){
-    bone.rotateX((bone.name.startsWith('Front')?-.46:.55)*p.crouch);
-    bone.position.y+=.045*p.crouch;
-   }
-  }
-  if(p?.spin!==undefined){
-   const load=p.spin,side=bone.name.endsWith('R')?1:-1;
-   if(bone.name.startsWith('Tail'))bone.rotateX(.62*load);
-   if(bone.name.startsWith('Rear')){
-    bone.rotateX((.32+1.12*p.extend)*load);bone.rotateZ(side*(.84-.35*p.extend)*load);
-   }
-   if(bone.name.startsWith('Front')){
-    const free=bone.name!==p.support;
-    bone.rotateX((free?.88:-.32)*load-.7*Math.sin(Math.PI*Math.min(1,p.frame/3)));
-    bone.rotateZ(side*(free?1.25:.08)*load);
-    if(free)bone.position.y+=.10*load;
-   }
-  }
-  if(stand){
-   if(bone.name.startsWith('Tail')){
-    bone.rotateY(facing*.18*stand.followThrough);
-    bone.position.x-=facing*.06*stand.followThrough;
-   }
-   const front=bone.name.startsWith('Front'),rear=bone.name.startsWith('Rear');
-   if(front||rear){
-    const rightFlex=bone.name.endsWith('R')?.23*stand.followThrough:0;
-    bone.rotateX((front?stand.front:stand.rear)+rightFlex);
-    bone.position.y+=rightFlex*.13;
-    if(rear)bone.position.y+=.13*Math.sin(Math.PI*Math.min(1,p.frame/15));
-   }
-  }
+  shapeSharkBone(actor,bone,a,p,stand,walking,facing);
  }
  if(!p||p.frame==null)return;
  if(a.k===0)actor.sharkMesh.morphTargetInfluences[actor.sharkMesh.morphTargetDictionary.BiteJaw]=0;
@@ -365,4 +285,206 @@ function sharkHandstand(frame){
  const followThrough=THREE.MathUtils.smoothstep(frame,16,21)*
   (1-THREE.MathUtils.smoothstep(frame,21,26));
  return {turn,pitch,bend,front,rear,air,followThrough};
+}
+
+function shapeSharkBone(actor,bone,a,p,stand,walking,facing){
+  const z=bone.position.z;
+  // Each sibling joint follows a tangent of the same curved centreline.
+  const wave=(walking?.17:.075)*Math.sin(actor.waveTime-4*z);
+  const curvature=(stand?.bend??p?.flipBend??(p?.spin?(2.85-1.6*p.extend)*p.spin:0))*facing;
+  const angle=curvature*z;
+  if(Math.abs(curvature)>.001){
+   bone.position.x+=(1-Math.cos(angle))/curvature;
+   bone.position.z+=Math.sin(angle)/curvature-z;
+  }
+  bone.rotateY(wave+angle);
+  if(p?.recoveryFlex){
+   const front=bone.name.startsWith('Front'),rear=bone.name.startsWith('Rear');
+   if(front||rear)bone.rotateX((front?-.16:.20)*p.recoveryFlex);
+   else bone.position.y-=.012*p.recoveryFlex;
+  }
+  if(p?.dorsalBend){
+   // Bend through a short arc under the dorsal fin; the outer sections follow its tangents.
+   const half=.13,offset=z+.055,along=THREE.MathUtils.clamp(offset,-half,half);
+   const k=p.dorsalBend*facing/half,turn=k*along,outer=offset-along;
+   bone.position.x+=2*Math.sin(turn/2)**2/k+outer*Math.sin(turn);
+   bone.position.z+=Math.sin(turn)/k+outer*Math.cos(turn)-offset;
+   bone.rotateY(turn);
+  }
+  if(a?.k===0&&p&&bone.name.startsWith('Tail')){
+   const load=THREE.MathUtils.smoothstep(p.frame,2,7);
+   const release=THREE.MathUtils.smoothstep(p.frame,8,13);
+   const bend=load*(1-release);
+   // Tail joints point back along local -Z. Pitch them down around their bases.
+   bone.rotateX(-(bone.name==='TailTip'?.62:.38)*bend);
+   bone.position.y-=(bone.name==='TailTip'?.085:.025)*bend;
+  }
+  if(p?.flipBend!==undefined){
+   if(bone.name==='Head')bone.rotateX(-.32*p.flipBend/2.45);
+   if(bone.name.startsWith('Tail')){
+    const tip=bone.name==='TailTip';
+    bone.rotateX(-(tip?.74:.38)*p.curl+(tip?.86:.47)*p.tailLift);
+    bone.position.y-=(tip?.065:.018)*p.curl;
+    bone.rotateY(a.dir*(tip?.40:.22)*p.tailFollow);
+   }
+   if(bone.name.startsWith('Front')){
+    const kick=THREE.MathUtils.smoothstep(p.flipFrame,0,1)*(1-THREE.MathUtils.smoothstep(p.flipFrame,3,7));
+    bone.rotateX(-.82*kick);
+    bone.position.x-=a.dir*.065*kick;
+   }
+   if(bone.name.startsWith('Rear')){
+    const tuck=THREE.MathUtils.smoothstep(p.frame,5,15);
+    const extension=THREE.MathUtils.smoothstep(p.frame,15,20);
+    const recovery=1-THREE.MathUtils.smoothstep(p.frame,21,24);
+    bone.rotateX(.95*tuck*(1-.65*extension)*recovery);
+   }
+   if(/^(Front|Rear)/.test(bone.name)){
+    bone.rotateX((bone.name.startsWith('Front')?-.46:.55)*p.crouch);
+    bone.position.y+=.045*p.crouch;
+   }
+  }
+  if(p?.spin!==undefined){
+   const load=p.spin,side=bone.name.endsWith('R')?1:-1;
+   if(bone.name.startsWith('Tail'))bone.rotateX(.62*load);
+   if(bone.name.startsWith('Rear')){
+    bone.rotateX((.32+1.12*p.extend)*load);bone.rotateZ(side*(.84-.35*p.extend)*load);
+   }
+   if(bone.name.startsWith('Front')){
+    const free=p.rightWeight==null?Number(bone.name!==p.support):
+     (side>0?1-p.rightWeight:p.rightWeight);
+    bone.rotateX(THREE.MathUtils.lerp(-.32,.88,free)*load-.7*Math.sin(Math.PI*Math.min(1,p.frame/3)));
+    bone.rotateZ(side*THREE.MathUtils.lerp(.08,1.25,free)*load);
+    if(free)bone.position.y+=.10*load*free;
+   }
+  }
+  if(stand){
+   if(bone.name.startsWith('Tail')){
+    bone.rotateY(facing*.18*stand.followThrough);
+    bone.position.x-=facing*.06*stand.followThrough;
+   }
+   const front=bone.name.startsWith('Front'),rear=bone.name.startsWith('Rear');
+   if(front||rear){
+    const rightFlex=bone.name.endsWith('R')?.23*stand.followThrough:0;
+    bone.rotateX((front?stand.front:stand.rear)+rightFlex);
+    bone.position.y+=rightFlex*.13;
+    if(rear)bone.position.y+=.13*Math.sin(Math.PI*Math.min(1,p.frame/15));
+   }
+  }
+}
+
+// Monotone Hermite tangents in authored frame units. Flat spans stay flat.
+const standSlopes=sharkStandKeys.map((b,i,keys)=>b.map((_,j)=>{
+ const a=keys[i-1],c=keys[i+1];
+ if(!a||!c)return 0;
+ const left=(b[j]-a[j])/(b[0]-a[0]),right=(c[j]-b[j])/(c[0]-b[0]);
+ return left*right>0?2*left*right/(left+right):0;
+}));
+function visualStand(frame,out){
+ const keys=sharkStandKeys;
+ let i=1;
+ while(i<keys.length-1&&frame>keys[i][0])i++;
+ const a=keys[i-1],b=keys[i],h=b[0]-a[0],u=THREE.MathUtils.clamp((frame-a[0])/h,0,1);
+ for(let j=1;j<=5;j++){
+  out[j]=a[j]+(b[j]-a[j])*u*u*(3-2*u)+
+   h*u*(1-u)*((1-u)*standSlopes[i-1][j]-u*standSlopes[i][j]);
+ }
+ out.turn=out[1];out.pitch=out[2];out.bend=out[3];out.front=out[4];out.rear=out[5];
+ return out;
+}
+
+// Measure the same sole samples as the controller without re-running its
+// target search, combat clamp, impact registration or wave clock.
+function sharkSoles(v,s,frontOnly){
+ v.root.updateMatrixWorld(true);
+ let x=0,y=Infinity;
+ for(const i of v.landmarks.front){
+  const pt=s.pt.fromBufferAttribute(v.sharkMesh.geometry.attributes.position,i);
+  v.sharkMesh.applyBoneTransform(i,pt).applyMatrix4(v.sharkMesh.matrixWorld);
+  x+=pt.x;y=Math.min(y,pt.y);
+ }
+ if(!frontOnly)for(const i of v.landmarks.rear){
+  const pt=s.pt.fromBufferAttribute(v.sharkMesh.geometry.attributes.position,i);
+  v.sharkMesh.applyBoneTransform(i,pt).applyMatrix4(v.sharkMesh.matrixWorld);
+  y=Math.min(y,pt.y);
+ }
+ s.floor=y;s.center=x/v.landmarks.front.length;
+}
+function drawSharkContinuity(a){
+ const v=actors[3],p=a?.pose;
+ if(!a?.skill||a.resting||!v.standRest||p?.frame==null||hitStates[3]?.pose)return;
+ const f=p.frame,k=a.k,d=a.dir,S=THREE.MathUtils.smoothstep;
+ if((k===1&&!p.stand)||(k===2&&p.spin==null)||(k===3&&p.flipFrame==null))return;
+ const s=v.flow??={bones:[v.pose,...v.sharkMesh.skeleton.bones].map(n=>({
+  n,q:n.quaternion.clone(),r:n.rotation.clone(),pos:n.position.clone()
+ })),stand:{},pt:new THREE.Vector3()};
+ for(const b of s.bones){
+  b.q.copy(b.n.quaternion);b.r.copy(b.n.rotation);b.pos.copy(b.n.position);
+ }
+ s.active=true;
+ const pose=v.pose;
+ if(k===0){
+  // Ease the head into the open jaw, let the tail finish after the torso.
+  const open=p.jaw*(1-S(f,4,7)),land=S(f,8,10)*(1-S(f,10,14));
+  for(const {n} of s.bones){
+   if(n.name==='Head')n.rotateX(-.09*open+.06*land);
+   if(n.name==='Body')n.rotateX(-.045*open+.035*land);
+   if(n.name==='TailTip')n.rotateX(.13*S(f,8,11)*(1-S(f,11,14)));
+  }
+  return;
+ }
+ const frontOnly=f>=5&&f<16;
+ if(k===1)sharkSoles(v,s,frontOnly);
+ const floor=s.floor,center=s.center;
+ const visual=s.visual??={};
+ visual.frame=f;visual.recoveryFlex=p.recoveryFlex;
+ visual.spin=p.spin;visual.extend=p.extend;visual.rightWeight=undefined;
+ visual.flipBend=p.flipBend;visual.flipFrame=p.flipFrame;
+ visual.dorsalBend=p.dorsalBend;visual.crouch=p.crouch;
+ visual.tailLift=p.tailLift;visual.tailFollow=p.tailFollow;visual.curl=p.curl;
+ let stand=null;
+ if(k===1){
+  stand=visualStand(f,s.stand);
+  stand.followThrough=p.stand.followThrough;
+  pose.rotation.y=d*stand.turn;pose.rotation.x=stand.pitch;
+ }else if(k===2){
+  // Exchange feet in the air. Both contacts and the middle revolution
+  // retain the original orientation and the same full-turn velocity.
+  const t=f/24,u=THREE.MathUtils.clamp(t/.2,0,1),r=THREE.MathUtils.clamp((t-.6)/.2,0,1);
+  const right=S(t,.24,.36)*(1-S(t,.44,.56));
+  visual.rightWeight=right;
+  pose.rotation.z=d*(1-2*right)*.38*p.spin;
+  // Monotone ramps with derivatives 0 → 1 and 1 → 0 at the joins.
+  const entry=.5*u*u+.65*u*u*(1-u)*(1-u);
+  const exit=r-.5*r*r-.65*r*r*(1-r)*(1-r);
+  const turns=t<.2?entry:t<=.6?.5+(t-.2)/.2:2.5+exit;
+  pose.rotation.y=d*2*Math.PI*turns;
+ }else{
+  // Ramp out of Idle and carry angular velocity through the rear strike.
+  visual.flipBend=p.flipBend*S(f,0,5);
+  const h=p.flipFrame-16;
+  if(h>=-4&&h<=8){
+   const u=h<0?1+h/4:h/8;
+   pose.rotation.y+=d*.19*h*(h<0?u*u:(1-u)*(1-u));
+  }
+ }
+ const facing=Math.sign(Math.sin(v.root.rotation.y))||1;
+ for(const [bone,q,pos] of v.standRest){
+  bone.quaternion.copy(q);bone.position.copy(pos);
+  shapeSharkBone(v,bone,a,visual,stand,false,facing);
+ }
+ if(k===1){
+  sharkSoles(v,s,frontOnly);
+  pose.position.y+=(floor-s.floor)/v.root.scale.y;
+  if(f>=11)pose.position.z+=(center-s.center)*facing/v.root.scale.z;
+ }
+}
+function restoreSharkContinuity(){
+ const v=actors[3],s=v.flow;
+ if(!s?.active)return;
+ for(const {n,q,r,pos} of s.bones){
+  n.position.copy(pos);n.quaternion.copy(q);
+  if(n===v.pose)n.rotation.set(r.x,r.y,r.z,r.order,false);
+ }
+ v.root.updateMatrixWorld(true);
+ s.active=false;
 }

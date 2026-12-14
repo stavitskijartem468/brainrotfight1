@@ -29,7 +29,7 @@ export async function setup() {
 }
 export function stage(shots, { angle, fixed, type }) {
   for (const a of Object.values(actors)) a.root.visible = false
-  for (const { id, t, side, vs } of shots) {
+  for (const { id, t, side, vs, gap } of shots) {
     const a = actors[id],
       { x, y, spin } = a.pose(t),
       shark = id === 'shark'
@@ -44,7 +44,7 @@ export function stage(shots, { angle, fixed, type }) {
     root.scale.setScalar(scale / scripts[id].height)
     const yaw = shark ? side * 0.63 : side * 0.79 - Math.PI / 2
     root.rotation.set(0.065, yaw + side * spin + angle, 0, 'XYZ')
-    const offset = vs ? 0.45 : type ? 0.207 : 0
+    const offset = vs ? 0.45 + gap / 900 : type ? 0.207 : 0
     root.position.set(side * (x - offset), (vs ? -0.23 : -0.39) + scale * y, 0)
   }
   renderer.render(scene, camera)

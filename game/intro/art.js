@@ -1,3 +1,4 @@
+import { contact } from './sequence.js'
 import { roster } from './actors.js'
 import { scripts, ramp } from './poses.js'
 const bg = document.querySelector('#art').getContext('2d')
@@ -94,7 +95,26 @@ function motifs(c, fish, t, x, y, bright, dark) {
     c.restore()
   }
 }
-function panel({ id, t, side, vs }, fx, type) {
+const seamTop = 874, seamBottom = 726
+
+function glow(clock) {
+  const pulse = ramp(4.04, contact, clock) * (1 - ramp(contact, 4.47, clock))
+  const width = 8 + 34 * pulse
+  fg.save()
+  fg.setTransform(1, 0, (seamBottom - seamTop) / 900, 1, seamTop, 0)
+  const beam = fg.createLinearGradient(-width, 0, width, 0)
+  beam.addColorStop(0, '#ffb30000')
+  beam.addColorStop(0.39, '#ffcb2180')
+  beam.addColorStop(0.5, '#fff66b')
+  beam.addColorStop(0.61, '#ffcb2180')
+  beam.addColorStop(1, '#ffb30000')
+  fg.globalAlpha = 0.57 + 0.43 * pulse
+  fg.fillStyle = beam
+  fg.fillRect(-width, 0, 2 * width, 900)
+  fg.restore()
+}
+
+function panel({ id, t, side, vs, gap }, fx, type) {
   const fish = id === 'shark',
     dark = fish ? '#061537' : '#102516',
     mid = fish ? '#075afd' : '#518711',
@@ -105,17 +125,18 @@ function panel({ id, t, side, vs }, fx, type) {
     c.translate(1600, 0)
     c.scale(-1, 1)
   }
-  if (vs) {
+  // Draw the left field underneath so the two edges never leave a gap.
+  if (vs && side < 0) {
     c.beginPath()
     c.moveTo(0, 0)
-    c.lineTo(874, 0)
-    c.lineTo(726, 900)
+    c.lineTo(1600 - seamTop, 0)
+    c.lineTo(1600 - seamBottom, 900)
     c.lineTo(0, 900)
     c.clip()
   }
   c.fillStyle = dark
   c.fillRect(0, 0, 1600, 900)
-  const x = vs ? 370 : type ? 604 : 800,
+  const x = vs ? 370 - gap : type ? 604 : 800,
     y = vs ? 670 : 802
   if (fx) {
     const shift = 180 * (1 - ramp(0, 0.35, t))
@@ -123,9 +144,10 @@ function panel({ id, t, side, vs }, fx, type) {
     c.translate(x - shift, 440)
     c.transform(1, -0.19, -0.45, 1, 0, 0)
     c.fillStyle = mid
-    c.fillRect(-456, -680, 902, 1360)
+    c.fillRect(-456, -680, vs ? 1600 : 902, 1360)
     for (let i = 0; i < 37; i++) {
       const k = (i % 2 ? 1 : -1) * (320 + noise(i) * 350)
+      if (vs && k > 0) continue
       poly(c, i % 4 ? mid : bright, k, -700, k + noise(i + 1) * 62, -700, k - 54, 720)
     }
     c.restore()
@@ -137,6 +159,7 @@ function panel({ id, t, side, vs }, fx, type) {
     for (let i = 0; i < 98; i++) {
       const a = noise(i) * 6.283,
         r = 390 + noise(i + 1) * 570 - 130 * (1 - ramp(0, 0.42, t))
+      if (vs && Math.cos(a) > 0) continue
       c.save()
       c.translate(x, 445)
       c.rotate(a)
@@ -167,13 +190,13 @@ function panel({ id, t, side, vs }, fx, type) {
   }
   c.restore()
 }
-function label({ id, t, side, vs }) {
+function label({ id, t, side, vs, gap }) {
   const c = fg,
     color = id === 'shark' ? '#43efff' : '#ceff40'
   const enter = vs ? 1 : ramp(1.54, 1.77, t)
   if (!enter) return
   c.save()
-  c.translate(800 + side * (vs ? -420 : 463 + 310 * (1 - enter)), vs ? 753 : 440)
+  c.translate(800 + side * (vs ? -420 - gap : 463 + 310 * (1 - enter)), vs ? 753 : 440)
   c.rotate(-0.086)
   c.transform(1, 0, -0.15, 1, 0, 0)
   const words = roster[id].toUpperCase().split(' ')
@@ -209,12 +232,12 @@ export function paint(shots, options, clock) {
     if (options.type) label(shot)
   }
   if (shots.length === 2) {
-    poly(fg, 'white', 866, 0, 880, 0, 733, 900, 719, 900)
+    if (options.fx) glow(clock)
     if (options.type) {
       fg.save()
       fg.translate(800, 450)
       fg.rotate(-0.12)
-      const z = 1 + 0.39 * (1 - ramp(4, 4.16, clock))
+      const z = 1 + 0.39 * (1 - ramp(4, contact, clock))
       fg.scale(z, z)
       fg.font = 'italic 1000 152px Arial'
       fg.textAlign = 'center'

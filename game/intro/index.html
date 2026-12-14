@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Brainrot Arena • Intro Preview Lab</title>
+  <link rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090c13;
+      color: #eef2ff;
+      font: 14px system-ui;
+    }
+    main {
+      width: min(1150px, 98vw, max(620px, (100dvh - 232px) * 1.7778));
+      margin: auto;
+    }
+    header,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 0;
+    }
+    header {
+      justify-content: space-between;
+      font: bold italic 21px Arial;
+      letter-spacing: -0.6px;
+    }
+    small {
+      font: 12px monospace;
+      letter-spacing: 2px;
+      color: #a6b1c9;
+    }
+    button,
+    select {
+      background: #1b2232;
+      border: 1px solid #31394a;
+      color: inherit;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button:hover,
+    select:hover {
+      border-color: #baff42;
+    }
+    b,
+    #all {
+      color: #bbff49;
+    }
+    #play {
+      background: #baff42;
+      color: #101310;
+      font-weight: bold;
+      min-width: 94px;
+    }
+    #screen {
+      position: relative;
+      aspect-ratio: 16/9;
+      background: #080e1b;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    #screen:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      background: black;
+    }
+    input {
+      accent-color: #baff42;
+      cursor: pointer;
+    }
+    #seek {
+      flex: 1;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 0;
+    }
+    output {
+      font: 14px monospace;
+    }
+    section:last-child {
+      border-top: 1px solid #283142;
+      gap: 15px;
+    }
+    @media (max-height: 540px) {
+      header {
+        display: none;
+      }
+      main {
+        width: 98vw;
+        font-size: 12px;
+      }
+      #screen {
+        width: min(98vw, calc((100dvh - 158px) * 1.7778));
+        margin: auto;
+      }
+      button,
+      select {
+        padding: 7px;
+      }
+      section {
+        padding: 3px 0;
+        gap: 4px;
+        justify-content: center;
+      }
+      label {
+        padding: 2px;
+      }
+    }
+    @media (max-height: 540px) and (max-width: 760px) {
+      section:last-child {
+        gap: 4px;
+      }
+      button,
+      select {
+        padding: 7px 4px;
+      }
+      #play {
+        min-width: 60px;
+      }
+      #seek {
+        min-width: 60px;
+      }
+      output {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span>BRAINROT <b>ARENA</b></span
+      ><small>INTRO PREVIEW LAB / 01</small>
+    </header>
+    <section>
+      <select id="left" aria-label="Первый"></select
+      ><button id="solo1">▶ 1</button>
+      <button id="swap">⇄ Сменить стороны</button>
+      <select id="right" aria-label="Второй"></select
+      ><button id="solo2">▶ 2</button> <button id="all">▶ Вся серия</button>
+    </section>
+    <div id="screen">
+      <canvas id="art" width="1600" height="900"></canvas><canvas id="models"></canvas
+      ><canvas id="titles" width="1600" height="900"></canvas><span id="status">Загрузка моделей…</span>
+    </div>
+    <section>
+      <button id="play">Старт</button><button id="again">↻ Повтор</button>
+      <button id="prev">−1 кадр</button><button id="next">+1 кадр</button>
+      <input type="range" min="0" max="4.5" step="any" value="0" id="seek" aria-label="Время" />
+      <output></output><button id="skip">Пропуск</button>
+    </section>
+    <section>
+      <select id="speed" aria-label="Скорость">
+        <option value=".25">0,25×</option>
+        <option value=".5">0,5×</option>
+        <option selected value="1">1×</option>
+        <option value="2">2×</option>
+      </select>
+      <select id="fps">
+        <option>60 FPS</option>
+        <option>30 FPS</option>
+      </select>
+      <label><input id="fx" type="checkbox" checked />Эффекты</label>
+      <label><input id="type" type="checkbox" checked />Титры</label>
+      <label><input id="fixed" type="checkbox" />Фикс. камера</label>
+      <select id="angle" aria-label="Ракурс">
+        <option value="0">Три четверти</option>
+        <option value="-.74">−42°</option>
+        <option value=".74">+42°</option>
+        <option value="3.14159">Сзади</option>
+      </select>
+      <button id="full">⛶ На весь экран</button>
+    </section>
+  </main>
+  <script src="../assets/models/three.min.js"></script>
+  <script src="../assets/models/GLTFLoader.js"></script>
+  <script type="module" src="lab.js"></script>
+</html>

@@ -1,3 +1,4 @@
+import './screens.js'
 import { roster } from './actors.js'
 import { prepare, release, stage } from './stage.js'
 import { sequence } from './sequence.js'
@@ -50,15 +51,34 @@ async function replay(search) {
   buttons.hidden = true
   const { human, versus } = match
   const cpu = search ? pickOpponent(human, match.cpu) : match.cpu
-  const startFight = () => leave(() => (search || versus ? startDuel(human, cpu) : start(human)))
+  enterArena(human, cpu, search || versus)
+}
+
+window.enterArena = async (human, cpu, versus) => {
+  const progress = arcade.loading()
+  cancelAnimationFrame(frameId)
+  overlay.hidden = true
+  buttons.hidden = true
+  const startFight = () =>
+    leave(async () => {
+      await arcade.fly()
+      if (versus) startDuel(human, cpu)
+      else start(human)
+    })
   const pair = [ids[human], ids[cpu]]
   try {
-    await prepare(pair[1])
+    for (const key of pair) {
+      await prepare(key)
+      progress.value++
+    }
+    await roofImage.decode()
   } catch (error) {
     console.error(error)
     startFight()
     return
   }
+  host.querySelector('#titles').before(surface)
+  overlay.hidden = false
   host.querySelector('#art').style.filter = ''
   animate((time) => {
     if (time >= 4.5) {
@@ -71,10 +91,13 @@ async function replay(search) {
   })
 }
 
-window.postBattle = async (result) => {
-  match = result
+window.cancelTouches = () => {
   for (const [id, target] of pointers)
     if (target.hasPointerCapture(id)) target.releasePointerCapture(id)
+}
+window.postBattle = async (result) => {
+  match = result
+  cancelTouches()
   const key = ids[result.human]
   try {
     await prepare(key)

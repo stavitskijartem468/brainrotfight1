@@ -18,6 +18,10 @@ public final class Updates {
  private static final String HOST="brainrot-arena.oldpizzeria.ru";
  private final Activity activity;
  private final WebView game;
+ @JavascriptInterface public String version(){
+  try{return activity.getPackageManager().getPackageInfo(activity.getPackageName(),0).versionName;}
+  catch(Exception ignored){return "";}
+ }
  private JSONObject release;
  private boolean checking, downloading, awaitingPermission;
 

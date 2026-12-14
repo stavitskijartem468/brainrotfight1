@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Brainrot Arena · Экраны</title
+  ><link rel="icon" href="data:," />
+  <style>
+    body {
+      background: linear-gradient(115deg, #113e99, #090e23 52%);
+      min-height: 100vh;
+      color: white;
+      margin: auto;
+      width: min(90%, 960px);
+      font: italic 900 clamp(14px, 2vw, 22px) Arial;
+    }
+    h1 {
+      padding-top: 5vh;
+      margin: 0;
+      color: #ffed45;
+      text-shadow: 4px 4px #030921;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 14px;
+    }
+    a {
+      background: #fff;
+      color: #09132b;
+      transform: skew(-9deg);
+      border: 4px solid #020924;
+      box-shadow: 4px 5px #020924;
+      padding: 12px;
+      text-decoration: none;
+    }
+    a:hover,
+    section:first-of-type a:first-child {
+      background: #ffed45;
+    }
+    p {
+      font: 500 16px system-ui;
+    }
+  </style>
+  <h1>BRAINROT ARENA</h1>
+  <p>В игре выберите режим и бойца. Во время боя нажмите Ⅱ для паузы.</p>
+  <section>
+    <a href="../assets/">Играть</a><a href="results.html">Победа и поражение</a
+    ><a href="./">Представления и VS</a><a href="demo.html?screen=draw">Ничья</a>
+  </section>
+  <h2>Сетевые экраны</h2>
+  <p>Демонстрационные данные. Соединения с сервером нет.</p>
+  <section>
+    <a href="demo.html?screen=search">Поиск противника</a
+    ><a href="demo.html?screen=offline">Нет соединения</a>
+    <a href="demo.html?screen=wait">Ожидание противника</a
+    ><a href="demo.html?screen=sync">Синхронизация</a>
+    <a href="demo.html?screen=opponent">Пауза соперника</a><a href="demo.html?screen=rating">Рейтинг</a
+    ><a href="demo.html?screen=profile">Профиль</a>
+  </section>
+</html>

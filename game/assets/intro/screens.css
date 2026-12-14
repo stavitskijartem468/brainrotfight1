@@ -1,0 +1,332 @@
+#menu.arcade {
+  --ink: #050b1b;
+  --gold: #ffed45;
+  --tone: #006aff;
+  background:
+    repeating-linear-gradient(115deg, #ffffff06 0 2px, transparent 2px 8px),
+    linear-gradient(115deg, #17264c, #060b1e);
+  padding: max(2vh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right))
+    max(2vh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
+  align-content: center;
+  justify-content: center;
+  gap: 2.4vh;
+  color: white;
+  font:
+    italic 1000 min(3.9vh, 2.4vw) Arial,
+    sans-serif;
+  text-transform: uppercase;
+  overflow: hidden;
+  isolation: isolate;
+}
+#menu.arcade.home,
+#menu.arcade.pick {
+  grid-template-columns: 39%;
+  justify-content: end;
+}
+.arcade .cover {
+  position: absolute;
+  inset: 0 43% 0 0;
+  background:
+    radial-gradient(ellipse at 42% 42%, #ffffff66, transparent 60%),
+    linear-gradient(
+      115deg,
+      #030939 6%,
+      transparent 6% 7%,
+      #081638 7% 8%,
+      transparent 8% 79%,
+      #0007 79% 81%,
+      transparent 81%
+    ),
+    var(--tone);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+  display: grid;
+  place-items: center;
+  padding-right: 6vw;
+}
+.cover:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 25deg at 45% 45%,
+    transparent 0deg 9deg,
+    #fff3 9deg 9.5deg,
+    transparent 9.5deg 23deg
+  );
+  mask-image: radial-gradient(transparent 36%, black);
+  animation: glint 4s infinite alternate;
+}
+@keyframes glint {
+  to {
+    transform: scale(1.24) rotate(7deg);
+  }
+}
+.arcade .cover img {
+  width: 93%;
+  height: 62vh;
+  object-fit: contain;
+  position: absolute;
+  top: 6%;
+  left: 0;
+  filter: drop-shadow(0 2vh 0 #03112b66);
+  animation: arrive 0.22s ease-out;
+}
+@keyframes arrive {
+  from {
+    transform: translateX(-10%);
+    opacity: 0.2;
+  }
+}
+.arcade h1 {
+  font: inherit;
+  font-size: min(9vh, 5vw);
+  letter-spacing: -0.05em;
+  line-height: 0.93;
+  margin: 1vh 0;
+  -webkit-text-stroke: 0.13em var(--ink);
+  paint-order: stroke;
+  filter: drop-shadow(0.04em 0.065em var(--ink));
+  transform: rotate(-4deg);
+  padding-bottom: 0.15em;
+}
+.arcade .cover h1 {
+  position: absolute;
+  bottom: 3%;
+  left: 0;
+  width: 88%;
+  font-size: min(10vh, 6vw);
+}
+.arcade.home .cover h1 {
+  font-size: min(14vh, 8vw);
+}
+.arcade em,
+.arcade .me {
+  color: var(--gold);
+}
+.arcade small {
+  font-size: 0.84em;
+  color: #a9d8ff;
+  letter-spacing: 0.13em;
+}
+.arcade button,
+#pauseGame {
+  background: white;
+  color: #06112a;
+  font: inherit;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  border: 0.7vh solid var(--ink);
+  box-shadow: 0.6vh 0.9vh var(--ink);
+  margin: 0;
+  padding: 0 1vw;
+  height: 10vh;
+  min-height: 32px;
+  border-radius: 0;
+  transform: skew(-10deg);
+  cursor: pointer;
+}
+.arcade button:active,
+#pauseGame:active {
+  translate: 0 0.7vh;
+  filter: brightness(0.78);
+}
+.arcade button.gold {
+  background: var(--gold);
+  font-size: 1.26em;
+  height: 13vh;
+}
+.arcade .grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.3vh;
+}
+.arcade .grid button {
+  height: 16vh;
+  overflow: hidden;
+  padding: 0.6vh;
+  background: linear-gradient(135deg, #fff4, #0006), var(--tile);
+}
+.grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: skew(10deg);
+}
+.arcade button[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 0.7vh var(--ink);
+  scale: 1.06;
+}
+.arcade label,
+.arcade .tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+  width: auto;
+}
+.arcade input {
+  font: inherit;
+  background: #060d20;
+  color: white;
+  border: 1px solid #6780af;
+  padding: 0.8vh;
+  width: 70%;
+  accent-color: var(--gold);
+}
+#menu.dialog {
+  grid-template-columns: min(56vw, 95vh);
+}
+#menu.pause {
+  background: #050a20d9;
+}
+#menu.arena {
+  background:
+    linear-gradient(#050f353d, #050921db),
+    url('../rooftop-wide.png') center/cover;
+  grid-template-columns: 65vw;
+}
+#menu.fly {
+  animation: pan 0.9s ease-out both;
+}
+@keyframes pan {
+  from {
+    background-position: 0 50%;
+    background-size: auto 155%;
+  }
+  to {
+    background-position: 50% 50%;
+    background-size: auto 102%;
+  }
+}
+.arcade progress {
+  width: 100%;
+  accent-color: var(--gold);
+  height: 3vh;
+}
+#menu.demo {
+  grid-template-columns: 70vw;
+}
+.demo .tabs button {
+  flex: 1;
+  font-size: 0.88em;
+  height: 9vh;
+}
+.demo table {
+  font-size: 0.84em;
+  line-height: 1.6;
+  border-collapse: collapse;
+}
+.demo tr:nth-child(even) {
+  background: #ffffff14;
+}
+.demo th {
+  color: #7fdcff;
+}
+.demo output:not(:empty) {
+  font-size: 1.8em;
+  color: var(--gold);
+}
+.demo output:not(:empty):before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  border: 0.1em solid;
+  border-right-color: transparent;
+  border-radius: 50%;
+  margin-right: 0.5em;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+#pauseGame {
+  position: absolute;
+  top: max(2%, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50%;
+  background: #ffed45;
+  font: 1000 4vh Arial;
+  width: 10vh;
+  height: 9vh;
+  padding: 0;
+}
+header {
+  font: italic 1000 min(3.6vh, 2vw) Arial;
+  text-transform: uppercase;
+}
+header label {
+  filter: drop-shadow(0.3vh 0.4vh #030819);
+}
+header label:last-child {
+  text-align: right;
+}
+header progress {
+  height: 3.3vh;
+  transform: skew(-14deg);
+  border: 0.55vh solid #030819;
+  background: #101932;
+}
+header progress::-webkit-progress-bar {
+  background: #101932;
+}
+header progress::-webkit-progress-value {
+  background: #4deaff;
+}
+header label:last-child progress {
+  scale: -1 1;
+}
+header label:last-child progress::-webkit-progress-value {
+  background: #ff636e;
+}
+#pauseGame:before {
+  content: '';
+  display: block;
+  width: 1vh;
+  height: 4vh;
+  margin: auto;
+  border-inline: 1.2vh solid #06112a;
+}
+.arcade .cover {
+  pointer-events: none;
+}
+.arcade .grid button:focus-visible {
+  outline: 2px solid white;
+}
+.arcade .update {
+  height: 8vh;
+  font-size: 0.85em;
+}
+#menu.arcade.demo h1 {
+  font-size: min(7vh, 4.8vw);
+}
+.rivals {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 0 2vw 12vh;
+  z-index: -1;
+  opacity: 0.46;
+}
+.rivals img {
+  width: 34%;
+  max-height: 62%;
+  object-fit: contain;
+}
+.rivals img:last-child {
+  transform: scaleX(-1);
+}
+.demo td:nth-child(2) {
+  max-width: 18vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#menu.arcade.dialog progress {
+  margin: auto;
+}

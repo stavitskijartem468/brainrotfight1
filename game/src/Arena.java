@@ -14,6 +14,7 @@ public class Arena extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(5894);
   WebView game=new WebView(this);
   game.getSettings().setJavaScriptEnabled(true);
+  game.getSettings().setDomStorageEnabled(true);
   game.setWebViewClient(new android.webkit.WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView view,android.webkit.WebResourceRequest request){
     return true;
@@ -22,7 +23,7 @@ public class Arena extends Activity {
     android.net.Uri uri=request.getUrl();
     if(!"arena.invalid".equals(uri.getHost())) return new android.webkit.WebResourceResponse("text/plain","utf-8",403,"Forbidden",null,null);
     String path=uri.getPath().substring(1);
-    String type=path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":path.endsWith(".png")?"image/png":"application/octet-stream";
+    String type=path.endsWith(".webp")?"image/webp":path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":path.endsWith(".png")?"image/png":"application/octet-stream";
     try{return new android.webkit.WebResourceResponse(type,null,getAssets().open(path));}
     catch(java.io.IOException e){return new android.webkit.WebResourceResponse("text/plain","utf-8",404,"Missing",null,null);}
    }

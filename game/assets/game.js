@@ -63,6 +63,7 @@ function renderUpdate(){
  menu.append(button);
 }
 function menuScreen(title){
+ menu.className="";
  menu.style.display='grid';
  menu.innerHTML='<small>BRAINROT ARENA</small>';
  const h=document.createElement('h1');h.textContent=title;menu.append(h);
@@ -71,7 +72,7 @@ function menuButton(label,click){
  const button=document.createElement('button');button.textContent=label;button.onclick=click;menu.append(button);return button;
 }
 function choose(){
- duel=null;botMatch=null;menuScreen('Режим игры');
+ duel=null;botMatch=null;if(window.arcade)return arcade.home();menuScreen('Режим игры');
  menuButton('Игра с ботом',()=>pickFighter(true));
  menuButton('Тренировка',()=>pickFighter(false));
  menuButton('Бот против бота',startBotMatch);
@@ -79,6 +80,7 @@ function choose(){
  cameraMenu();renderUpdate();window.ArenaUpdates?.check();
 }
 function pickFighter(versus){
+ if(window.arcade)return arcade.picker(versus);
  menuScreen('Выберите бойца');
  names.forEach((name,i)=>{menuButton(name,()=>versus?startDuel(i):start(i)).dataset.id=i;});
  menuButton('Назад',choose);
@@ -86,7 +88,7 @@ function pickFighter(versus){
 function bars(){
  const first=duel?.human??id,second=duel?.cpu??opponentId();
  function health(label,fighter,value){
-  label.innerHTML=names[fighter]+' · '+value+' HP<br><progress value='+value+' max=100>';
+  label.innerHTML=(window.arcade?.names??names)[fighter]+' · '+value+' HP<br><progress value='+value+' max=100>';
  }
  health(p,first,duel?.health[first]??botMatch?.health[first]??100);
  health(e,second,duel?.health[second]??hp);
@@ -229,7 +231,7 @@ function end(win){
   document.body.classList.add("finishing");
   return;
  }
- const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
+ const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.className='arcade dialog';menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
   let travel;
@@ -338,6 +340,7 @@ function drawRooftop(w,h,floor){
 }
 function frame(now){let dt=Math.max(0,Math.min(1/24,(now-last)/1000));const rotorDt=dt;last=now;
 if(!active&&!finishing)return;
+if(window.arcade?.paused){requestAnimationFrame(frame);return;}
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
 let rise=0;
@@ -395,13 +398,15 @@ drawModels(w,h,floor,dt,rise,rotorDt);
 effects(g,screen,floor,active?dt:0);
 if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt));
 requestAnimationFrame(frame)}
-menu.textContent='Загрузка бойцов…';
-loaded.then(()=>{choose()}).catch(e=>{menu.textContent='Ошибка загрузки бойцов: '+e.message;});
-const surrender=document.createElement('button');
-surrender.textContent='Сдаться';
-surrender.style.cssText='position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#26353c;color:#eedbc1;font-size:12px;padding:7px 12px';
-document.body.insertBefore(surrender,menu);
-surrender.onclick=()=>{if(active)end(false)};
+menu.className='arcade dialog';
+menu.innerHTML='<h1>BRAINROT <em>ARENA</em></h1><small>Загрузка бойцов…</small><progress></progress>';
+Promise.all([loaded,new Promise(done=>document.addEventListener("DOMContentLoaded",done,{once:true}))]).then(()=>{choose()}).catch(e=>{menu.textContent='Ошибка загрузки бойцов: '+e.message;});
+const pauseGame=document.createElement('button');
+pauseGame.id='pauseGame';
+pauseGame.textContent='';
+pauseGame.setAttribute('aria-label','Пауза');
+pauseGame.onclick=()=>window.arcade?arcade.pause():end(false);
+document.body.insertBefore(pauseGame,menu);
 
 
 

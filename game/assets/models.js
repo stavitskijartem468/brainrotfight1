@@ -50,6 +50,7 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
   actors[i].rotors=new THREE.AnimationMixer(model);
   actors[i].rotors.clipAction(new THREE.AnimationClip('Rotors',hover.duration,hover.tracks.filter(shaft))).play();
   actors[i].clips=file.animations.map(c=>new THREE.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!shaft(t))));
+  prepareCrocFlow(actors[i]);
  }
 }));
 // Cache silhouette vertices so animated contact can be evaluated on the phone.
@@ -391,6 +392,7 @@ function drawWithRecovery(){
   drawFishFlow(id===6?action:duel?.cpu===6?duel.attack:null);
   drawBallet(id===4?action:duel?.cpu===4?duel.attack:null);
   drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
+  drawCrocFlow(id===1?action:duel?.cpu===1?duel.attack:null);
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
   drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
@@ -399,6 +401,7 @@ function drawWithRecovery(){
   restoreBatFlow();
   restorePolish(actors[id]);
   if(duel)restorePolish(actors[duel.cpu]);
+  restoreCrocFlow();
   restoreSharkContinuity();
   restoreBallet();
   restoreFishFlow();
@@ -573,6 +576,118 @@ function restoreCapyFlow(){
   n.position.copy(p);n.scale.copy(scale);
   n.rotation.copy(r);n.quaternion.copy(q);
  }
+ v.root.updateMatrixWorld(true);
+ s.active=false;
+}
+
+// Render only. Keep the mixer pose for collision sampling, including the
+// shader angles that crocSurfacePoint uses for the two melee contacts.
+const crocSalvoRelease=new WeakMap();
+function prepareCrocFlow(v){
+ const find=name=>v.pose.getObjectByName(name);
+ const hover=v.clips.find(c=>c.name==='Hover');
+ const body=find('Basic_attack_motion'),pitch=find('Pitch_pivot'),lift=find('Hover');
+ v.crocFlow={body,pitch,lift,active:false,clock:0,hoverTime:0,
+  period:hover.duration,
+  bob:hover.tracks.find(t=>t.name==='Hover.position').createInterpolant(),
+  rock:hover.tracks.find(t=>t.name==='Pitch_pivot.quaternion').createInterpolant(),
+  wave:new THREE.Vector4(),spine:new THREE.Vector4(),q:new THREE.Quaternion(),
+  saved:[body,pitch,lift].map(n=>({n,p:n.position.clone(),q:n.quaternion.clone()})),
+  jaws:v.jaws.map(m=>({values:m.morphTargetInfluences,copy:m.morphTargetInfluences.slice()}))};
+}
+function drawCrocFlow(a){
+ const v=actors[1],s=v.crocFlow;
+ if(!v.root.visible)return;
+ // Hover remains live during specials. Carry its most recent sample into
+ // a basic attack with the existing rotor clock, without seeking either mixer.
+ if(v.name==='Hover'){
+  s.clock=v.rotors.time;s.hoverTime=v.anim.time;
+ }
+ if(!a?.pose||hitStates[1]?.pose||a.pairedThrow)return;
+ const t=a.t,k=a.k,P=polishPulse,S=THREE.MathUtils.smoothstep;
+ if(a.skill?v.name!=='Hover':v.name!==basics[1][k].clip)return;
+ const spine=v.spine.value;
+ s.active=true;
+ for(const b of s.saved){b.p.copy(b.n.position);b.q.copy(b.n.quaternion);}
+ for(const b of s.jaws)for(let i=0;i<b.values.length;i++)b.copy[i]=b.values[i];
+ s.spine.copy(spine);
+ const phase=v.spineClock;
+ let finish=0;
+ if(!a.skill){
+  const move=basics[1][k],end=move.duration;
+  const entry=1-S(t,0,move.hit-.012);
+  if(entry>0){
+   const time=(s.hoverTime+v.rotors.time-s.clock)%s.period;
+   s.lift.position.fromArray(s.bob.evaluate(time)).multiplyScalar(entry);
+   s.pitch.quaternion.slerp(s.q.fromArray(s.rock.evaluate(time)),entry);
+  }
+  // The control windows end before the final GLB keys. Close the residual
+  // translation and rotation on the return stroke only.
+  finish=S(t,move.hit+.04,end);
+  const close=S(t,end-.045,end);
+  s.body.position.multiplyScalar(1-close);
+  s.body.quaternion.slerp(s.q.identity(),close);
+  if(k===0){
+   const load=P(t,0,.03,.066),settle=P(t,.11,.14,end);
+   s.pitch.rotateX(.046*load-.032*settle);
+   spine.y+=.07*P(t,.012,.046,.073)-.043*settle;
+  }else if(k===1){
+   const open=P(t,.008,.063,move.hit),settle=P(t,.14,.176,end);
+   s.pitch.rotateX(-.048*open+.032*settle);
+   spine.y+=.06*open-.066*settle;
+   for(const b of s.jaws){
+    const jaw=b.values;
+    jaw[0]=(jaw[0]+.13*open)*(1-S(t,.081,move.hit));
+    jaw[2]=jaw[0]*jaw[1];
+   }
+  }else if(k===2){
+   const wind=P(t,0,.056,.113),follow=P(t,.17,.212,end);
+   s.body.rotateZ(-.073*wind+.047*follow);
+   spine.x+=.094*wind;spine.z-=.125*P(t,.172,.229,end);
+  }else{
+   const wind=P(t,0,.048,.095),settle=P(t,.15,.197,end);
+   s.pitch.rotateX(.036*wind-.032*settle);
+   spine.w+=.09*P(t,.15,.21,end);
+  }
+ }else if(k===0){
+  const brace=P(t,.018,.071,.149),recover=P(t,.22,.306,.523);
+  s.pitch.rotateX(-.083*brace+.053*recover);
+  spine.y-=.107*P(t,.04,.097,.153);
+  spine.w+=.114*P(t,.215,.35,.535);
+  finish=S(t,.369,spec_bite.recoverEnd);
+ }else if(k===1){
+  const bank=P(t,.025,.104,.211),unwind=P(t,.303,.366,.533);
+  s.pitch.rotateZ(-.069*bank+.043*unwind);
+  spine.y+=.086*bank-.065*unwind;
+  spine.z-=.135*P(t,.076,.155,.233);
+  spine.w+=.14*P(t,.319,.433,.565);
+  finish=S(t,.418,spec_tail_strike.recoverEnd);
+ }else if(k===2){
+  // The existing Pitch_pivot release impulse is applied later by applyPolish.
+  spine.y-=.072*P(t,.085,.185,.282);
+  spine.w+=.089*P(t,.365,.442,.565);
+ }else{
+  const shot=crocSalvoRelease.get(a);
+  if(shot!==undefined){
+   const age=t-spec_rocket_ability.shots[shot].launch;
+   const pulse=P(age,0,.031,.094);
+   s.pitch.rotateX(-.042*pulse);
+   s.pitch.rotateZ((shot%2?-1:1)*.021*pulse);
+   spine.w+=.055*P(age,.012,.05,.098);
+  }
+ }
+ if(finish>0){
+  // Remove only the attack contribution, keeping the live flight wave.
+  spine.lerp(s.wave.set(.13*Math.sin(phase),.07*Math.cos(phase),
+   -.234*Math.sin(phase-.9),-.13*Math.cos(phase-.8)),finish);
+ }
+}
+function restoreCrocFlow(){
+ const v=actors[1],s=v.crocFlow;
+ if(!s.active)return;
+ for(const b of s.saved){b.n.position.copy(b.p);b.n.quaternion.copy(b.q);}
+ for(const b of s.jaws)for(let i=0;i<b.values.length;i++)b.values[i]=b.copy[i];
+ v.spine.value.copy(s.spine);
  v.root.updateMatrixWorld(true);
  s.active=false;
 }

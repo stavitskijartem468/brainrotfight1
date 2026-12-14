@@ -100,6 +100,7 @@ function initializeMove(a){
    const shot={...position,dir,length:k===2?size:.27,powered:k===3,castSource:a};
    if(!a.detachedRocket)missiles.push(shot);
    if(k===2&&!a.detachedRocket)polishRelease.add(a);
+   if(k===3&&!a.detachedRocket)crocSalvoRelease.set(a,j);
    return shot;
   },
   setTurbine:(shot,v)=>shot.powered=v,

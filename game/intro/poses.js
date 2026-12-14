@@ -61,10 +61,10 @@ const patapim = {
     const step = ramp(0.29, 0.79, t),
       lift = pulse(0.26, 0.55, 0.79, t)
     const drop =
-      0.046 * pulse(0.06, 0.3, 0.53, t) +
-      0.076 * pulse(0.69, 0.86, 1.19, t) +
-      0.018 * ramp(1.35, 1.84, t)
-    const travel = 0.124 * (step - 1)
+      0.022 * pulse(0.06, 0.3, 0.53, t) +
+      0.033 * pulse(0.69, 0.86, 1.19, t) +
+      0.006 * ramp(1.35, 1.84, t)
+    const travel = 0.068 * (step - 1)
     n.Pelvis.position.x += travel
     n.Pelvis.position.y -= drop
     n.Chest.rotation.z = -0.18 * lift - 0.26 * pulse(0.67, 0.87, 1.18, t) + 0.11 * ramp(0.94, 1.28, t)
@@ -78,17 +78,23 @@ const patapim = {
       const near = side === 'Near',
         s = near ? 1 : -1
       // Compensate pelvis travel so each planted foot stays in world space.
-      const dx = near ? 0.087 * step + travel : -0.095
-      const dy = near ? 0.111 * lift : 0
-      const hip = n[side + 'Hip'],
-        shin = n[side + 'Shin'],
-        foot = n[side + 'Foot']
-      const bend = 0.34 * (near ? lift : 0) + drop * 3
-      hip.rotation.z = bend
-      shin.rotation.z = -bend
-      foot.position.x += dx - travel - (0.006 * (Math.cos(bend) - 1) + 0.221 * Math.sin(bend))
-      foot.position.y += dy + drop - (0.006 * Math.sin(bend) + 0.221 * (1 - Math.cos(bend)))
-      foot.rotation.z = (0.16 * dy) / 0.111
+      const dx = near ? 0.038 * step + travel : -0.043
+      const dy = near ? 0.056 * lift : 0
+      // Tilt the whole leg toward the plant, then distribute compression
+      // along both segments to avoid folding the bark above the ankle.
+      const hip = n[side + 'Hip']
+      const shin = n[side + 'Shin']
+      const foot = n[side + 'Foot']
+      const x = shin.position.x + foot.position.x + dx - travel
+      const y = shin.position.y + foot.position.y + dy + drop
+      const tilt = Math.atan2(x, -y)
+      const length = Math.hypot(x, y)
+      hip.rotation.z = tilt
+      shin.position.x = 0.006 + 0.23 * (dy + drop)
+      shin.position.y = -0.53 * length
+      foot.position.x = -shin.position.x
+      foot.position.y = -0.47 * length
+      foot.rotation.z = -tilt + (near ? 0.075 * lift : 0)
       const open = (u) =>
         -0.39 * pulse(0.04, 0.77, 1.12, u) +
         0.87 * pulse(0.78, 1.14, 1.69, u) +

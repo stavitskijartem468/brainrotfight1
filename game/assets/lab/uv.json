@@ -1,0 +1,62 @@
+[
+  {
+    "name": "shark",
+    "size": 1024,
+    "covered": 392117,
+    "overlaps": 1031,
+    "negativeZ": 0,
+    "aoMin": 200,
+    "aoMean": 239.78850700173672,
+    "normalLength": 0.9873646982574451
+  },
+  {
+    "name": "shark",
+    "size": 2048,
+    "covered": 1569035,
+    "overlaps": 4112,
+    "negativeZ": 0,
+    "aoMin": 199,
+    "aoMean": 239.81151344616276,
+    "normalLength": 0.9904206679025845
+  },
+  {
+    "name": "shark",
+    "size": 4096,
+    "covered": 6274959,
+    "overlaps": 16603,
+    "negativeZ": 0,
+    "aoMin": 197,
+    "aoMean": 239.8116752635356,
+    "normalLength": 0.9925187969994922
+  },
+  {
+    "name": "patapim",
+    "size": 1024,
+    "covered": 19320,
+    "overlaps": 34,
+    "negativeZ": 0,
+    "aoMin": 203,
+    "aoMean": 232.92494824016563,
+    "normalLength": 0.9459052948358203
+  },
+  {
+    "name": "patapim",
+    "size": 2048,
+    "covered": 77966,
+    "overlaps": 128,
+    "negativeZ": 0,
+    "aoMin": 203,
+    "aoMean": 233.07022291768206,
+    "normalLength": 0.9414676666715484
+  },
+  {
+    "name": "patapim",
+    "size": 4096,
+    "covered": 312865,
+    "overlaps": 455,
+    "negativeZ": 0,
+    "aoMin": 200,
+    "aoMean": 233.16374154986974,
+    "normalLength": 0.9455824242205446
+  }
+]

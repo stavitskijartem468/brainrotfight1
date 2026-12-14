@@ -1,0 +1,706 @@
+[
+  {
+    "model": "../models/patapim.glb",
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-5b0138ab859d087ebacc",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/840450084",
+    "file": "brbr.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1993888
+  },
+  {
+    "model": null,
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-0cbd5b1b72a0f04da33f",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/836389821",
+    "file": "20261203175038_76bfa967.1.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1998272
+  },
+  {
+    "model": "../models/fish-bear.glb",
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-9af4bae7b4e98acfa57c",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/836486718",
+    "file": "20261205194538_918d21d4.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1999828
+  },
+  {
+    "model": "../models/ballerina.glb",
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-70e9e09556dbdaebb3b8",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/826514290",
+    "file": "20261203165142_2a73fb12.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1981566
+  },
+  {
+    "model": null,
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-6b5ae342b5cf2620e180",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/827768219",
+    "file": "20261203075304_28c47131.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1991142
+  },
+  {
+    "model": null,
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-15b7b81a90f508b4c6f4",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/827753414",
+    "file": "20261203165142_2a73fb12.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1981566
+  },
+  {
+    "model": "../models/elephant.glb",
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-8775b9922773c8ed8f22",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/827892472",
+    "file": "20261203235508_54219c69.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1994312
+  },
+  {
+    "model": "../models/shark.glb",
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-34231e570d8a4fe8598a",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/823294844",
+    "file": "20261202231708_9b54f1ae.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1976848
+  },
+  {
+    "model": null,
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-d4e5cce417284664e2c5",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/824640173",
+    "file": "20261203054853_3ece3612.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1991388
+  },
+  {
+    "model": "../models/capy.glb",
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-1570b42d372e5410a761",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/819466767",
+    "file": "20261202040348_4cdf7159.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1984666
+  },
+  {
+    "model": "../models/croc.glb",
+    "release": "https://github.com/stavitskijartem468/brainrotfight1/releases/tag/untagged-653063d2bc0198883cb1",
+    "url": "https://api.github.com/repos/stavitskijartem468/brainrotfight1/releases/assets/819081826",
+    "file": "20261202041640_063c588b.glb",
+    "images": [
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ],
+      [
+        4096,
+        4096,
+        "JPEG"
+      ]
+    ],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "baseColorTexture": {
+            "index": 0,
+            "texCoord": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1,
+            "texCoord": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "skins": 0,
+    "morphs": 0,
+    "attributes": [
+      "POSITION",
+      "NORMAL",
+      "TEXCOORD_0"
+    ],
+    "triangles": 1999876
+  }
+]

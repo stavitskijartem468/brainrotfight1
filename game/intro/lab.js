@@ -120,7 +120,12 @@ async function init() {
   ui.screen.onclick = () => {
     if (document.fullscreenElement) document.exitFullscreen()
   }
-  go(4.5)
+  // Optional review link. Keep the usual opening pair for a bare URL.
+  const query = new URLSearchParams(location.search)
+  const pair = pairs.find(([a, b]) => query.get('pair') === a + ',' + b)
+  if (pair) picks.forEach((select, i) => (select.value = pair[i]))
+  const time = Number(query.get('t') ?? 4.5)
+  go(Number.isFinite(time) ? time : 4.5)
   requestAnimationFrame(tick)
 }
 init().catch((e) => {

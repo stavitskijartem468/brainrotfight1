@@ -98,20 +98,33 @@ function elephant(n, t) {
     impact = pulse(0.75, 0.91, 1.16, t)
   const up = ramp(0.87, 1.48, t),
     settle = ramp(1.49, 1.96, t)
-  n.RearSandal.position.y += 0.045 * step
-  n.RearSandal.position.x -= 0.056 * (1 - ramp(0, 0.4, t))
-  n.RearLeg.position.y += 0.025 * step
-  n.FrontSandal.position.y += 0.102 * lift
-  n.FrontSandal.position.x += 0.057 * (ramp(0.38, 0.85, t) - 1)
-  n.FrontSandal.rotation.z = 0.17 * lift
-  n.FrontLegs.rotation.z = 0.16 * lift
-  n.FrontUpper.position.y += 0.05 * lift
-  for (const key of ['Cactus', 'Shoulders', 'ElephantHead']) {
-    n[key].position.y += 0.016 * lift - 0.035 * impact - 0.015 * step
-    n[key].rotation.z = 0.08 * lift - 0.08 * impact
+  const rear = ramp(0, 0.42, t),
+    front = ramp(0.37, 0.85, t)
+  const weight = 0.034 * lift - 0.015 * impact - 0.006 * step
+  const travel = -0.012 * (1 - rear) - 0.012 * (1 - front)
+  n.RearSandal.position.y += 0.021 * step
+  n.RearSandal.position.x -= 0.024 * (1 - rear)
+  n.FrontSandal.position.y += 0.052 * lift
+  n.FrontSandal.position.x -= 0.024 * (1 - front)
+  n.FrontSandal.rotation.z = 0.048 * lift
+  for (const key of [
+    'Cactus',
+    'Shoulders',
+    'ElephantHead',
+    'FrontUpper',
+    'RearUpper',
+    'FrontLegs',
+    'RearLeg',
+  ]) {
+    n[key].position.x += travel
+    n[key].position.y += weight
   }
-  n.ElephantHead.rotation.z += 0.35 * up - 0.16 * settle
-  n.TrunkCurl.rotation.z = -0.2 * impact + 0.67 * ramp(0.99, 1.56, t) - 0.24 * settle
+  n.ElephantHead.rotation.z = 0.045 * lift - 0.055 * impact + 0.205 * up - 0.08 * settle
+  // Rotate around the centre of the trunk rather than the high bind pivot.
+  const curl = -0.07 * impact + 0.29 * ramp(0.99, 1.56, t) - 0.11 * settle
+  const joint = n.TrunkCurl
+  const hinge = V(0.268, -0.131, 0.005)
+  pivot(joint, hinge, new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), curl))
   return offset()
 }
 function fish(n, t) {

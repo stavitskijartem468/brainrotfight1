@@ -1,3 +1,4 @@
+import { closeSeams, smoothLegs } from './repairs.js'
 export const roster = {
   capy: 'Бурбалони Лулилоли',
   croc: 'Бомбардиро Крокодило',
@@ -43,6 +44,8 @@ export async function load(id, script) {
       o.scale.copy(s)
     })
   })
+  if (id === 'batter') closeSeams(nodes)
+  if (id === 'elephant') smoothLegs(nodes.CactusElephant)
   const root = new THREE.Group()
   root.add(model)
   root.scale.setScalar(1 / script.height)

@@ -40,6 +40,7 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
  actors[i]={root,pose,spine,spineClock:0,jaws,parts,mixer:new THREE.AnimationMixer(model),clips:file.animations};
  preparePolish(actors[i],i);
  if(i===3)prepareShark(actors[i],model);
+ if(i===2)prepareBatFlow(actors[i]);
  if(i===4)prepareBallet(actors[i]);
  if(i===6)prepareFishFlow(actors[i]);
  if(i===1){
@@ -390,8 +391,10 @@ function drawWithRecovery(){
   drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
+  drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
   renderer3.render(scene3,camera3);
  }finally{
+  restoreBatFlow();
   restorePolish(actors[id]);
   if(duel)restorePolish(actors[duel.cpu]);
   restoreSharkContinuity();

@@ -1,8 +1,6 @@
-// Absolute time in seconds. Smooth ramps have zero velocity at each end.
-export function ramp(a, b, t) {
-  const x = Math.min(1, Math.max(0, (t - a) / (b - a)))
-  return x * x * (3 - 2 * x)
-}
+import { entrances } from './entrances.js'
+import { ramp } from './timing.js'
+export { ramp }
 const pulse = (a, b, c, t) => ramp(a, b, t) - ramp(b, c, t)
 const shark = {
   height: 0.571,
@@ -113,4 +111,4 @@ const patapim = {
     return { x: 0, y: 0, spin: 0 }
   },
 }
-export const scripts = { shark, patapim }
+export const scripts = { shark, patapim, ...entrances }

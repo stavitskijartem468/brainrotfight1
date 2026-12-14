@@ -1,3 +1,5 @@
+import { profiles, placement } from './profiles.js'
+import { theme } from './themes.js'
 import { contact } from './sequence.js'
 import { roster } from './actors.js'
 import { scripts, ramp } from './poses.js'
@@ -95,7 +97,8 @@ function motifs(c, fish, t, x, y, bright, dark) {
     c.restore()
   }
 }
-const seamTop = 874, seamBottom = 726
+const seamTop = 874,
+  seamBottom = 726
 
 function glow(clock) {
   const pulse = ramp(4.04, contact, clock) * (1 - ramp(contact, 4.47, clock))
@@ -115,10 +118,9 @@ function glow(clock) {
 }
 
 function panel({ id, t, side, vs, gap }, fx, type) {
-  const fish = id === 'shark',
-    dark = fish ? '#061537' : '#102516',
-    mid = fish ? '#075afd' : '#518711',
-    bright = fish ? '#42eeff' : '#ccff36'
+  const fish = id === 'shark'
+  const profile = profiles[id]
+  const [dark, mid, bright] = profile.colors
   const c = bg
   c.save()
   if (side < 0) {
@@ -136,7 +138,7 @@ function panel({ id, t, side, vs, gap }, fx, type) {
   }
   c.fillStyle = dark
   c.fillRect(0, 0, 1600, 900)
-  const x = vs ? 370 - gap : type ? 604 : 800,
+  const x = 800 - 900 * placement(profile, vs, gap, type) - (vs ? 25 : type ? 9.7 : 0),
     y = vs ? 670 : 802
   if (fx) {
     const shift = 180 * (1 - ramp(0, 0.35, t))
@@ -179,35 +181,40 @@ function panel({ id, t, side, vs, gap }, fx, type) {
 
         c.restore()
       }
-    motifs(c, fish, t, x, y, bright, dark)
+    if (fish || id === 'patapim') motifs(c, fish, t, x, y, bright, dark)
+    else theme(c, profile, x, y, t, scripts[id].hit, vs)
     const impact = t - scripts[id].hit
     burst(c, fish, impact, x, y, bright)
-    if (!fish) burst(c, false, t - 1.23, x, 343, bright)
+    if (id === 'elephant' && !vs) burst(c, false, t - 1.49, x - 110, 354, bright)
+    if (id === 'patapim') burst(c, false, t - 1.23, x, 343, bright)
     c.fillStyle = '#06132080'
     c.beginPath()
-    c.ellipse(x, y, vs ? 275 : 367, 34, 0, 0, 7)
+    c.ellipse(x, y, vs ? profile.shadow : (profile.shadow * 367) / 275, 34, 0, 0, 7)
     c.fill()
   }
   c.restore()
 }
 function label({ id, t, side, vs, gap }) {
   const c = fg,
-    color = id === 'shark' ? '#43efff' : '#ceff40'
+    profile = profiles[id],
+    color = profile.colors[2]
   const enter = vs ? 1 : ramp(1.54, 1.77, t)
   if (!enter) return
   c.save()
-  c.translate(800 + side * (vs ? -420 - gap : 463 + 310 * (1 - enter)), vs ? 753 : 440)
+  c.translate(800 + side * (vs ? -profile.nameX - gap : 463 + 310 * (1 - enter)), vs ? 753 : 440)
   c.rotate(-0.086)
   c.transform(1, 0, -0.15, 1, 0, 0)
-  const words = roster[id].toUpperCase().split(' ')
-  const size = vs ? 72 : 120
+  const name = roster[id].toUpperCase(),
+    split = name.lastIndexOf(' ')
+  const words = [name.slice(0, split), name.slice(split + 1)]
+  const size = vs ? profile.nameHeight : 120
   c.font = '1000 ' + size + 'px Arial, sans-serif'
   c.textAlign = 'center'
   c.lineJoin = 'round'
   words.forEach((word, i) => {
     c.save()
     c.translate(0, (i - 0.5) * size * 0.88 + size * 0.35)
-    c.scale((vs ? 526 : 551) / c.measureText(word).width, 1)
+    c.scale((vs ? profile.nameWidth : 551) / c.measureText(word).width, 1)
     c.strokeStyle = '#041021'
     c.lineWidth = 16
     c.strokeText(word, 0, 5)

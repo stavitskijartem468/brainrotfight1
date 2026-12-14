@@ -16,7 +16,24 @@ export async function load(id, script) {
     nodes[o.name] = o
     if (o.isMesh) o.frustumCulled = false
     if (id === 'shark' && o.isSkinnedMesh) cleanUnderside(o.material)
-    if (o.name === 'BindingRoots') o.visible = false
+    if (id === 'croc' && o.morphTargetInfluences) {
+      const wave = (o.material.userData.wave = { value: 0 })
+      o.material.onBeforeCompile = (shader) => {
+        shader.uniforms.wave = wave
+        shader.vertexShader =
+          'uniform float wave;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n transformed.x += wave * smoothstep(.2,.62,-position.z);',
+          )
+      }
+    }
+    if (id === 'fish-bear' && o.isSkinnedMesh && o.geometry.attributes.uv2) {
+      o.geometry.setAttribute('uv1', o.geometry.attributes.uv2)
+      o.material.map.channel = 1
+    }
+    if (o.name === 'BindingRoots' || o.name === 'ThrownThorn' || o.name.startsWith('RisingCactus'))
+      o.visible = false
     const p = o.position.clone(),
       q = o.quaternion.clone(),
       s = o.scale.clone()
@@ -44,14 +61,18 @@ export async function load(id, script) {
 function cleanUnderside(material) {
   material.onBeforeCompile = (shader) => {
     const varying = 'varying vec4 vBelly;\n'
-    shader.vertexShader = varying + shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      `#include <begin_vertex>
+    shader.vertexShader =
+      varying +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
        vBelly = vec4(position, dot(skinWeight, step(skinIndex, vec4(3.5))));`,
-    )
-    shader.fragmentShader = varying + shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      `#include <map_fragment>
+      )
+    shader.fragmentShader =
+      varying +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
        vec3 p = vBelly.xyz;
        float limit = .242 + .066 * smoothstep(.105, .225, p.z)
                           + .021 * smoothstep(.24, .32, p.z);
@@ -66,6 +87,6 @@ function cleanUnderside(material) {
        mask = max(mask, smoothstep(.230, .248, p.y) * smoothstep(.175, .205, p.z)
                        * (1.0 - smoothstep(.270, .285, p.y)) * smoothstep(.01, .05, ink.b - 1.5 * ink.g));
        diffuseColor.rgb = mix(ink, vec3(.79,.76,.74), mask * blue);`,
-    )
+      )
   }
 }

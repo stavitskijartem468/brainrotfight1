@@ -32,6 +32,7 @@ function draw() {
   rendered = Math.floor(t * fps())
 }
 function go(time, play = false) {
+  if (time < 4 && !ui.nav.hidden) gallery(false)
   t = Math.min(end(), Math.max(0, time))
   running = play && t < end()
   ui.play.textContent = running ? 'Пауза' : 'Старт'
@@ -47,12 +48,38 @@ function tick(now) {
   }
   requestAnimationFrame(tick)
 }
+const pairs = Object.keys(scripts).flatMap((a) =>
+  Object.keys(scripts)
+    .filter((b) => a !== b)
+    .map((b) => [a, b]),
+)
+function gallery(on) {
+  ui.nav.hidden = !on
+  ui.gallery.setAttribute('aria-pressed', String(on))
+  if (on) {
+    solo = null
+    ui.counter.textContent = pairIndex() + 1 + ' / ' + pairs.length
+    go(4.5)
+  }
+}
+function pairIndex() {
+  return pairs.findIndex(([a, b]) => a === ui.left.value && b === ui.right.value)
+}
+function advance(delta) {
+  const [a, b] = pairs[(pairIndex() + delta + pairs.length) % pairs.length]
+  ui.left.value = a
+  ui.right.value = b
+  gallery(true)
+}
 function start(mode) {
+  gallery(false)
   solo = mode
   go(0, true)
 }
 async function init() {
-  await setup()
+  await setup((loaded, total) => {
+    ui.status.textContent = 'Загрузка моделей… ' + loaded + ' / ' + total
+  })
   ui.status.hidden = true
   picks.forEach((select, i) => {
     for (const id in scripts) select.add(new Option(roster[id], id))
@@ -63,9 +90,13 @@ async function init() {
         other.value = Object.keys(scripts).find((id) => id !== select.value)
       }
       solo = null
-      go(4.5)
+      if (ui.nav.hidden) go(4.5)
+      else gallery(true)
     }
   })
+  ui.gallery.onclick = () => gallery(ui.nav.hidden)
+  ui.back.onclick = () => advance(-1)
+  ui.forward.onclick = () => advance(1)
   ui.swap.onclick = () => {
     const first = ui.left.value
     ui.left.value = ui.right.value
@@ -75,7 +106,7 @@ async function init() {
   ui.solo1.onclick = () => start(0)
   ui.solo2.onclick = () => start(1)
   ui.all.onclick = () => start(null)
-  ui.again.onclick = () => go(0, true)
+  ui.again.onclick = () => start(solo)
   ui.play.onclick = () => go(t >= end() ? 0 : t, !running)
   ui.seek.oninput = () => go(+ui.seek.value)
   ui.prev.onclick = () => go(t - 1 / fps())
@@ -84,7 +115,7 @@ async function init() {
   for (const key of ['angle', 'fixed', 'type', 'fx', 'fps']) ui[key].onchange = draw
   ui.full.onclick = async () => {
     await ui.screen.requestFullscreen()
-    go(0, true)
+    if (ui.nav.hidden) go(0, true)
   }
   ui.screen.onclick = () => {
     if (document.fullscreenElement) document.exitFullscreen()

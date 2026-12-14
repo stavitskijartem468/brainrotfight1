@@ -144,11 +144,44 @@
         font-size: 12px;
       }
     }
+    #gallery[aria-pressed='true'] {
+      color: #bbff49;
+    }
+    #nav button {
+      min-width: 38px;
+      min-height: 36px;
+    }
+    main:has(#nav:not([hidden])) #screen + section {
+      display: none;
+    }
+    #nav {
+      align-items: center;
+      gap: 8px;
+    }
+    #nav:not([hidden]) {
+      display: flex;
+    }
+    @media (max-height: 540px) {
+      #swap {
+        font-size: 0;
+      }
+      #swap:after {
+        content: '⇄';
+        font-size: 15px;
+      }
+      #left,
+      #right {
+        max-width: 23vw;
+      }
+      main:has(#nav:not([hidden])) #screen {
+        width: min(98vw, calc((100dvh - 135px) * 1.7778));
+      }
+    }
   </style>
   <main>
     <header>
       <span>BRAINROT <b>ARENA</b></span
-      ><small>INTRO PREVIEW LAB / 01</small>
+      ><small>INTRO PREVIEW LAB / 02</small>
     </header>
     <section>
       <select id="left" aria-label="Первый"></select
@@ -156,6 +189,11 @@
       <button id="swap">⇄ Сменить стороны</button>
       <select id="right" aria-label="Второй"></select
       ><button id="solo2">▶ 2</button> <button id="all">▶ Вся серия</button>
+      <button id="gallery" aria-pressed="false">VS Gallery</button>
+      <span id="nav" hidden
+        ><button id="back" aria-label="Предыдущая пара">‹</button><span id="counter"></span
+        ><button id="forward" aria-label="Следующая пара">›</button></span
+      >
     </section>
     <div id="screen">
       <canvas id="art" width="1600" height="900"></canvas><canvas id="models"></canvas

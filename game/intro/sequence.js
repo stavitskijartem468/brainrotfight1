@@ -8,7 +8,15 @@ export function sequence(pair, solo, time) {
   const active = solo ?? (time < 2 ? 0 : 1)
   return pair.flatMap((id, i) =>
     vs || active === i
-      ? [{ id, side: i ? -1 : 1, vs, gap, t: vs ? 2 : time - (solo === null ? 2 * i : 0) }]
+      ? [
+          {
+            id,
+            side: i ? -1 : 1,
+            vs,
+            gap,
+            t: vs ? (id === 'croc' ? time - 2 : 2) : time - (solo === null ? 2 * i : 0),
+          },
+        ]
       : [],
   )
 }

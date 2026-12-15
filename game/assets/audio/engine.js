@@ -171,13 +171,14 @@ window.arenaAudio = (() => {
     if (!enabled || muted.has(layer) || !table?.[key] || paused || document.hidden) return
     const list = table[key],
       i = (variant[key] = ((variant[key] ?? -1) + 1) % list.length)
+    const mixLevel = channel === 'sfx' && code === '5s4' ? level * 0.7 : level
     const [offset, length] = list[i],
-      s = node('bank', channel, level, pan, priority)
+      s = node('bank', channel, mixLevel, pan, priority)
     if (!s) return
     const speed = rate * (list.length > 1 ? [1, 0.976, 1.029, 0.991, 1.016][i] : 1)
     s.playbackRate.value = speed
     s.start(0, offset, length)
-    if (channel === 'announcer' || (layer === 'Impact' && level > 0.36)) {
+    if (channel === 'announcer' || (layer === 'Impact' && (level > 0.36 || code === '1s3'))) {
       const t = ctx.currentTime
       duck.gain.cancelScheduledValues(t)
       duck.gain.setTargetAtTime(0.42, t, 0.018)
@@ -192,7 +193,7 @@ window.arenaAudio = (() => {
         offset,
         length,
         speed,
-        level,
+        level: mixLevel,
         pan,
         time: timeline,
         at: performance.now(),
@@ -254,8 +255,9 @@ window.arenaAudio = (() => {
     }
     for (const track of trailConfig[code].tracks)
       if (!track.lane && prev < track.start && a.t >= track.start) {
-        play('air', 'Whoosh', 0.32, pan, cfg[3], 'sfx', 1, code)
-        if (id === 0 || id === 4 || id === 7) play('sig' + id, 'Character', 0.14, pan, 1.3, 'sfx', 2, code)
+        const stretch = code === '8s2' ? 0.7 : 1
+        play('air', 'Whoosh', 0.32 * stretch, pan, cfg[3], 'sfx', 1, code)
+        if (id === 0 || id === 4 || id === 7) play('sig' + id, 'Character', 0.14 * stretch, pan, 1.3, 'sfx', 2, code)
       }
     seen.set(a, a.t)
   }
@@ -268,11 +270,12 @@ window.arenaAudio = (() => {
     if (!cfg) return
     const [, r, v] = cfg,
       p = stereo(enemy)
+    const contact = code === '1s3' ? v * 0.8 : v
     lastStrike = ctx.currentTime
-    play('crack', 'Impact', 0.45 * v, p, r, 'sfx', 0, code)
-    play('body', 'Body', 0.52 * v, p, r, 'sfx', 0, code)
-    play('sig' + id, 'Character', 0.54 * v, p, r, 'sfx', 1, code)
-    play('sig' + id, 'Tail', 0.14 * v, p * 0.68, r * 0.66, 'sfx', 2, code)
+    play('crack', 'Impact', 0.45 * contact, p, r, 'sfx', 0, code)
+    play('body', 'Body', 0.52 * contact, p, r, 'sfx', 0, code)
+    play('sig' + id, 'Character', 0.54 * contact, p, r, 'sfx', 1, code)
+    play('sig' + id, 'Tail', 0.14 * contact, p * 0.68, r * 0.66, 'sfx', 2, code)
     if (id === 5 || id === 6) play('land', 'Ground', 0.32, p, 0.82, 'sfx', 1, code)
     if (v > 0.8 && lastStrike - lastVoice > 0.32) {
       play('vox' + opponentId(), 'Voice', 0.25, p, 0.8, 'voice', 2, code)
@@ -315,7 +318,7 @@ window.arenaAudio = (() => {
       if (!s) continue
       const p = pos.reduce((a, b) => (Math.abs(a - cx) < Math.abs(b - cx) ? a : b))
       s.pan.pan.setTargetAtTime(k === 'forest' ? 0 : stereo(p), t, 0.24)
-      gain(s.vol, (k === 'forest' ? 0.45 : 0.31) / (1 + 0.12 * Math.abs(p - cx)), 0.26)
+      gain(s.vol, (k === 'forest' ? 0.45 : k === 'falls' ? 0.31 * 0.6 : 0.31) / (1 + 0.12 * Math.abs(p - cx)), 0.26)
     }
   }
   const api = {

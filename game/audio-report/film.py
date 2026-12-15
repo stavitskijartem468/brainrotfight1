@@ -40,7 +40,7 @@ for e in json.loads((d/'events.json').read_text()):
  y=np.interp(np.arange(0,l,e['speed']),np.arange(l),bank[a:a+l])/32768
  i=round(e['frame']*sr/fps);pan=e['pan']
  out[i:i+len(y)]+=y[:len(out)-i,None]*np.sqrt([(1-pan)/2,(1+pan)/2])*e['level']*dict(announcer=.9,voice=.75).get(e['channel'],1)
-for k,v in zip(['pulse','drums','forest','falls','fire'],[.15,.13,.11,.08,.07]):
+for k,v in zip(['pulse','drums','forest','falls','fire'],[.15,.13,.11,.08*.6,.07]):
  a=np.frombuffer(sp.check_output(['ffmpeg','-loglevel','error','-i','../assets/audio/'+k+'.ogg','-f','f32le','-']),'<f4')
  out+=np.resize(a,len(out))[:,None]*v
 out[-9600:]*=np.linspace(1,0,9600)[:,None]

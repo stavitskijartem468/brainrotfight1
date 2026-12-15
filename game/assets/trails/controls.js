@@ -13,74 +13,29 @@
  <label><input id="fixed" type="checkbox"> Фикс. камера</label>
  <label><input id="miss" type="checkbox"> Дальняя цель</label>
  <label><input id="left" type="checkbox"> Слева цель</label>
- <select id="debug"><option value="off">Чистый кадр</option><option value="solid">100% · опоры пилота</option><option value="anchors">Опоры</option><option value="history">История</option><option value="wire">Сетка</option></select>
+ <select id="debug"><option value="off">Чистый кадр</option><option value="solid">100% · опоры</option><option value="anchors">Опоры</option><option value="history">История</option><option value="wire">Сетка</option></select>
  </div><div style="display:flex;justify-content:space-between;margin:6px;color:#bed1da"><span id="legend">Текущий режим</span><output id="readout"></output></div>`);
- $('stage').nextElementSibling.insertAdjacentHTML('afterend','<details open><summary>Параметры дымки · только для просмотра</summary><div id="sliders" class="row"></div></details>');
- const presets=[
-  ['Стандарт · 16%',16,35,130,1,.32],
-  ...[24,32,40,50].map(n=>['Плотность · '+n+'%',n,35,130,1,.32]),
-  ...[50,75,100].map(n=>['Ширина · '+n+'%',16,n,130,1,.32]),
-  ...[180,220].map(n=>['Время · '+n+' мс',16,35,n,1,.32]),
-  ['Мягкий край',16,35,130,2,.32],
-  ['Без расширения',16,35,130,1,0],
-  ['A · 16% / 75% / 180 мс',16,75,180,2,.32],
-  ['B · 24% / 75% / 180 мс',24,75,180,2,.32],
-  ['C · 32% / 100% / 220 мс',32,100,220,2,.32]
- ];
  $('stage').insertAdjacentHTML('beforebegin',`<div class="row">
- <select id="pilot"><option value="">Шесть пилотов</option></select>
- <select id="preset"><option value="off">Без следа</option><option value="old">Старый шлейф</option></select>
- <button id="large">Крупно</button><button id="screen">Видео на весь экран</button></div>`);
- const pilotList=[[2,5,'Бита'],[4,7,'Пять вращений'],[3,1,'Хвост'],[7,5,'Хлыст'],[5,0,'Хобот'],[0,5,'Перекат']];
- pilotList.forEach((v,i)=>$('pilot').add(new Option(v[2],i)));
- presets.forEach((v,i)=>$('preset').add(new Option(v[0],i)));
- $('preset').value='0';
+ <button id="sequence">8 атак</button><button id="roster">Весь ростер</button>
+ <button id="stopDemo">Стоп</button><button id="interrupt">Прервать удар</button>
+ <button id="large">Крупно</button><button id="screen">На весь экран</button>
+ <output id="demoLabel">24% · 75% · 180 мс</output></div>`);
  $('screen').onclick=()=>$('view').requestFullscreen();
  $('large').onclick=()=>{
   $('zoom').value=+$('zoom').value===1?1.6:1;
   $('large').textContent=+$('zoom').value===1?'Крупно':'Игровой масштаб';
   redraw()
  };
- $('pilot').onchange=async()=>{
-  if(!api()||!$('pilot').value)return;
-  pause();
-  const [i,k]=pilotList[+$('pilot').value];
-  $('fighter').value=i;$('target').value=i===0?1:0;
-  api().reset();await refresh();$('attack').value=k;$('cast').click()
- };
- const values={};
  const fx=()=>$('game').contentWindow.fx;
  const redraw=()=>api()?.redraw();
- for(const [key,title,min,max,step,v] of [
-  ['opacity','Плотность',0,50,1,16],['life','Время, мс',50,230,5,130],['width','Ширина',10,100,1,35],
-  ['softness','Мягкость',.35,2,.05,1],['speed','Порог ×',.25,3,.05,1],['fade','Спад ×',.6,2,.05,1],
-  ['expansion','Расширение',0,.32,.32,.32],['count','Точки',0,16,1,0],['noise','Фактура',0,1,.05,1]
- ]){
-  values[key]=v;
-  $('sliders').insertAdjacentHTML('beforeend',`<label>${title} <input id="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"><output id="v${key}"></output></label>`)
- }
- $('sliders').insertAdjacentHTML('beforeend','<label>Цвет <input type="color" id="ink" value="#e4e6e5"></label><button id="defaults">Вернуть стандарт</button>');
  function sync(){
-  const o=fx()?.options;
-  for(const key in values){
-   const n=+$(key).value,percent=key==='opacity'||key==='width';
-   $('v'+key).textContent=key==='count'?(n?Math.max(3,n):'авто'):n+(percent?'%':'');
-   if(o)o[key]=percent?n/100:key==='count'&&n?Math.max(3,n):n
-  }
-  if(!o)return;
-  o.legacy=$('preset').value==='old';
-  o.enabled=$('enabled').checked;o.color=$('ink').value;o.debug=$('debug').value;
-  fx().material.wireframe=o.debug==='wire';redraw()
+  if(!fx())return;
+  fx().options.enabled=$('enabled').checked;
+  fx().options.debug=$('debug').value;
+  fx().material.wireframe=$('debug').value==='wire';
+  redraw()
  }
- $('preset').onchange=()=>{
-  const id=$('preset').value;
-  const preset=presets[+id]||presets[0];
-  ['opacity','width','life','softness','expansion'].forEach((key,i)=>$(key).value=preset[i+1]);
-  $('enabled').checked=id!=='off';$('debug').value='off';sync();
-  if(api())$('cast').click()
- };
- $('defaults').onclick=()=>{$('preset').value='0';for(const k in values)$(k).value=values[k];$('ink').value='#e4e6e5';$('enabled').checked=true;$('debug').value='off';sync()};
- $('sliders').oninput=$('debug').oninput=$('enabled').oninput=sync;
+ $('debug').oninput=$('enabled').oninput=sync;
  $('arena').oninput=redraw;
  function pause(){playing=false;$('play').textContent='▶ Пуск'}
  function rewind(){
@@ -92,10 +47,66 @@
  $('cast').onclick=()=>{if(!api())return;rewind();api().attack();$('play').click()};
  $('step').onclick=()=>{pause();if(!api())return;if(!api().state().active)api().attack();api().tick(1/+$('rate').value)};
  $('layout').oninput=()=>{$('legend').textContent=$('layout').value==='one'?'Текущий режим':'Слева без следа · справа с дымкой';refresh()};
+ let demo=null;
+ function stop(){
+  demo=null;
+  pause();
+  $('demoLabel').textContent='24% · 75% · 180 мс'
+ }
+ async function nextTake(){
+  const current=demo;
+  if(!current||current.index>=current.end){stop();return}
+  current.loading=true;
+  const number=current.index++;
+  const fighter=Math.floor(number/16);
+  const attack=Math.floor(number/2)%8;
+  const enabled=number%2===1;
+  $('fighter').value=fighter;
+  $('target').value=fighter===0?3:0;
+  $('enabled').checked=enabled;
+  fx().options.enabled=enabled;
+  api().reset();
+  if(current.loaded!==fighter){
+   await refresh();
+   if(current!==demo)return;
+   current.loaded=fighter;
+  }
+  $('attack').value=attack;
+  $('demoLabel').textContent=fighters[fighter]+' · '+$('attack').selectedOptions[0].text+(enabled?' · 24%':' · Без дымки');
+  api().attack();
+  current.loading=false;
+  current.tail=0;
+  playing=true;
+  $('play').textContent='Ⅱ Пауза'
+ }
+ function sequence(first,count){
+  if(!api()?.state().ready)return;
+  pause();
+  $('layout').value='one';
+  demo={index:first*16,end:(first+count)*16};
+  nextTake()
+ }
+ $('sequence').onclick=()=>sequence(+$('fighter').value,1);
+ $('roster').onclick=()=>sequence(0,8);
+ $('stopDemo').onclick=stop;
+ $('interrupt').onclick=()=>{api()?.interrupt();redraw()};
+ for(const key of ['cast','step','reset','attack','fighter','target','miss','left']){
+  $(key).addEventListener($(key).tagName==='BUTTON'?'click':'input',()=>{if(demo)stop()},true)
+ }
+ const request=new URLSearchParams(location.search).get('demo');
+ let initial=request!==null;
  window.advance=t=>{
   if(!api())return;
+  if(initial&&api().state().ready){
+   initial=false;
+   if(request==='all')sequence(0,8);
+   else if(/^[1-8]$/.test(request))sequence(Number(request)-1,1);
+  }
+  if(demo?.loading)return;
   const rate=+$('rate').value;
-  if(playing&&t-stamp>=1000/rate/+$('slow').value-.6&&api().state().ready){api().tick(1/rate);stamp=t}
+  if(playing&&t-stamp>=1000/rate/+$('slow').value-.6&&api().state().ready){api().tick(1/rate);stamp=t;
+   if(demo&&!api().state().active&&++demo.tail>=rate*.45)nextTake()
+  }
   const s=api().state();
   $('readout').textContent=(s.active?Math.round(s.t*1000)+' мс':'Стойка')+' · урон '+s.damage;
  };

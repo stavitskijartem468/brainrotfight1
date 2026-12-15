@@ -1,11 +1,11 @@
-<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Attack Trail Lab</title>
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Attack Trail Lab · Full Roster</title>
 <script>
 // Share the High Poly lab shell without forking the game or its material system.
 fetch('../lab/index.html').then(r=>r.text()).then(html=>{
  const base=new URL('../lab/',location.href);
- const scripts=['anchors','config','attack-trails','bridge'].map(n=>'<script src="trails/'+n+'.js"><\\/script>').join('');
+ const scripts=['bridge'].map(n=>'<script src="trails/'+n+'.js"><\\/script>').join('');
  const page=html.replace('<html lang="ru">','<html lang="ru"><base href="'+base+'">')
-  .replaceAll('Visual Quality Lab','Attack Trail Lab')
+  .replaceAll('Visual Quality Lab','Attack Trail Lab · Full Roster')
   .replace('BR / 01','BR / 02')
   .replace('A ↔ вариант','Без / со следом')
   .replace('Слева всегда A.','Слева тот же режим без дымки.')

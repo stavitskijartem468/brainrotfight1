@@ -399,6 +399,7 @@ function drawWithRecovery(){
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
   drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
+  combatTrails.draw();
   renderer3.render(scene3,camera3);
  }finally{
   restoreBatFlow();

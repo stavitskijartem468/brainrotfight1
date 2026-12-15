@@ -1,9 +1,9 @@
-// Installed only by the experimental viewer. Sample once per simulation timestamp.
+// Sample once per simulation timestamp.
 function createAttackTrails(scene,renderer,actors){
  const T=THREE,V=T.Vector3,N=16,clock=[0,25,50,75,100,130],alpha=[.16,.14,.10,.06,.025,0];
- const options={expansion:.32,legacy:false,enabled:true,profile:1,opacity:.16,life:130,width:.35,softness:1,speed:1,fade:1,count:0,color:'#e4e6e5',noise:1,debug:'off'};
+ const options={expansion:.32,enabled:true,profile:1,opacity:.24,life:180,width:.75,softness:2,speed:1,fade:1,count:0,color:'#e4e6e5',noise:1,debug:'off'};
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
- function opacity(ms,peak=Math.min(.16,options.opacity)){
+ function opacity(ms,peak=Math.min(.24,options.opacity)){
   const u=ms*130/options.life*options.fade;
   for(let i=1;i<6;i++)if(u<clock[i])return (alpha[i-1]+(alpha[i]-alpha[i-1])*smooth((u-clock[i-1])/(clock[i]-clock[i-1])))*(peak/.16);
   return 0
@@ -55,6 +55,7 @@ function createAttackTrails(scene,renderer,actors){
    p.copy(tipRest);if(name==='grip')p.lerp(handRest,.4);
    return p.applyMatrix4(data.nodes.Club.matrixWorld)
   }
+  if(name==='cupEdge')return p.set(0,.12,.13).applyMatrix4(data.nodes.Cup.matrixWorld);
   if(node)return p.setFromMatrixPosition(node.matrixWorld);
   const j=trailVertex[name];
   if(i===1){
@@ -133,17 +134,12 @@ function createAttackTrails(scene,renderer,actors){
    if(normal.lengthSq()<1e-10)normal.set(0,1,0);else normal.normalize();
    if(before&&normal.dot(newer.side)<0)normal.negate();
    h.side.copy(normal);
-   const pilot=trailConfig[h.key].pilot&&!options.legacy;
-   const expansion=pilot?options.expansion:(options.profile?.16:0);
-   const w=.5*options.width*h.width*(1+expansion*clamp(age/options.life));
-   let power=opacity(age)*h.power;
-   if(pilot){
-    const fast=smooth((h.speed/h.threshold-.32)/.68);
-    const gain=h.speed?fast:Math.min(1,h.power/.77);
-    // The sign selects the pilot shader without a separate material or draw.
-    const peak=Math.min(.5,Math.max(0,options.opacity));
-    power=options.debug==='solid'?-1:-opacity(age,peak)*gain;
-   }
+   const w=.5*options.width*h.width*(1+options.expansion*clamp(age/options.life));
+   const fast=smooth((h.speed/h.threshold-.32)/.68);
+   const gain=h.speed?fast:Math.min(1,h.power/.77);
+   // Negative density selects the approved soft core in the original shader.
+   const peak=Math.min(.24,Math.max(0,options.opacity));
+   const power=options.debug==='solid'?-1:-opacity(age,peak)*gain;
    const v=2*count;
    for(let k=0;k<2;k++){
     temp.copy(h.p).addScaledVector(normal,k?w:-w);l.pos.setXYZ(v+k,temp.x,temp.y,temp.z);l.uv.setXY(v+k,h.path,k);l.fade.setX(v+k,power)
@@ -172,14 +168,19 @@ function createAttackTrails(scene,renderer,actors){
    if(config?.tracks.length)actors[i].root.updateMatrixWorld(true);
    for(let j=0;j<2;j++){
     const l=lanes[side*2+j];
-    if(!config?.tracks.length||hitStates[i]?.strength){clear(l);continue}
+    if(hitStates[i]?.strength){
+     l.track=null;
+     build(l,now,limit);
+     continue
+    }
+    if(!config?.tracks.length){clear(l);continue}
     if(l.cast!==a){clear(l);l.cast=a}
     if(now!==lastTime){
      let b=null;
      for(let k=0;k<config.tracks.length;k++){const t=config.tracks[k];if(t.lane===j&&a.t>=t.start&&a.t<t.end){b=t;break}}
      if(b)add(l,i,a,key,b,now);else l.track=null
     }
-    build(l,now,config.pilot&&!options.count?Math.max(limit,Math.ceil(options.life*.06)+1):limit)
+    build(l,now,!options.count?Math.max(limit,Math.ceil(options.life*.06)+1):limit)
    }
   }
   lastTime=now

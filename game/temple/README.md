@@ -73,6 +73,8 @@ python3 tools/polish_views.py
 python3 tools/film.py
 OUTPUT=polish python3 tools/live.py
 COMBAT_OUT=polish/combat.csv python3 tools/combat.py
+python3 tools/endurance.py
+python3 tools/check_polish.py
 python3 tools/polish_report.py
 ```
 

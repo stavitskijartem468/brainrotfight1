@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungle Temple · Сравнение</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:2vw;background:#091613;color:#faf4db;font:16px/1.45 system-ui}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}header{justify-content:space-between}h1{font:italic 1000 clamp(30px,5vw,63px)/1 Arial;margin:2px 0;letter-spacing:-.05em}a,button{background:#1b302c;border:1px solid #3c5447;color:inherit;padding:10px 15px;font:inherit;cursor:pointer;text-decoration:none;border-radius:4px}a,button[aria-pressed=true]{background:#e8bc5c;color:#121915;font-weight:700}button:hover{border-color:#e8bc5c}section{display:grid;position:relative;overflow:hidden;background:#151e22;aspect-ratio:760/428}img,video{position:absolute;width:100%;height:100%;object-fit:contain}#compare{clip-path:inset(0 50% 0 0)}input{accent-color:#e8bc5c;flex:1;min-width:100px}small{color:#daba79;letter-spacing:.1em}footer[hidden]{display:none}select{font:inherit;background:#203d34;color:white;padding:10px;border:1px solid #497559;border-radius:4px}p{color:#cad9cc}
+</style></head>
+<body>
+<header><div><small>BRAINROT ARENA / 05</small><h1>JUNGLE TEMPLE</h1></div><a href="../../assets/temple/">Открыть 3D-лабораторию ↗</a></header>
+<nav><button id="still">До и после</button><button id="play">Видео боя</button><select id="style" aria-label="Сравнить варианты"></select></nav>
+<section>
+<img id="photo" src="after.jpg" alt="Храм после обработки">
+<img id="compare" src="before.jpg" alt="Исходная сборка">
+<video hidden controls playsinline loop preload="metadata" poster="after.jpg" src="fight.mp4"></video>
+</section>
+<footer><span>До</span><input aria-label="Разделитель" type="range"><span>После</span></footer>
+<p id="caption"></p>
+<nav id="pairs"></nav>
+<script>
+const $=id=>document.getElementById(id)
+const video=document.querySelector('video'), foot=document.querySelector('footer')
+function view(src,desc,compare=false){
+ video.pause();video.hidden=true
+ $('photo').src=src+'.jpg'
+ $('photo').alt=desc
+ $('compare').hidden=foot.hidden=!compare
+ $('caption').textContent=desc
+ for(const item of document.querySelectorAll('button'))item.setAttribute('aria-pressed',item.dataset.frame===src)
+}
+$('still').dataset.frame='after'
+$('still').onclick=()=>{view('after','Передвигайте ползунок. Слева исходная сборка, справа обновлённый храм при той же камере и позе.',true);$('style').selectedIndex=0}
+$('play').onclick=()=>{
+ $('caption').textContent='Два фрагмента игровых поединков. Кадры записаны с фиксированным шагом 1/24 секунды.'
+ $('compare').hidden=foot.hidden=true;video.hidden=false;video.play()
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b===$('play'))
+}
+$('style').add(new Option('Свет и отражения',''))
+for(const [id,title] of Object.entries({panorama:'Панорама',left:'Левая граница',right:'Правая граница',far:'Дальняя дистанция',live:'В бою',before:'A · Исходный вид',rigB:'B · Солнечный свет',rigC:'C · Мягкий свет',rigD:'D · Закат',rigE:'E · Комбинированный свет',tone0:'Без тональной компрессии',tone4:'ACES Filmic',tone6:'AgX',reflection1:'Окружение',reflection2:'Силуэт',reflection3:'Планарное отражение',reflection4:'Смешанное отражение'}))$('style').add(new Option(title,id))
+$('style').onchange=()=>{if(!$('style').value)return $('still').click();view($('style').value,$('style').selectedOptions[0].text+' · тестовый кадр')}
+document.querySelector('input').oninput=e=>$('compare').style.clipPath='inset(0 '+(100-e.target.value)+'% 0 0)'
+;['Бурбалони','Крокодило','Сахур','Тралалеро','Балерина','Лирили','Триппи','Патапим'].forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=name;b.dataset.frame='pair'+i
+ b.onclick=()=>{view(b.dataset.frame,name+' · High, боевая камера');$('style').selectedIndex=0}
+ $('pairs').append(b)
+})
+$('still').click()
+</script></body></html>

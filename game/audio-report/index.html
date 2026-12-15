@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Brainrot Arena · 64 атаки</title
+  ><link rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #090f1d;
+      color: white;
+      max-width: 1080px;
+      margin: auto;
+      padding: 20px;
+      font: 15px system-ui;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2 {
+      font: italic 1000 clamp(22px, 3vw, 34px) Arial;
+      margin: 5px 0;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+    }
+    a,
+    em {
+      color: #d2ff43;
+    }
+    p {
+      color: #c6d1e8;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(390px, 100%), 1fr));
+      gap: 15px;
+    }
+    article {
+      background: linear-gradient(115deg, #182847, #101a2d);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #293958;
+    }
+    h2 {
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    img {
+      width: 62px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #2863be;
+    }
+    audio {
+      width: 100%;
+      margin: 12px 0;
+      height: 40px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    button {
+      color: white;
+      background: #243856;
+      padding: 9px;
+      border: 1px solid transparent;
+      text-align: left;
+      border-radius: 5px;
+      cursor: pointer;
+      font: bold 13px system-ui;
+      min-height: 44px;
+    }
+    button:nth-child(even) {
+      background: #243055;
+    }
+    button:hover {
+      border-color: #d2ff43;
+    }
+    button.on {
+      color: #101725;
+      background: #d2ff43;
+    }
+    small {
+      display: block;
+      color: #a6bad6;
+      margin: 0 0 7px;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+  </style>
+  <header>
+    <h1>Brainrot Arena <em>/ 64 атаки</em></h1>
+    <a href="../assets/audio/">Открыть Audio Lab</a>
+  </header>
+  <p>
+    Выбери удар или послушай все восемь подряд. Сначала звучат обычные приёмы, затем специальные. Звёздочкой
+    отмечены утверждённые эталоны.
+  </p>
+  <main></main>
+  <script type="module">
+    import { roster } from '../assets/intro/actors.js'
+    const catalog = await (await fetch('registry.json')).json()
+    const times = [0, 1, 2, 3, 4, 7, 10, 13]
+    let current
+    Object.entries(roster).forEach(([key, name], i) => {
+      const box = document.createElement('article')
+      box.innerHTML =
+        '<h2><img alt="" src="../assets/intro/cards/' +
+        key +
+        '.webp">' +
+        name +
+        '</h2><audio controls preload="metadata" src="fighter-' +
+        (i + 1) +
+        '.mp3"></audio><section><small>Обычные</small><small>Специальные</small></section>'
+      const audio = box.querySelector('audio'),
+        buttons = []
+      let until = Infinity
+      audio.onplay = () => {
+        if (current !== audio) current?.pause()
+        current = audio
+      }
+      audio.onpause = () => {
+        until = Infinity
+        buttons.forEach((b) => b.classList.remove('on'))
+      }
+      function update() {
+        if (audio.paused) return
+        if (audio.currentTime >= until) {
+          audio.pause()
+          return
+        }
+        const index = times.findLastIndex((t) => audio.currentTime >= t)
+        buttons.forEach((b, j) => b.classList.toggle('on', j === index))
+        raf = requestAnimationFrame(update)
+      }
+      let raf
+      audio.onplaying = () => {
+        cancelAnimationFrame(raf)
+        update()
+      }
+      for (let k = 1; k <= 4; k++)
+        for (const type of ['b', 's']) {
+          const j = k - 1 + (type === 's' ? 4 : 0),
+            b = document.createElement('button'),
+            move = catalog[i + 1 + type + k]
+          b.textContent = (move.status === 'REFERENCE' ? '★ ' : '') + move.name
+          b.onclick = () => {
+            until = times[j + 1] ?? Infinity
+            audio.currentTime = times[j]
+            audio.play()
+          }
+          buttons[j] = b
+          box.querySelector('section').append(b)
+        }
+      document.querySelector('main').append(box)
+    })
+  </script>
+</html>

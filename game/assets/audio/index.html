@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
   />
-  <link rel="icon" href="data:," /><title>Brainrot Arena • Audio Quality Lab</title>
+  <link rel="icon" href="data:," /><title>Brainrot Arena • Audio Quality Lab · 64</title>
   <style>
     * {
       box-sizing: border-box;
@@ -160,9 +160,9 @@
     }
   </style>
   <header>
-    <h1>Brainrot Arena <em>/ Audio Lab</em></h1>
+    <h1>Brainrot Arena <em>/ Audio Lab · 64</em></h1>
     <nav>
-      <a href="../../audio-report/pilot.mp4">▶ 8 приёмов</a> ·
+      <a href="../../audio-report/">▶ Слушать все 64</a> ·
       <a href="../../audio-report/comparison.mp4">До и после</a> ·
       <a href="../?arena=temple&quality=Low">Игра</a>
     </nav>
@@ -175,6 +175,7 @@
         ><select id="mode" aria-label="Звук">
           <option>Upgrade</option>
           <option>Original · тишина</option>
+          <option>Пилот · 8 атак</option>
         </select>
       </nav>
       <iframe id="game" title="Боевая сцена" allow="autoplay; fullscreen" allowfullscreen></iframe>
@@ -182,6 +183,14 @@
         <button id="play" disabled>▶ Приём</button><label><input id="miss" type="checkbox" />Промах</label
         ><label><input id="right" type="checkbox" />Справа</label><button id="fight">Бой с ИИ</button
         ><button id="stop">Стоп</button><button id="full">⛶ На весь экран</button>
+      </nav>
+      <nav style="margin-top: 10px">
+        <button id="sequence">Все 8 подряд</button>
+        <button id="repeat">Повтор ×3</button>
+        <label><input id="interrupt" type="checkbox" />Прервать через 80 мс</label>
+        <select id="solo" aria-label="Слушать слой">
+          <option value="">Все слои</option>
+        </select>
       </nav>
       <h2>События <em>/ 3 секунды</em></h2>
       <output id="status">Загрузка моделей…</output>
@@ -198,8 +207,8 @@
     </aside>
   </main>
   <footer>
-    ★ Индивидуальный звук пилота · Остальные 56 приёмов доступны для проверки анимации. В режиме «Промах»
-    результат зависит от механики приёма.
+    ★ Утверждённый пилот · 32 обычных и 32 специальных приёма. Толчок стопой Патапима проверяется во
+    встречной атаке с акулой.
   </footer>
   <script type="module">
     import { roster } from '../intro/actors.js'
@@ -267,12 +276,25 @@
       $('fighter').onchange = select
       select()
       audio.mixer($('mix'))
+      const switches = {}
+      function mix() {
+        for (const [k, s] of Object.entries(switches)) {
+          const solo = $('solo').value
+          s.disabled = !!solo
+          if (solo ? solo === k : s.checked) audio.muted.delete(k)
+          else audio.muted.add(k)
+        }
+        audio.solo = $('solo').value
+      }
+      $('solo').onchange = mix
       for (const [k, v] of Object.entries(layers)) {
+        $('solo').add(new Option('Соло · ' + v, k))
         const l = document.createElement('label'),
           s = document.createElement('input')
         s.type = 'checkbox'
         s.checked = true
-        s.onchange = () => (s.checked ? audio.muted.delete(k) : audio.muted.add(k))
+        switches[k] = s
+        s.onchange = mix
         l.append(s, v)
         $('layers').append(l)
       }
@@ -294,33 +316,59 @@
         if (e.layer === 'Impact')
           $('status').textContent = 'Попаданий — ' + events.filter((o) => o.layer === 'Impact').length
       }
-      $('mode').onchange = () => audio.enable(!$('mode').selectedIndex)
-      async function run(duel) {
-        await audio.unlock()
-        if (!w.document.querySelector('#post').hidden) {
-          w.document.querySelector('[data-result=home]')?.click()
-        }
-        await studio.prepare()
-        events.length = 0
-        paint()
-        $('events').textContent = ''
-        $('status').textContent = $('mode').selectedIndex
-          ? 'Исходная сборка · без звука'
-          : audio.pilots[$('attack').value]
-            ? 'Ожидание контакта'
-            : 'Без индивидуального звука'
-        studio.run($('attack').value, $('miss').checked, $('right').checked, duel)
-        start = 1
+      $('mode').onchange = () => {
+        audio.baseline($('mode').selectedIndex === 2)
+        audio.enable($('mode').selectedIndex !== 1)
       }
-      $('play').onclick = () => run(false)
-      $('fight').onclick = () => run(true)
-      $('stop').onclick = () => {
+      let generation = 0
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+      function cancel() {
+        generation++
         studio.stop()
         start = 0
         $('status').textContent = 'Остановлено'
       }
+      async function run(type) {
+        const token = ++generation
+        const duel = type === 'fight'
+        const list =
+          type === 'sequence'
+            ? [...$('attack').options].map((o) => o.value)
+            : Array(type === 'repeat' ? 3 : 1).fill($('attack').value)
+        await audio.unlock()
+        if (token !== generation) return
+        if (!w.document.querySelector('#post').hidden)
+          w.document.querySelector('[data-result=home]')?.click()
+        await studio.prepare()
+        for (const [n, code] of list.entries()) {
+          if (token !== generation) return
+          $('attack').value = code
+          events.length = 0
+          paint()
+          $('events').textContent = ''
+          const prefix = list.length > 1 ? n + 1 + ' / ' + list.length + ' · ' : ''
+          $('status').textContent =
+            prefix + (duel ? 'Бой с ИИ' : $('attack').selectedOptions[0].textContent)
+          start = 1
+          studio.run(code, $('miss').checked, $('right').checked, duel, !duel && $('interrupt').checked)
+          if (duel) return
+          while (token === generation && !studio.done && studio.elapsed < 5) await wait(50)
+          await wait(480)
+          if (token !== generation) return
+          const count = events.filter((o) => o.layer === 'Impact' && o.code === code).length
+          $('status').textContent =
+            prefix + $('attack').selectedOptions[0].textContent + ' · Акценты попадания — ' + count
+        }
+      }
+      $('fighter').onchange = () => {
+        cancel()
+        select()
+      }
+      $('attack').onchange = cancel
+      for (const type of ['play', 'fight', 'repeat', 'sequence']) $(type).onclick = () => run(type)
+      $('stop').onclick = cancel
       $('full').onclick = () => frame.requestFullscreen()
-      $('status').textContent = 'Готово · ★ Восемь пилотных приёмов'
+      $('status').textContent = 'Готово · 64 приёма'
       $('play').disabled = false
       paint()
     }

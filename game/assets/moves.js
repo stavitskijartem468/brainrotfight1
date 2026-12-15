@@ -101,6 +101,7 @@ function initializeMove(a){
    const shot={...position,dir,length:k===2?size:.27,powered:k===3,castSource:a};
    if(!a.detachedRocket)missiles.push(shot);
    if(k===2&&!a.detachedRocket)window.arenaAudio?.rocket(position.x);
+   if(k===3&&!a.detachedRocket)window.arenaAudio?.salvo(position.x,j);
    if(k===2&&!a.detachedRocket)polishRelease.add(a);
    if(k===3&&!a.detachedRocket)crocSalvoRelease.set(a,j);
    return shot;
@@ -249,6 +250,7 @@ function sweepPose(s,t){
 function tickPairedThrow(move,dt){
  const pair=move.pairedThrow(dt),receiver=opponentId();
  x=pair.attackerX;enemy=pair.victimX;
+ if(pair.time>=.56&&pair.time-dt<.56)window.arenaAudio?.landing(enemy,receiver);
  if(move.sweep){
   move.pairTime=pair.time;
   x=THREE.MathUtils.lerp(move.sweep.start,move.sweep.end,THREE.MathUtils.smoothstep(pair.time,0,.56));
@@ -458,6 +460,7 @@ function effects(background,screen,floor,dt){
  if(pose?.coconut)nut(pose.coconut);
  for(const m of missiles.slice()){
   arenaLens.projectile=m.castSource;
+  window.arenaAudio?.cast(m);
   g=m.passed?sparks:background;
   if(m.butterfly){
    const old=m.x,step=Math.min(dt,m.life);m.age+=step;m.life-=step;m.x+=m.dir*4.2*ballerinaScale*step;

@@ -10,6 +10,10 @@ window.arenaAudio = (() => {
     '7s3': ['Плавучий бросок', 0.94, 0.88, 1.6],
     '8s2': ['Хлыст', 1.09, 0.92, 2.16],
   }
+  const roster = {}
+  let pilotOnly = false
+  const releaseTimes = { '6s4': 0.18, '8s4': 0.28 }
+  const launched = new WeakSet()
   const defaults = { master: 100, sfx: 100, voice: 75, announcer: 90, music: 45, arena: 30, ui: 60 }
   const labels = ['Общая', 'Боевые эффекты', 'Голоса', 'Диктор', 'Музыка', 'Окружение', 'Интерфейс']
   const levels = { ...defaults },
@@ -111,7 +115,18 @@ window.arenaAudio = (() => {
       .then(([t, b]) => {
         table = t
         buffers.bank = b
-        return Promise.all(loopNames.map(async (k) => (buffers[k] = await load(k + '.ogg'))))
+        return Promise.all([
+          Promise.all(loopNames.map(async (k) => (buffers[k] = await load(k + '.ogg')))),
+          Promise.all([fetch('audio/roster.json').then((r) => r.json()), load('roster.wav')])
+            .then(([rows, pcm]) => {
+              buffers.roster = pcm
+              for (const [code, row] of Object.entries(rows)) {
+                roster[code] = row
+                table[code] = row.takes
+              }
+            })
+            .catch((e) => console.warn('Roster audio', e)),
+        ])
       })
       .then(() => {
         if (phase === 'battle') startLoops()
@@ -167,13 +182,25 @@ window.arenaAudio = (() => {
   }
   const stereo = (p) =>
     Math.max(-0.72, Math.min(0.72, (((p - cx) * scale) / Math.max(1, innerWidth)) * 1.45))
-  function play(key, layer, level = 1, pan = 0, rate = 1, channel = 'sfx', priority = 2, code = '') {
+  function play(
+    key,
+    layer,
+    level = 1,
+    pan = 0,
+    rate = 1,
+    channel = 'sfx',
+    priority = 2,
+    code = '',
+    cursor = key,
+  ) {
+    if (lab && api.solo && api.solo !== layer) return
     if (!enabled || muted.has(layer) || !table?.[key] || paused || document.hidden) return
+    // Recovery cues must not advance the approved attacks' sample rotation.
     const list = table[key],
-      i = (variant[key] = ((variant[key] ?? -1) + 1) % list.length)
+      i = (variant[cursor] = ((variant[cursor] ?? -1) + 1) % list.length)
     const mixLevel = channel === 'sfx' && code === '5s4' ? level * 0.7 : level
     const [offset, length] = list[i],
-      s = node('bank', channel, mixLevel, pan, priority)
+      s = node(roster[key] ? 'roster' : 'bank', channel, mixLevel, pan, priority)
     if (!s) return
     const speed = rate * (list.length > 1 ? [1, 0.976, 1.029, 0.991, 1.016][i] : 1)
     s.playbackRate.value = speed
@@ -239,11 +266,60 @@ window.arenaAudio = (() => {
       if (beat < 2) play('vox' + i, 'Voice', 0.31, beat ? 0.32 : -0.32, 1, 'voice')
     }
   }
+  // Use local move time, including slowdown. There are no pending attack timers.
+  function scoreMotion(a, code, row) {
+    if (pilotOnly) return
+    const prev = seen.get(a) ?? -1,
+      pan = stereo(x),
+      v = row.weight
+    const cross = (t) => prev < t && a.t >= t
+    if (prev < 0) {
+      play('step', 'Anticipation', 0.09 + 0.085 * v, pan, 1.58 - v, 'sfx', 3, code)
+      if (a.skill && v > 0.7 && ctx.currentTime - lastVoice > 0.85) {
+        play('vox' + id, 'Voice', 0.17, pan, 1.06, 'voice', 2, code)
+        lastVoice = ctx.currentTime
+      }
+    }
+    const tracks = trailConfig[code].tracks
+    const air = () => {
+      play('air', 'Whoosh', 0.12 + 0.17 * v, pan, row.air, 'sfx', 2, code)
+      play(code, 'Character', 0.06 + 0.077 * v, pan, 1.36, 'sfx', 2, code)
+    }
+    for (const track of tracks) if (!track.lane && cross(track.start)) air()
+    const release = releaseTimes[code]
+    if (release && cross(release)) air()
+    if (!tracks.length && !release) {
+      seen.set(a, a.t)
+      return
+    }
+    const end = tracks.length ? tracks[tracks.length - 1].end : release + 0.12
+    if (cross(end)) play('air', 'Tail', 0.075 * v, pan, row.air * 1.35, 'sfx', 1, code)
+    seen.set(a, a.t)
+  }
+  function scoreHit(code, row) {
+    if (pilotOnly) return
+    const v = row.weight,
+      pan = stereo(enemy),
+      pitch = 1.63 - 0.85 * v
+    const quick = ['2s4', '3s4', '4s3', '5s1', '7s2', '7s4', '8s1'].includes(code)
+    const power = v * (quick ? 0.83 : 1)
+    lastStrike = ctx.currentTime
+    play('crack', 'Impact', 0.37 * power, pan, pitch, 'sfx', 0, code)
+    play(code, 'Character', 0.58 * power, pan, 1, 'sfx', 0, code)
+    play('body', 'Body', (0.22 + 0.29 * v) * power, pan, pitch, 'sfx', 1, code)
+    if (!quick && v > 0.54) play('sig' + id, 'Tail', 0.16 * v, pan * 0.78, pitch, 'sfx', 2, code)
+    if (['sweep', 'slide', 'roll', 'stomp', 'bind'].includes(row.kind))
+      play('land', 'Ground', 0.23 * power, pan, 0.95, 'sfx', 2, code)
+    if (v >= 0.72 && lastStrike - lastVoice > 0.43) {
+      play('vox' + opponentId(), 'Voice', 0.19, pan, 0.9, 'voice', 2, code)
+      lastVoice = lastStrike
+    }
+  }
   function motion(a) {
     if (!enabled || !table) return
     const code = id + 1 + (a.skill ? 's' : 'b') + (a.k + 1),
       cfg = pilots[code]
-    if (!cfg) return
+    if (!cfg) return roster[code] && scoreMotion(a, code, roster[code])
     const pan = stereo(x),
       prev = seen.get(a) ?? -1
     if (prev < 0) {
@@ -257,7 +333,8 @@ window.arenaAudio = (() => {
       if (!track.lane && prev < track.start && a.t >= track.start) {
         const stretch = code === '8s2' ? 0.7 : 1
         play('air', 'Whoosh', 0.32 * stretch, pan, cfg[3], 'sfx', 1, code)
-        if (id === 0 || id === 4 || id === 7) play('sig' + id, 'Character', 0.14 * stretch, pan, 1.3, 'sfx', 2, code)
+        if (id === 0 || id === 4 || id === 7)
+          play('sig' + id, 'Character', 0.14 * stretch, pan, 1.3, 'sfx', 2, code)
       }
     seen.set(a, a.t)
   }
@@ -267,7 +344,11 @@ window.arenaAudio = (() => {
     const code =
       id + 1 + (slot != null ? 's' + (slot + 1) : action && !action.skill ? 'b' + (action.k + 1) : '')
     const cfg = pilots[code]
-    if (!cfg) return
+    if (!cfg) {
+      if (roster[code]) scoreHit(code, roster[code])
+      api.dispatchMs = performance.now() - now
+      return
+    }
     const [, r, v] = cfg,
       p = stereo(enemy)
     const contact = code === '1s3' ? v * 0.8 : v
@@ -292,12 +373,42 @@ window.arenaAudio = (() => {
         pose = n ? victimPose : verticalPose
       const state = (steps[i] ??= { x: p, air: false, d: 0 })
       const air = !!(pose?.airborne || falls[i])
+      const low = pose?.clip === 'GroundPress',
+        down = hitStates[i]?.strength === 'strong'
+      const rate = [1.11, 1.25, 1.02, 1.29, 1.49, 0.7, 0.87, 0.79][i]
+      if (!pilotOnly) {
+        if (low && !state.low) play('air', 'Whoosh', 0.08, stereo(p), 2.1 * rate, 'sfx', 3)
+        if (state.down && !down) play('step', 'Ground', 0.13, stereo(p), rate, 'sfx', 3, '', 'rise')
+        if (
+          state.down &&
+          hitStates[i]?.pose?.time >= ([2, 4, 5, 7].includes(i) ? 0.2 : 0.26) &&
+          !state.fell
+        ) {
+          play('land', 'Ground', 0.25, stereo(p), rate, 'sfx', 2, '', 'fall')
+          state.fell = true
+        }
+        if (!down) state.fell = false
+        state.low = low
+        state.down = down
+      }
       if (air !== state.air)
-        play(air ? 'air' : 'land', air ? 'Whoosh' : 'Ground', air ? 0.12 : 0.26, stereo(p), 1.35, 'sfx', 2)
+        play(
+          air ? 'air' : 'land',
+          air ? 'Whoosh' : 'Ground',
+          air ? 0.12 : 0.26,
+          stereo(p),
+          pilotOnly ? 1.35 : rate * 1.14,
+          'sfx',
+          2,
+        )
+      const retreat = (p - state.x) * (p - (n ? x : enemy)) > 0
       state.d += Math.abs(p - state.x)
       if (state.d > 0.54) {
-        if (!air && i !== 1 && !(n ? duel?.attack : action))
-          play('step', 'Ground', 0.19, stereo(p), i === 5 ? 0.7 : 1, 'sfx', 3)
+        if (!air && !down && !hitStates[i] && !(n ? duel?.attack : action)) {
+          if (i !== 1)
+            play('step', 'Ground', retreat ? 0.155 : 0.19, stereo(p), rate * (retreat ? 0.91 : 1), 'sfx', 3)
+          else play('air', 'Whoosh', 0.09, stereo(p), 1.22, 'sfx', 3)
+        }
         state.d = 0
       }
       state.air = air
@@ -306,6 +417,10 @@ window.arenaAudio = (() => {
     if (t < nextUpdate || !loops.pulse) return
     nextUpdate = t + 0.12
     const critical = hp <= 25 || (duel && duel.health[id] <= 25)
+    if (lab && api.solo) {
+      for (const s of Object.values(loops)) gain(s.vol, 0)
+      return
+    }
     gain(loops.pulse.vol, 0.39, 0.2)
     gain(loops.drums.vol, critical || t - lastStrike < 2 || action || duel?.attack ? 0.42 : 0.09, 0.32)
     gain(loops.bell.vol, critical ? 0.24 : 0, 0.38)
@@ -318,16 +433,50 @@ window.arenaAudio = (() => {
       if (!s) continue
       const p = pos.reduce((a, b) => (Math.abs(a - cx) < Math.abs(b - cx) ? a : b))
       s.pan.pan.setTargetAtTime(k === 'forest' ? 0 : stereo(p), t, 0.24)
-      gain(s.vol, (k === 'forest' ? 0.45 : k === 'falls' ? 0.31 * 0.6 : 0.31) / (1 + 0.12 * Math.abs(p - cx)), 0.26)
+      gain(
+        s.vol,
+        (k === 'forest' ? 0.45 : k === 'falls' ? 0.31 * 0.6 : 0.31) / (1 + 0.12 * Math.abs(p - cx)),
+        0.26,
+      )
     }
   }
   const api = {
     advance(dt) {
-      if (lab) timeline += dt * 1000
+      if (lab) {
+        timeline += dt * 1000
+        window.audioStudio?.advance(dt)
+      }
     },
     rocket(pos) {
       play('air', 'Whoosh', 0.42, stereo(pos), 1.37, 'sfx', 1, '2s3')
       play('sig1', 'Character', 0.33, stereo(pos), 1.6, 'sfx', 1, '2s3')
+    },
+    roster,
+    baseline(value) {
+      pilotOnly = value
+    },
+    cast(m) {
+      if (!enabled || pilotOnly || !m.castSource || launched.has(m)) return
+      launched.add(m)
+      const code = id + 1 + 's' + (m.castSource.k + 1)
+      if (!['1s4', '5s3', '7s1'].includes(code)) return
+      const row = roster[code]
+      if (!row) return
+      const p = stereo(m.x),
+        v = row.weight
+      play('air', 'Whoosh', 0.12 + 0.17 * v, p, row.air, 'sfx', 2, code)
+      play(code, 'Character', 0.06 + 0.077 * v, p, 1.36, 'sfx', 2, code)
+      play('sig' + id, 'Tail', 0.075 * v, p, row.air * 0.72, 'sfx', 3, code)
+    },
+    salvo(pos, index) {
+      if (!pilotOnly) {
+        play('air', 'Whoosh', 0.17, stereo(pos), roster['2s4']?.air || 2.95, 'sfx', 1, '2s4')
+        play('2s4', 'Character', 0.1, stereo(pos), 1.6, 'sfx', 2, '2s4')
+        if (index === 3) play('sig1', 'Tail', 0.095, stereo(pos), 1.14, 'sfx', 1, '2s4')
+      }
+    },
+    landing(pos, i) {
+      if (!pilotOnly) play('land', 'Ground', 0.31, stereo(pos), i === 5 ? 0.73 : 0.93, 'sfx', 1)
     },
     pilots,
     levels,

@@ -1,0 +1,114 @@
+{
+  "pairs": [
+    {
+      "i": 0,
+      "fps": 30,
+      "commands": 24,
+      "total": 44,
+      "frames": 1306
+    },
+    {
+      "i": 1,
+      "fps": 30,
+      "commands": 24,
+      "total": 84,
+      "frames": 1424
+    },
+    {
+      "i": 2,
+      "fps": 30,
+      "commands": 24,
+      "total": 96,
+      "frames": 1814
+    },
+    {
+      "i": 3,
+      "fps": 30,
+      "commands": 24,
+      "total": 70,
+      "frames": 1504
+    },
+    {
+      "i": 5,
+      "fps": 30,
+      "commands": 24,
+      "total": 48,
+      "frames": 2072
+    },
+    {
+      "i": 6,
+      "fps": 30,
+      "commands": 24,
+      "total": 96,
+      "frames": 1956
+    },
+    {
+      "i": 7,
+      "fps": 30,
+      "commands": 24,
+      "total": 60,
+      "frames": 2004
+    },
+    {
+      "i": 0,
+      "fps": 60,
+      "commands": 24,
+      "total": 44,
+      "frames": 2582
+    },
+    {
+      "i": 1,
+      "fps": 60,
+      "commands": 24,
+      "total": 84,
+      "frames": 2872
+    },
+    {
+      "i": 2,
+      "fps": 60,
+      "commands": 24,
+      "total": 96,
+      "frames": 3602
+    },
+    {
+      "i": 3,
+      "fps": 60,
+      "commands": 24,
+      "total": 70,
+      "frames": 3002
+    },
+    {
+      "i": 5,
+      "fps": 60,
+      "commands": 24,
+      "total": 48,
+      "frames": 4116
+    },
+    {
+      "i": 6,
+      "fps": 60,
+      "commands": 24,
+      "total": 96,
+      "frames": 3924
+    },
+    {
+      "i": 7,
+      "fps": 60,
+      "commands": 24,
+      "total": 60,
+      "frames": 3996
+    }
+  ],
+  "stress": {
+    "rounds": 6,
+    "n": 7200,
+    "simultaneous": 3518,
+    "contacts": 120,
+    "peak": 28,
+    "count": 1291,
+    "median": 0.19999999552965164,
+    "p99": 0.7999999970197678,
+    "max": 2.100000001490116,
+    "bytes": 16265280
+  }
+}

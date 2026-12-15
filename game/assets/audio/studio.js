@@ -1,12 +1,55 @@
 if (new URLSearchParams(location.search).has('audioLab')) {
   const liveAI = tickDuel
+  // The target needs to intersect the authored attack height. No hit is injected.
+  const targets = {
+    '1b1': 3,
+    '1b3': 3,
+    '2b1': 2,
+    '2b2': 2,
+    '2b4': 2,
+    '3b3': 4,
+    '6b1': 2,
+    '6b2': 3,
+    '6b4': 2,
+    '7b1': 3,
+    '7b2': 2,
+    '8b1': 2,
+    '8b2': 2,
+    '8b3': 6,
+    '8b4': 3,
+    '1s2': 2,
+  }
+  let clock = 0,
+    stopAt = Infinity,
+    dodge = false
   window.audioStudio = {
+    advance(dt) {
+      clock += dt
+      if (dodge && action?.salvoZone) {
+        enemy += action.dir * 2
+        dodge = false
+      }
+      if (clock >= stopAt) {
+        stopAt = Infinity
+        if (action && !action.pairedThrow) beginReaction(id, 'medium')
+      }
+    },
+    get elapsed() {
+      return clock
+    },
+    get done() {
+      return !action && !missiles.length && !duel?.attack && clock > 0.45
+    },
+
     ready: loaded.then(() => new Promise((resolve) => setTimeout(resolve, 0))).then(() => temple.load()),
     prepare: () => temple.load(),
     names,
     skills,
     normal,
-    run(code, miss = false, right = false, duelMode = false) {
+    run(code, miss = false, right = false, duelMode = false, interrupt = false) {
+      clock = 0
+      stopAt = interrupt ? 0.08 : Infinity
+      dodge = miss && code === '2s4'
       this.duelMode = duelMode
       const i = +code[0] - 1
       duel = null
@@ -17,11 +60,22 @@ if (new URLSearchParams(location.search).has('audioLab')) {
         return
       }
       tickDuel = () => {}
-      startDuel(i, i === 3 ? 2 : i === 0 ? 1 : 0)
+      startDuel(i, targets[code] ?? (i === 3 ? 2 : i === 0 ? 1 : 0))
       const gap = miss && code !== '1s3' ? 5.4 : 0.015
       x = ((right ? 1 : -1) * (contactSpacing + gap)) / 2
       enemy = -x
-      if (miss) victimPose = { clip: 'HalfJump', time: 0.26, heightFraction: 0.62, airborne: true }
+      if (!miss && code === '8b4') {
+        // Counter the shark's spin while it closes the gap.
+        asOpponent(() => launch({ skill: true, k: 2 }))
+        tickDuel = (dt) =>
+          asOpponent(() => {
+            if (action && tickMove(action, attackDelta(dt))) action = null
+          })
+      }
+      if (miss && ['1s4', '3s1', '5s1', '6s1', '7s1'].includes(code))
+        victimPose = { clip: 'GroundPress', time: 0.25 }
+      else if (miss && !dodge)
+        victimPose = { clip: 'HalfJump', time: 0.26, heightFraction: 0.62, airborne: true }
       launch({ skill: code[1] === 's', k: +code[2] - 1 })
       if (miss && code === '1s3') enemy += right ? -3 : 3
     },

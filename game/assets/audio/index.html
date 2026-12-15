@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <link rel="icon" href="data:," /><title>Brainrot Arena • Audio Quality Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1480px;
+      padding: 2vw;
+      background: linear-gradient(114deg, #111c30, #070b16 68%);
+      color: #eff5ff;
+      font: 15px system-ui;
+      min-height: 100vh;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    h1,
+    h2 {
+      font: italic 1000 clamp(20px, 2.4vw, 36px) Arial;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 12px 0;
+    }
+    em,
+    a,
+    output {
+      color: #d8ff46;
+    }
+    a {
+      font-weight: bold;
+      text-decoration: none;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(290px, 26%);
+      gap: 20px;
+    }
+    button,
+    select {
+      background: #1b273d;
+      color: white;
+      border: 1px solid #364662;
+      padding: 10px;
+      font: bold 14px system-ui;
+      cursor: pointer;
+      border-radius: 6px;
+      min-height: 42px;
+    }
+    button:active {
+      transform: translateY(2px);
+    }
+    button:hover {
+      border-color: #d8ff46;
+    }
+    #play {
+      background: #d8ff46;
+      color: #080e1a;
+      flex: 1;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    select {
+      flex: 1;
+      min-width: 100px;
+    }
+    iframe {
+      border: none;
+      background: black;
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: block;
+      margin: 10px 0;
+    }
+    aside {
+      background: #121c2f;
+      padding: 8px 18px;
+      border-radius: 12px;
+    }
+    #mix label {
+      display: grid;
+      grid-template-columns: 1fr 38% 40px;
+      gap: 6px;
+      align-items: center;
+      height: 36px;
+      font-size: 13px;
+    }
+    input {
+      accent-color: #caff38;
+      max-width: 100%;
+    }
+    #mix button {
+      width: 100%;
+      margin: 7px 0;
+    }
+    #layers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 14px;
+    }
+    small,
+    footer {
+      color: #a6bad3;
+      font-size: 13px;
+    }
+    footer {
+      margin-top: 16px;
+    }
+    #timeline {
+      width: 100%;
+      height: 160px;
+    }
+    #events {
+      font: 13px monospace;
+      line-height: 1.55;
+      max-height: 105px;
+      overflow: auto;
+    }
+    #status {
+      font-size: 14px;
+    }
+    nav label {
+      cursor: pointer;
+      padding: 7px 0;
+    }
+    @media (max-width: 950px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      #mix label {
+        grid-template-columns: 130px 1fr 45px;
+      }
+      #mix input {
+        width: 100%;
+      }
+      aside {
+        padding-bottom: 18px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Brainrot Arena <em>/ Audio Lab</em></h1>
+    <nav>
+      <a href="../../audio-report/pilot.mp4">▶ 8 приёмов</a> ·
+      <a href="../../audio-report/comparison.mp4">До и после</a> ·
+      <a href="../?arena=temple&quality=Low">Игра</a>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <nav>
+        <select id="fighter" aria-label="Боец"></select
+        ><select id="attack" aria-label="Приём"></select
+        ><select id="mode" aria-label="Звук">
+          <option>Upgrade</option>
+          <option>Original · тишина</option>
+        </select>
+      </nav>
+      <iframe id="game" title="Боевая сцена" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <nav>
+        <button id="play" disabled>▶ Приём</button><label><input id="miss" type="checkbox" />Промах</label
+        ><label><input id="right" type="checkbox" />Справа</label><button id="fight">Бой с ИИ</button
+        ><button id="stop">Стоп</button><button id="full">⛶ На весь экран</button>
+      </nav>
+      <h2>События <em>/ 3 секунды</em></h2>
+      <output id="status">Загрузка моделей…</output>
+      <canvas id="timeline" width="900" height="180"></canvas>
+      <div id="events"></div>
+    </section>
+    <aside>
+      <h2>Микшер</h2>
+      <div id="mix"></div>
+      <h2>Слои атаки</h2>
+      <div id="layers"></div>
+      <h2>Диктор</h2>
+      <nav id="voice"></nav>
+    </aside>
+  </main>
+  <footer>
+    ★ Индивидуальный звук пилота · Остальные 56 приёмов доступны для проверки анимации. В режиме «Промах»
+    результат зависит от механики приёма.
+  </footer>
+  <script type="module">
+    import { roster } from '../intro/actors.js'
+    const $ = (id) => document.getElementById(id),
+      frame = $('game'),
+      w = frame.contentWindow
+    const layers = {
+      Anticipation: 'Замах',
+      Whoosh: 'Воздух',
+      Impact: 'Удар',
+      Body: 'Масса',
+      Character: 'Тембр',
+      Tail: 'Резонанс',
+      Ground: 'Земля',
+      Voice: 'Голос',
+    }
+    const rows = Object.keys(layers),
+      events = []
+    let audio,
+      studio,
+      start = 0
+    function paint() {
+      const g = $('timeline').getContext('2d')
+      g.clearRect(0, 0, 900, 180)
+      g.font = '14px system-ui'
+      for (let i = 0; i < 8; i++) {
+        const y = 25 + i * 20
+        g.fillStyle = '#b4c6de'
+        g.fillText(layers[rows[i]], 0, y + 6)
+        g.fillStyle = '#283952'
+        g.fillRect(108, y, 780, 1)
+      }
+      for (let i = 0; i <= 6; i++) {
+        g.fillStyle = '#869ab9'
+        g.fillText(i * 0.5 + '', 105 + i * 128, 13)
+        g.fillStyle = '#ffffff15'
+        g.fillRect(108 + i * 128, 18, 1, 160)
+      }
+      for (const e of events) {
+        const n = rows.indexOf(e.layer)
+        if (n < 0) continue
+        g.fillStyle = n === 2 ? '#ffbf43' : '#c6fb45'
+        g.fillRect(108 + e.ms * 0.256, 20 + n * 20, 5, 11)
+      }
+    }
+    function select() {
+      const i = +$('fighter').value,
+        a = $('attack')
+      a.replaceChildren()
+      for (const s of ['s', 'b'])
+        (s === 's' ? studio.skills : studio.normal)[i].forEach((name, j) => {
+          const code = i + 1 + s + (j + 1),
+            pilot = audio.pilots[code]
+          a.add(new Option((pilot ? '★ ' : '') + name, code))
+          if (pilot) a.value = code
+        })
+    }
+    frame.onload = async () => {
+      studio = w.audioStudio
+      audio = w.arenaAudio
+      if (!studio) return
+      await studio.ready
+      Object.values(roster).forEach((v, i) => $('fighter').add(new Option(v, i)))
+      $('fighter').value = 2
+      $('fighter').onchange = select
+      select()
+      audio.mixer($('mix'))
+      for (const [k, v] of Object.entries(layers)) {
+        const l = document.createElement('label'),
+          s = document.createElement('input')
+        s.type = 'checkbox'
+        s.checked = true
+        s.onchange = () => (s.checked ? audio.muted.delete(k) : audio.muted.add(k))
+        l.append(s, v)
+        $('layers').append(l)
+      }
+      for (const k of ['fight', 'ko', 'victory', 'defeat', 'again']) {
+        const b = document.createElement('button')
+        b.textContent = k.toUpperCase()
+        b.onclick = async () => {
+          await audio.unlock()
+          audio.play(k, 'Announcer', 0.57, 0, 1, 'announcer', 0)
+        }
+        $('voice').append(b)
+      }
+      audio.listen = (e) => {
+        if (!start || e.time > 3000 || !rows.includes(e.layer)) return
+        const ms = Math.max(0, Math.round(e.time))
+        events.push({ ...e, ms })
+        paint()
+        $('events').textContent = events.map((o) => o.ms + ' мс ' + layers[o.layer]).join(' · ')
+        if (e.layer === 'Impact')
+          $('status').textContent = 'Попаданий — ' + events.filter((o) => o.layer === 'Impact').length
+      }
+      $('mode').onchange = () => audio.enable(!$('mode').selectedIndex)
+      async function run(duel) {
+        await audio.unlock()
+        if (!w.document.querySelector('#post').hidden) {
+          w.document.querySelector('[data-result=home]')?.click()
+        }
+        await studio.prepare()
+        events.length = 0
+        paint()
+        $('events').textContent = ''
+        $('status').textContent = $('mode').selectedIndex
+          ? 'Исходная сборка · без звука'
+          : audio.pilots[$('attack').value]
+            ? 'Ожидание контакта'
+            : 'Без индивидуального звука'
+        studio.run($('attack').value, $('miss').checked, $('right').checked, duel)
+        start = 1
+      }
+      $('play').onclick = () => run(false)
+      $('fight').onclick = () => run(true)
+      $('stop').onclick = () => {
+        studio.stop()
+        start = 0
+        $('status').textContent = 'Остановлено'
+      }
+      $('full').onclick = () => frame.requestFullscreen()
+      $('status').textContent = 'Готово · ★ Восемь пилотных приёмов'
+      $('play').disabled = false
+      paint()
+    }
+    frame.src = '../?audioLab=1&arena=temple&quality=Low'
+  </script>
+</html>

@@ -72,6 +72,7 @@ function menuButton(label,click){
  const button=document.createElement('button');button.textContent=label;button.onclick=click;menu.append(button);return button;
 }
 function choose(){
+ window.arenaAudio?.scene('menu');
  combatTrails.reset();
 
  temple.reset();roofPilot.stop();
@@ -225,6 +226,7 @@ function finishImpact(){
 }
 let queued=null;
 function start(i){
+ window.arenaAudio?.scene('battle');
  combatTrails.reset();
  if(temple.live)temple.load().catch(console.error);else roofPilot.start();
  if(!active&&!finishing){last=performance.now();requestAnimationFrame(frame);}document.body.classList.remove("finishing");nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
@@ -233,6 +235,7 @@ function end(win){
  combatTrails.reset();
 
  if(!active)return;
+ if(!hp)window.arenaAudio?.play('ko','Announcer',.57,0,1,'announcer',0);
  if(!botMatch&&window.postBattle){
   active=false;
   finishing={human:duel?.human??id,cpu:duel?.cpu??opponentId(),versus:!!duel,win};
@@ -240,6 +243,7 @@ function end(win){
   return;
  }
  temple.reset();roofPilot.stop();
+ window.arenaAudio?.scene('menu');
  const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.className='arcade dialog';menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
 function stick(el,events){
   const knob=el.querySelector('.knob');
@@ -354,6 +358,7 @@ if(!active&&!finishing)return;
 if(window.arcade?.paused){requestAnimationFrame(frame);return;}
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
+window.arenaAudio?.advance(dt);
 let rise=0;
 const previousX=x,previousEnemy=enemy;
 if(finishing){
@@ -405,6 +410,7 @@ if(separation>maxFightDistance){
  enemy-=direction*excess*(1-playerShare);
 }
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
+window.arenaAudio?.tick();
 drawRooftop(w,h,floor);
 drawModels(w,h,floor,dt,rise,rotorDt);
 // A solid WebGL environment covers the old roof canvas. Route visual effects to the transparent layer.

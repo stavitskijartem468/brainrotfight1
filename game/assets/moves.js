@@ -13,6 +13,7 @@ skillHits.push([{hp:8,reaction:'weak'},{hp:3,reaction:'weak'},{hp:10,reaction:'w
 skillHits.push([{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'}]);
 function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  if(!active)return;
+ if(amount>0&&hp>0)window.arenaAudio?.hit(skillSlot);
  if(special)finishImpact();
  if(skipReaction)reaction=null;
  else if(reaction)beginReaction(opponentId(),reaction);else if(hitStates[opponentId()]?.strength!=='throw')interruptJump(opponentId(),null);
@@ -99,6 +100,7 @@ function initializeMove(a){
   launch:(position,j,size)=>{
    const shot={...position,dir,length:k===2?size:.27,powered:k===3,castSource:a};
    if(!a.detachedRocket)missiles.push(shot);
+   if(k===2&&!a.detachedRocket)window.arenaAudio?.rocket(position.x);
    if(k===2&&!a.detachedRocket)polishRelease.add(a);
    if(k===3&&!a.detachedRocket)crocSalvoRelease.set(a,j);
    return shot;
@@ -273,6 +275,7 @@ function tickOriginalMove(a,dt){
  if(a.pairedThrow)return tickPairedThrow(a,dt);
  dt=approachImpact(a,dt);
  const k=a.k,t=a.t+=dt,d=a.dir,p=a.pose;
+ window.arenaAudio?.motion(a);
  if(id===3&&a.skill){
   const frame=t*24;
   const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};

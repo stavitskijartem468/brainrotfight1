@@ -14,7 +14,7 @@ surface.before(origin)
 const buttons = controls(host, {
   again: () => replay(false),
   search: () => replay(true),
-  pick: () => leave(() => pickFighter(match.versus)),
+  pick: () => leave(() => {window.arenaAudio?.scene('menu');pickFighter(match.versus)}),
   home: () => leave(choose),
 })
 let match, frameId
@@ -51,6 +51,7 @@ async function replay(search) {
   buttons.hidden = true
   const { human, versus } = match
   const cpu = search ? pickOpponent(human, match.cpu) : match.cpu
+  if(!search)window.arenaAudio?.play('again','Announcer',.48,0,1,'announcer')
   enterArena(human, cpu, search || versus)
 }
 
@@ -81,7 +82,9 @@ window.enterArena = async (human, cpu, versus) => {
   host.querySelector('#titles').before(surface)
   overlay.hidden = false
   host.querySelector('#art').style.filter = ''
+  window.arenaAudio?.scene('intro')
   animate((time) => {
+    window.arenaAudio?.intro(time,human,cpu)
     if (time >= 4.5) {
       startFight()
       return false
@@ -97,6 +100,7 @@ window.cancelTouches = () => {
     if (target.hasPointerCapture(id)) target.releasePointerCapture(id)
 }
 window.postBattle = async (result) => {
+  window.arenaAudio?.scene(result.win?'win':'lose')
   match = result
   cancelTouches()
   const key = ids[result.human]

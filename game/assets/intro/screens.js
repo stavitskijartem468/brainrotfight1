@@ -65,6 +65,7 @@ function home() {
     const quality=button('',()=>{temple.state.quality=(temple.state.quality+1)%3;qualityLabel()})
     function qualityLabel(){quality.textContent='Храм · '+['Low','High','Ultra'][temple.state.quality]}
     qualityLabel()
+    button('Звук',()=>{screen('dialog','<h1>ЗВУК</h1>');mixerPanel();button('В меню',choose,true)})
     cameraMenu()
     button('Баланс · эксперимент', experimentMenu)
     button('В меню', choose, true)
@@ -131,25 +132,8 @@ function pause() {
   pausedAt = performance.now()
   screen('dialog pause', '<h1>ПАУЗА</h1>')
   button('Продолжить', resume, true)
-  for (const [key, text] of [
-    ['master', 'Общая'],
-    ['music', 'Музыка'],
-  ]) {
-    const label = document.createElement('label')
-    label.textContent = text
-    const slider = document.createElement('input')
-    slider.type = 'range'
-    slider.value = volume[key]
-    slider.oninput = () => {
-      volume[key] = +slider.value
-      try {
-        localStorage.setItem('arena.volume', JSON.stringify(volume))
-      } catch {}
-      applyVolume()
-    }
-    label.append(slider)
-    menu.append(label)
-  }
+  window.arenaAudio?.pause(true)
+  mixerPanel()
   button('Сдаться', () => {
     resume()
     end(false)
@@ -161,16 +145,14 @@ function pause() {
     choose()
   })
 }
-let volume = { master: 80, music: 60 }
-try {
-  Object.assign(volume, JSON.parse(localStorage.getItem('arena.volume')))
-} catch {}
-function applyVolume() {
-  for (const el of document.querySelectorAll('audio,video'))
-    el.volume = (volume.master / 100) * (el.dataset.music !== undefined ? volume.music / 100 : 1)
+function mixerPanel(){
+ const panel=document.createElement('div')
+ panel.className='audio-mixer'
+ menu.append(panel)
+ window.arenaAudio?.mixer(panel)
 }
-document.addEventListener('play', applyVolume, true)
 function resume() {
+  window.arenaAudio?.pause(false)
   const now = performance.now(),
     delta = (now - pausedAt) / 1000
   if (deadline) deadline += delta

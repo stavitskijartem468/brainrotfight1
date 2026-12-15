@@ -4,9 +4,10 @@ const temple = (() => {
     query = new URLSearchParams(location.search)
   const lab =
     window !== parent && location.href === 'about:srcdoc' && parent.document.getElementById('jungle')
+  const mobile = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent)
   const state = {
     chosen: query.get('arena') === 'temple',
-    quality: Math.max(0, ['Low', 'High', 'Ultra'].indexOf(query.get('quality') || 'High')),
+    quality: Math.max(0, ['Low', 'High', 'Ultra'].indexOf(query.get('quality') || (mobile ? 'Low' : 'High'))),
   }
   const clock = { value: 0 },
     pool = new Set(),
@@ -29,7 +30,48 @@ const temple = (() => {
     return r
   }
   const dirt = ['ground', 'stone', 'idol', 'far']
+  // Change only the WebGL backing buffer. Camera, touch and overlays stay in CSS pixels.
+  let scaleIndex = 0, frames = 0, elapsed = 0, previous = 0, fastWindows = 0
+  const meter = query.get('fps') === '1' ? document.createElement('output') : null
+  let sampleStart = 0, samples = 0
+  if (meter) meter.style.cssText = 'position:fixed;left:50%;bottom:4px;transform:translateX(-50%);pointer-events:none;background:#000b;color:white;padding:3px 7px;font:12px monospace;z-index:99'
+  const scales = [0.85, 0.75, 0.65]
+  function renderScale(w, h) {
+    if (!state.chosen || lab) return 1
+    if (meter) {
+      if (!sampleStart || last - previous > 1000) {
+        sampleStart = last
+        samples = 0
+      } else if (++samples && last - sampleStart >= 1000) {
+        const surface = renderer3.domElement
+        meter.textContent = Math.round(samples * 1000 / (last - sampleStart)) + ' FPS · ' + surface.width + '×' + surface.height
+        if (!meter.isConnected) document.body.append(meter)
+        sampleStart = last
+        samples = 0
+      }
+    }
+    const dt = last - previous
+    previous = last
+    if (state.quality !== 0) return 1
+    if (dt > 0 && dt < 500) {
+      elapsed += dt
+      if (++frames >= 60) {
+        const mean = elapsed / frames
+        fastWindows = mean < 17.6 ? fastWindows + 1 : 0
+        if (mean > 21) scaleIndex = Math.min(scales.length - 1, scaleIndex + 1)
+        if (fastWindows >= 6) {
+          scaleIndex = Math.max(0, scaleIndex - 1)
+          fastWindows = 0
+        }
+        frames = elapsed = 0
+      }
+    }
+    return Math.min(1, Math.max(Math.min(1, 240 / h), scales[scaleIndex] * Math.min(1, Math.sqrt(500000 / (w * h)))))
+  }
   function release() {
+    meter?.remove()
+    sampleStart = samples = 0
+    scaleIndex = frames = elapsed = previous = fastWindows = 0
     seq++
     polish = null
     key = ''
@@ -479,6 +521,7 @@ const temple = (() => {
     load,
     release,
     reset,
+    renderScale,
     draw,
     get live() {
       return state.chosen && !lab

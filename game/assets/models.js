@@ -198,7 +198,8 @@ function alignArenaPose(v,i,state){
 }
 function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(actors.filter(Boolean).length!==names.length)return;
- if(renderer3.domElement.width!==w||renderer3.domElement.height!==h)renderer3.setSize(w,h,false);
+ const ratio=temple.renderScale(w,h),rw=Math.max(1,Math.round(w*ratio)),rh=Math.max(1,Math.round(h*ratio));
+ if(renderer3.domElement.width!==rw||renderer3.domElement.height!==rh)renderer3.setSize(rw,rh,false);
  applyCameraProjection(w,h,floor);
  actors.forEach((v,i)=>{
   if(i===3)resetSharkStand(v);

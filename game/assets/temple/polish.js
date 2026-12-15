@@ -52,6 +52,8 @@ function polishTemple({ T, root, tex, clock, keep, quality, lab, shadows, env })
  float streak=exp(-rx*rx*9.)*(.46+.47*slope.y);
  float gloss=moisture*(.48+.38*rock.r)*(.84+.24*sin(p.y*29.+slope.x*17.));
  outgoingLight+=gloss*(vec3(.053,.102,.127)+jtFire*vec3(1.,.4,.08)*streak*shimmer)*step(.5,jtMirror);
+ `
+  const labReflections = `
  if(jtMirror>1.5){
   vec2 d=(p.xx-jtPair.xy)/vec2(.58,.65);
   vec2 depth=(p.yy-jtPair.zw)*.16;
@@ -72,7 +74,12 @@ function polishTemple({ T, root, tex, clock, keep, quality, lab, shadows, env })
     parts = []
   function surface(src, k) {
     if (mats.has(k)) return mats.get(k)
-    const m = keep(src.clone())
+    // Low uses baked diffuse light, retaining full environment reflections on bronze.
+    const diffuse = quality === 0 && k !== 'metal'
+    const m = keep(diffuse ? new T.MeshLambertMaterial({
+      vertexColors: src.vertexColors, side: src.side, map: src.map, lightMap: src.lightMap,
+      normalMap: k === 'idol' ? src.normalMap : null, aoMap: k === 'idol' ? src.aoMap : null,
+    }) : src.clone())
     mats.set(k, m)
     const deck = k === 'ground'
     if (deck) {
@@ -134,6 +141,10 @@ function polishTemple({ T, root, tex, clock, keep, quality, lab, shadows, env })
    }
    `,
         )
+      if (diffuse && deck) {
+        s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>',
+          '#include <color_fragment>\n' + floor.replace('roughnessFactor=', 'float roughnessFactor='))
+      }
       s.fragmentShader =
         frag +
         s.fragmentShader
@@ -154,7 +165,7 @@ function polishTemple({ T, root, tex, clock, keep, quality, lab, shadows, env })
           .replace(
             '#include <opaque_fragment>',
             `
-     ${deck ? sheen : ''}
+     ${deck ? sheen + (lab ? labReflections : '') : ''}
      ${
        k === 'leaf'
          ? `
@@ -301,8 +312,9 @@ function polishTemple({ T, root, tex, clock, keep, quality, lab, shadows, env })
         o.visible = o.visible && opt('contact')
         if (!original) o.scale.multiplyScalar(quality ? 1.32 : 1.13)
       } else if (['water', 'fire', 'particles'].includes(k)) o.visible = opt(k)
-      o.material = original || (!opt('pbr') && dst.isMeshStandardMaterial) ? src : dst
-      if (o.material === dst && dst.isMeshStandardMaterial) {
+      const lit = dst.isMeshStandardMaterial || dst.isMeshLambertMaterial
+      o.material = original || (!opt('pbr') && lit) ? src : dst
+      if (o.material === dst && lit) {
         const nm = opt('detail') ? normal : null,
           lm = opt('bake') ? light : null
         if (dst.normalMap !== nm || dst.lightMap !== lm) {

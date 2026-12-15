@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungle Temple · Кадры из игры</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:2vw;max-width:1150px;background:#0a1013;color:#f5f1de;font:16px/1.4 system-ui}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}header{justify-content:space-between}h1{font:italic 1000 clamp(25px,5vw,56px)/1 Arial;margin:0;letter-spacing:-.05em}a,button{background:#1c282b;border:1px solid #334249;color:inherit;padding:10px 14px;font:inherit;cursor:pointer;text-decoration:none;border-radius:4px}a,button[aria-pressed=true]{background:#e8bc5c;color:#121915;font-weight:700}button:hover{border-color:#e8bc5c}section{display:grid;position:relative;overflow:hidden;background:#151e22;aspect-ratio:760/428}img{position:absolute;width:100%;height:100%;object-fit:contain}#compare{clip-path:inset(0 50% 0 0)}input{accent-color:#e8bc5c;flex:1;min-width:100px}small{color:#daba79;letter-spacing:.1em}footer[hidden]{display:none}
+</style>
+<header><div><small>BRAINROT ARENA / 04</small><h1>JUNGLE TEMPLE</h1></div><a href="../../assets/temple/">Открыть 3D-лабораторию ↗</a></header>
+<nav id="views"></nav>
+<section><img id="photo" src="temple.jpg" alt="Храм джунглей"><img id="compare" hidden src="stage-C.jpg" alt="Детализированная геометрия"></section>
+<footer hidden><span>334 338 △</span><input aria-label="Разделитель" type="range"><span>109 910 △</span></footer>
+<nav id="pairs"></nav>
+<p id="caption"></p>
+<script>
+const photo=document.querySelector('#photo'), overlay=document.querySelector('#compare'), slider=document.querySelector('input')
+function option(id,text,src,caption){
+ const button=document.createElement('button')
+ button.textContent=text
+ button.onclick=()=>{
+  for(const item of document.querySelectorAll('button'))item.setAttribute('aria-pressed',item===button)
+  overlay.hidden=document.querySelector('footer').hidden=src!=='stage-D'
+  photo.src=src+'.jpg'
+  photo.alt=caption
+  document.querySelector('#caption').textContent=caption
+ }
+ document.getElementById(id).append(button)
+}
+slider.oninput=()=>overlay.style.clipPath='inset(0 '+(100-slider.value)+'% 0 0)'
+for(const [title,key,caption] of [
+ ['Панорама','temple','Общий вид из лаборатории. Камера отодвинута для обзора храма.'],
+ ['В игре','live','Бомбардиро Крокодило и Лирили Ларила. Профиль Low, Chromium, 844 × 390.'],
+ ['Удар','attack','Боевая камера и штатная анимация атаки.'],
+ ['Левый край','left','Бойцы у левой границы.'],
+ ['Дистанция','far','Максимальное удаление с учётом ограничений движения.'],
+ ['Правый край','right','Бойцы у правой границы.'],
+ ['Сравнить сетки','stage-D','Перемещайте ползунок. Слева детальная геометрия C, справа игровая High без карт рельефа.'],
+ ['Свет и эффекты','stage-I','Тот же ракурс с картами материалов, светом и эффектами.']
+])option('views',title,key,caption)
+;['Бурбалони','Крокодило','Сахур','Тралалеро','Балерина','Лирили','Триппи','Патапим'].forEach((name,i)=>option('pairs',name,'pair'+i,name+' · лаборатория High, боевая камера'))
+document.querySelector('button').click()
+</script>
+</html>

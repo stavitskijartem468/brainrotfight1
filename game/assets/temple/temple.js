@@ -15,6 +15,7 @@ const temple = (() => {
   const hemi = scene3.children.find((l) => l.isHemisphereLight)
   const ranges = [-9.2, -5.7, -1.69, 1.69, 5.7, 9.2]
   let root,
+    polish,
     env,
     rim,
     key = '',
@@ -30,6 +31,7 @@ const temple = (() => {
   const dirt = ['ground', 'stone', 'idol', 'far']
   function release() {
     seq++
+    polish = null
     key = ''
     promise = null
     if (root) {
@@ -69,10 +71,13 @@ const temple = (() => {
     quality = tier
     key = id
     const files = []
-    if (mode >= 'E') files.push('normal.png', 'ao.png')
+    if (mode >= 'E') files.push('normal.png')
+    if (mode === 'E') files.push('ao.png')
     if (mode >= 'F') files.push('stone.webp', 'orm.png', 'banner.webp', 'canopy.webp')
-    if (mode >= 'G') files.push('light' + size + '.webp')
+    if (mode >= 'G' && (lab || mode !== 'I')) files.push('light' + size + '.webp')
     if (mode >= 'H') files.push('flame.png')
+    if (mode === 'I')
+      files.push('paving.webp', 'pore.png', 'spray.png', 'sun' + Math.min(size, 2048) + '.webp')
     promise = (async () => {
       const loader = new T.TextureLoader()
       const glb = await new T.GLTFLoader().loadAsync('temple/' + model + '.glb')
@@ -95,15 +100,19 @@ const temple = (() => {
             t.dispose()
             return
           }
-          const k = file.startsWith('light') ? 'light' : file.split('.')[0]
+          const k = file.startsWith('sun')
+            ? 'sun'
+            : file.startsWith('light')
+              ? 'light'
+              : file.split('.')[0]
           t.flipY = false
-          if (['stone', 'banner', 'canopy', 'light', 'flame'].includes(k))
+          if (['stone', 'banner', 'canopy', 'light', 'flame', 'sun', 'paving'].includes(k))
             t.colorSpace = T.SRGBColorSpace
-          if (['stone', 'normal', 'ao', 'orm'].includes(k)) {
+          if (['stone', 'normal', 'ao', 'orm', 'paving', 'pore', 'spray'].includes(k)) {
             t.wrapS = t.wrapT = T.RepeatWrapping
             t.anisotropy = [1, 2, 4][quality]
           }
-          if (k === 'light') t.channel = 1
+          if (k === 'light' || k === 'sun') t.channel = 1
           tex[k] = keep(t)
         }),
       )
@@ -120,6 +129,7 @@ const temple = (() => {
           generator.dispose()
         }
       }
+      if (tex.sun && !tex.light) tex.light = tex.sun
       const materials = {}
       root.traverse((o) => {
         if (!o.isMesh) return
@@ -151,6 +161,8 @@ const temple = (() => {
         root.add(rim)
       }
       effects()
+      if (mode === 'I')
+        polish = polishTemple({ T, root, tex, clock, keep, quality, lab, shadows: actorsFX, env })
       scene3.add(root)
       loadedAt = performance.now() - start
     })().catch((err) => {
@@ -443,13 +455,13 @@ const temple = (() => {
       const h = Math.max(0, p.y) + (i === 1 ? 0.37 : 0)
       const w = [1.43, 2.4, 0.84, 2.05, 0.82, 1.88, 1.47, 1.65][i] * (1 + 0.26 * h)
       const m = actorsFX[j]
-      m.visible = !empty && (!lab || lab.ownerDocument.getElementById("shade").selectedIndex !== 1)
+      m.visible = !empty && (!lab || lab.ownerDocument.getElementById('shade').selectedIndex !== 1)
       m.position.set(p.x, 0.048, p.z)
       m.scale.set(w, 0.84 + 0.68 * h, 1)
       m.material.uniforms.fade.value = 1 / (1 + 1.87 * h)
     }
     try {
-      return render(scene3, camera3)
+      return polish ? polish.draw(render, mirror, empty, rim, sun, hemi) : render(scene3, camera3)
     } finally {
       root.visible = false
       scene3.environment = prev

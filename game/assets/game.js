@@ -339,7 +339,7 @@ roofImage.onload=()=>{
 };
 roofImage.src='rooftop-wide.png';
 function drawRooftop(w,h,floor){
- if(temple.live&&temple.info().ready)return;
+ if(temple.live&&temple.info().ready){g.clearRect(0,0,w,h);return;}
  if(roofPilot.background(w,h,floor))return;
  g.fillStyle='#775943';g.fillRect(0,0,w,h);
  if(!roofPlate.width||!roofImage.complete||!roofImage.naturalWidth)return;
@@ -407,8 +407,10 @@ if(separation>maxFightDistance){
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
 drawRooftop(w,h,floor);
 drawModels(w,h,floor,dt,rise,rotorDt);
-effects(g,screen,floor,active?dt:0);
-if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt));
+// A solid WebGL environment covers the old roof canvas. Route visual effects to the transparent layer.
+const effectsLayer=temple.live&&temple.info().ready?sparks:g;
+effects(effectsLayer,screen,floor,active?dt:0);
+if(duel&&active)asOpponent(()=>effects(effectsLayer,screen,floor,dt));
 requestAnimationFrame(frame)}
 menu.className='arcade dialog';
 menu.innerHTML='<h1>BRAINROT <em>ARENA</em></h1><small>Загрузка бойцов…</small><progress></progress>';

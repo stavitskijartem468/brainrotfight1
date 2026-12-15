@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  return [a.journal.length,+ (JSON.stringify(a.journal)!==JSON.stringify(b.journal)),b.hits,+b.pair,+b.cross]
  }
  }""")
- with open('report/combat.csv','w') as stream:
+ with open(os.getenv('COMBAT_OUT','report/combat.csv'),'w') as stream:
   w=csv.writer(stream,lineterminator='\n');w.writerow('attack fps scenario frames mismatch damage paired crossed'.split())
   for code in p.evaluate('Object.keys(trailConfig)'):
    for fps in [30,60]:

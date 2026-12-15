@@ -1,10 +1,10 @@
-<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Jungle Temple Quality Lab</title>
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><title>Jungle Temple Polish Lab</title>
 <script>
 fetch('../lab/index.html').then(r=>r.text()).then(html=>{
  const base=new URL('../lab/',location.href)
  const scripts=['bridge'].map(n=>'<script src="trails/'+n+'.js"><\\/script>').join('')
  const page=html.replace('<html lang="ru">','<html lang="ru"><base href="'+base+'">')
-  .replaceAll('Visual Quality Lab','Jungle Temple Quality Lab')
+  .replaceAll('Visual Quality Lab','Jungle Temple Polish Lab')
   .replace('BR / 01','BR / 04')
   .replace('<div class="row" id="modes">','<div class="row" id="jungle" data-mode="I" data-mask="63"></div><div style="display:none" id="modes">')
   .replace('if(playing&&api()&&!busy)api().tick(Math.min((t-stamp)/1000,1/24));stamp=t;', 'if(window.advance)advance(t);')

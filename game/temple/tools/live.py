@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,time,os,base64
-out=Path('report')
+out=Path(os.getenv('OUTPUT','report'))
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist','--enable-webgl'])
  p=b.new_page(viewport={'width':1240,'height':910})
@@ -16,7 +16,7 @@ with sync_playwright() as pw:
  p.evaluate('startDuel(1,5)')
  p.wait_for_function('temple.info().ready')
  p.wait_for_timeout(650)
- p.screenshot(path='report/live.jpg')
+ p.screenshot(path=str(out/'live.jpg'))
  print(p.evaluate('temple.info()'))
  p.evaluate('end(false)')
  p.wait_for_selector('[data-result=again]:visible')

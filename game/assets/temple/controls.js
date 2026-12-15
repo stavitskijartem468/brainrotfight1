@@ -23,6 +23,82 @@
     bar.append(b)
   }
   const redraw = () => api()?.redraw()
+  const flags =
+    'bake pbr detail wet reflection contact water fire rays fog leaf cloth particles color'.split(' ')
+  const names = [
+    'Запечённый свет',
+    'PBR',
+    'Рельеф',
+    'Влажность',
+    'Отражения',
+    'Контакт',
+    'Водопады',
+    'Огонь',
+    'Лучи',
+    'Дымка',
+    'Растения',
+    'Ткань',
+    'Частицы',
+    'Цветокоррекция',
+  ]
+  const cfg = (bar.polish = { mode: 'Mobile', rig: 'E', ref: 1, ev: 1 })
+  bar.insertAdjacentHTML(
+    'beforebegin',
+    '<div class="row" id="polishModes"></div><div class="row" id="polishLayers"></div>',
+  )
+  const layers = $('polishLayers')
+  layers.innerHTML =
+    '<select id="rig"><option value="A">A · Исходный</option><option value="B">B · Солнце</option><option value="C">C · Джунгли</option><option value="D">D · Закат</option><option selected value="E">E · Комбинированный</option></select><select id="reflectionMode"><option value="1">A · Окружение</option><option value="2">B · Силуэт</option><option value="3">C · Планарное</option><option value="4">D · Вместе</option></select><select id="grade"><option value="0">Без тональной компрессии</option><option value="4">ACES Filmic</option><option value="6">AgX</option></select><label>Экспозиция <input id="exposure" type="range" min=".65" max="1.45" step=".05" value="1"></label>' +
+    flags
+      .map((k, i) => '<label><input type="checkbox" checked id="jt-' + k + '">' + names[i] + '</label>')
+      .join('')
+  function update() {
+    cfg.rig = $('rig').value
+    cfg.ref = +$('reflectionMode').value
+    cfg.ev = +$('exposure').value
+    cfg.tone = +$('grade').value
+    for (const k of flags) cfg[k] = $('jt-' + k).checked
+    if (bar.dataset.mode !== 'I') choose('I')
+    else redraw()
+  }
+  layers.oninput = () => {
+    cfg.mode = 'Custom'
+    update()
+    highlight()
+  }
+  function highlight() {
+    for (const b of $('polishModes').children) b.classList.toggle('on', b.dataset.preset === cfg.mode)
+  }
+  for (const [key, title, features] of [
+    ['Original', 'Original', ''],
+    ['Lighting', 'Lighting', 'bake contact'],
+    ['Materials', 'Materials', 'bake pbr detail contact'],
+    ['Floor', 'Floor', 'bake pbr detail contact wet reflection'],
+    ['Living', 'Living Environment', 'bake pbr detail contact wet reflection water fire leaf cloth'],
+    [
+      'Atmosphere',
+      'Atmosphere',
+      'bake pbr detail contact wet reflection water fire leaf cloth particles rays fog',
+    ],
+    ['Combined', 'Combined'],
+    ['Mobile', 'Mobile Optimized'],
+  ]) {
+    const b = document.createElement('button')
+    b.textContent = title
+    b.dataset.preset = key
+    b.onclick = () => {
+      cfg.mode = key
+      for (const k of flags) $('jt-' + k).checked = !features || features.split(' ').includes(k)
+      $('reflectionMode').value = key === 'Combined' ? 2 : 1
+      $('rig').value = key === 'Original' ? 'A' : 'E'
+      $('grade').value = 0
+      $('exposure').value = 1
+      update()
+      highlight()
+    }
+    $('polishModes').append(b)
+  }
+  highlight()
   $('zoom').min = 0.5
   $('arena').hidden = true
   $('bg').hidden = true
@@ -51,7 +127,7 @@
   }
   document.head.insertAdjacentHTML(
     'beforeend',
-    '<style>#stage:fullscreen{display:grid;place-items:center;background:black}#stage:fullscreen canvas{max-height:100vh;object-fit:contain}#stage:fullscreen input{display:none}#jungle .on{background:#ffdf41}#jungle button{font-weight:bold}#jungle{margin-top:16px}</style>',
+    '<style>#stage:fullscreen{display:grid;place-items:center;background:black}#stage:fullscreen canvas{max-height:100vh;object-fit:contain}#stage:fullscreen input{display:none}#polishModes .on,#jungle .on{background:#ffdf41}#jungle button{font-weight:bold}#jungle{margin-top:16px}</style>',
   )
   $('layout').value = 'one'
   $('layout').oninput = refresh
@@ -72,4 +148,32 @@
   }
   $('lm').oninput = refresh
   choose('I')
+  // Keep the stage within easy reach on short landscape screens.
+  function fold(panel, title) {
+    const box = document.createElement('details')
+    const summary = document.createElement('summary')
+    summary.textContent = title
+    panel.before(box)
+    box.append(summary, panel)
+  }
+  fold(layers, 'Свет, отражения и эффекты')
+  fold(bar, 'Стадии сборки · сравнение с крышей')
+  $('lm').lastElementChild.textContent = '4096 · исходный свет'
+  $('clean').textContent = 'Бой на весь экран'
+  $('clean').onclick = () => {
+    $('native').click()
+    $('stage').requestFullscreen()
+  }
+  const jump = document.createElement('button')
+  jump.textContent = 'До ↔ после'
+  jump.onclick = () =>
+    $('polishModes')
+      .querySelector('[data-preset=' + (cfg.mode === 'Original' ? 'Mobile' : 'Original') + ']')
+      .click()
+  $('polishModes').prepend(jump)
+  const report = document.createElement('a')
+  report.href = '../../temple/polish/'
+  report.textContent = 'Видео и сравнение ↗'
+  report.style.color = '#bbf575'
+  $('polishModes').append(report)
 })()

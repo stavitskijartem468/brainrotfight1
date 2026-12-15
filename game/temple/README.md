@@ -54,3 +54,26 @@ python3 tools/report.py
 ```
 
 [Результаты и ограничения](report/README.md)
+
+## Visual Polish
+
+Отдельная [галерея с роликом](polish/index.html) и [отчёт](polish/README.md) относятся к ветке feature/jungle-temple-visual-polish. Геометрия взята из исходной сборки. В прежней лаборатории /assets/temple/ появился ряд пресетов и кнопка «До ↔ после». В разделе «Свет, отражения и эффекты» доступны 14 параметров, пять схем света, варианты отражений, экспозиция и тональная компрессия. Стадии сборки A–I остались в отдельном блоке. Для просмотра в игре выбрать храм через главное меню. Дополнительный проход отражения доступен только в лаборатории.
+
+Повторная запечка выполняется из корня репозитория после подготовки JungleTemple.blend. Нужны прежние зависимости и ffmpeg с libx264 для записи видео.
+
+```sh
+scratch=$(mktemp -d)
+blender -b game/temple/JungleTemple.blend -t 2 -P game/temple/tools/relight.py -- game/temple/polish
+blender -b game/temple/JungleTemple.blend -t 2 -P game/temple/tools/relight.py -- "$scratch" E
+python3 game/temple/tools/surfaces.py "$scratch"
+cd game/temple
+export LAB=http://127.0.0.1:8889/assets/temple/
+python3 tools/polish_test.py
+python3 tools/polish_views.py
+python3 tools/film.py
+OUTPUT=polish python3 tools/live.py
+COMBAT_OUT=polish/combat.csv python3 tools/combat.py
+python3 tools/polish_report.py
+```
+
+Запускать браузерные тесты последовательно на машинах с ограниченной памятью. Время подготовки карты 2K зависит от CPU и выбранного числа сэмплов.

@@ -11,7 +11,6 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:print(e,flush=True))
  p.goto(os.getenv('LAB','http://127.0.0.1:3000/assets/arena/')+'../?arena=I')
  p.evaluate('loaded.then(()=>true)')
- for f in ['anchors','config','attack-trails']:p.add_script_tag(path='../trails/'+f+'.js')
  p.evaluate('roofPilot.prepare(1)')
  p.evaluate("""()=>{
  const fx=createAttackTrails(scene3,renderer3,actors);

@@ -72,6 +72,8 @@ function menuButton(label,click){
  const button=document.createElement('button');button.textContent=label;button.onclick=click;menu.append(button);return button;
 }
 function choose(){
+ combatTrails.reset();
+
  roofPilot.stop();
  duel=null;botMatch=null;if(window.arcade)return arcade.home();menuScreen('Режим игры');
  menuButton('Игра с ботом',()=>pickFighter(true));
@@ -222,9 +224,13 @@ function finishImpact(){
  readyAt=0;progress('');inputStatus.textContent='';
 }
 let queued=null;
-function start(i){roofPilot.start();if(!active&&!finishing){last=performance.now();requestAnimationFrame(frame);}document.body.classList.remove("finishing");nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+function start(i){
+ combatTrails.reset();
+roofPilot.start();if(!active&&!finishing){last=performance.now();requestAnimationFrame(frame);}document.body.classList.remove("finishing");nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
 let finishing=null;
 function end(win){
+ combatTrails.reset();
+
  if(!active)return;
  if(!botMatch&&window.postBattle){
   active=false;

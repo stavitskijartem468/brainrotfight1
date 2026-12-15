@@ -400,6 +400,7 @@ function drawWithRecovery(){
   if(duel)applyPolish(duel.cpu,duel.attack);
   drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
   roofPilot.beforeRender();
+  combatTrails.draw();
   renderer3.render(scene3,camera3);
  }finally{
   restoreBatFlow();

@@ -214,7 +214,9 @@ loaded.then(async()=>{
   }
   if(seq!==serial)return;mode=k;ready=true;drawWithRecovery();finish()
  }
- window.lab={show,compose,tick,reset,metrics,redraw(){if(ready){drawWithRecovery();finish()}},state(){return {t:action?.t,damage:100-hp,active:!!action,ready}},inspect(){
+ window.lab={interrupt(){
+   if(trails&&action)beginReaction(id,'medium')
+  },show,compose,tick,reset,metrics,redraw(){if(ready){drawWithRecovery();finish()}},state(){return {t:action?.t,damage:100-hp,active:!!action,ready}},inspect(){
    if(trails)trails.reset();
    const a=actors[id],clip=a.clips[+val('clip')];
    a.mixer.stopAllAction();a.name=clip.name;a.anim=a.mixer.clipAction(clip);a.anim.play();a.anim.paused=true;

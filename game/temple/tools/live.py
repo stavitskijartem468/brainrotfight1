@@ -1,0 +1,30 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json,time,os,base64
+out=Path('report')
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist','--enable-webgl'])
+ p=b.new_page(viewport={'width':1240,'height':910})
+ p.set_default_timeout(360000)
+ errors=[]
+ def err(e):errors.append(str(e));print(e,flush=True)
+ p.on('pageerror',err)
+ p.on('console',lambda m:err(m.text) if m.type=='error' else None)
+ p.set_viewport_size(dict(width=844,height=390))
+ p.goto(os.getenv('LAB','http://127.0.0.1:8889/assets/temple/')+'../?arena=temple&quality=Low')
+ p.wait_for_selector('#menu.home')
+ p.evaluate('startDuel(1,5)')
+ p.wait_for_function('temple.info().ready')
+ p.wait_for_timeout(650)
+ p.screenshot(path='report/live.jpg')
+ print(p.evaluate('temple.info()'))
+ p.evaluate('end(false)')
+ p.wait_for_selector('[data-result=again]:visible')
+ print(p.evaluate('temple.info()'))
+ p.click('[data-result=again]')
+ p.wait_for_function('active&&temple.info().ready')
+ print(p.evaluate('[id,duel.cpu,hp,renderer3.info.memory]'))
+ p.evaluate('damage(100,"weak",false)')
+ p.wait_for_selector('[data-result=home]:visible')
+ p.click('[data-result=home]')
+ print(p.evaluate('[active,temple.info(),renderer3.info.memory]'),errors)

@@ -71,7 +71,8 @@ window.enterArena = async (human, cpu, versus) => {
       await prepare(key)
       progress.value++
     }
-    await roofImage.decode()
+    if(temple.live){try{await temple.load()}catch(error){console.error(error);temple.state.chosen=false;await roofImage.decode()}}
+    else await roofImage.decode()
   } catch (error) {
     console.error(error)
     startFight()

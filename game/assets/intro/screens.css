@@ -330,3 +330,4 @@ header label:last-child progress::-webkit-progress-value {
 #menu.arcade.dialog progress {
   margin: auto;
 }
+#menu.arena.jungle {background-image:linear-gradient(#050f353d,#050921db),url('../temple/poster.jpg')}

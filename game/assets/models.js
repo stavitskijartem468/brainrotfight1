@@ -399,9 +399,9 @@ function drawWithRecovery(){
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
   drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
-  roofPilot.beforeRender();
+  if(!temple.live)roofPilot.beforeRender();
   combatTrails.draw();
-  renderer3.render(scene3,camera3);
+  if(temple.live)temple.draw((s,c)=>renderer3.render(s,c));else renderer3.render(scene3,camera3);
  }finally{
   restoreBatFlow();
   restorePolish(actors[id]);

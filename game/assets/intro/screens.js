@@ -16,7 +16,7 @@ const $ = (q) => menu.querySelector(q)
 
 function screen(kind, content) {
   clearInterval(timer)
-  menu.className = 'arcade ' + kind
+  menu.className = 'arcade ' + kind + (window.isTempleActive?.()?' jungle':'')
   menu.style.display = 'grid'
   menu.innerHTML = content
 }
@@ -50,9 +50,21 @@ function home() {
   )
   button('Игра с ботом', () => pickFighter(true), true)
   button('Тренировка', () => pickFighter(false))
-  button('Бот против бота', startBotMatch)
+  button('Бот против бота', async ()=>{
+    if(temple.live){
+     loading()
+     try{await temple.load()}catch(e){console.error(e);return choose()}
+    }
+    startBotMatch()
+  })
+  const arena=button('',()=>{temple.state.chosen=!temple.state.chosen;labelArena()})
+  function labelArena(){arena.textContent='Арена · '+(temple.live?'Храм джунглей':'Крыша')}
+  labelArena()
   button('Настройки', () => {
     screen('dialog', '<h1>НАСТРОЙКИ</h1>')
+    const quality=button('',()=>{temple.state.quality=(temple.state.quality+1)%3;qualityLabel()})
+    function qualityLabel(){quality.textContent='Храм · '+['Low','High','Ultra'][temple.state.quality]}
+    qualityLabel()
     cameraMenu()
     button('Баланс · эксперимент', experimentMenu)
     button('В меню', choose, true)
@@ -104,12 +116,12 @@ function saveNick(input) {
 function loading() {
   screen(
     'arena',
-    '<small>ЗАГРУЗКА АРЕНЫ</small><h1>КРЫШИ ГОРОДА</h1><progress max="2" value="0"></progress>',
+    '<small>ЗАГРУЗКА АРЕНЫ</small><h1>'+(temple.live?'ХРАМ ДЖУНГЛЕЙ':'КРЫШИ ГОРОДА')+'</h1><progress max="2" value="0"></progress>',
   )
   return $('progress')
 }
 async function fly() {
-  screen('arena fly', '<h1>КРЫШИ ГОРОДА</h1>')
+  screen('arena fly', '<h1>'+(temple.live?'ХРАМ ДЖУНГЛЕЙ':'КРЫШИ ГОРОДА')+'</h1>')
   await menu.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.87 }, { opacity: 0.95 }], 900)
     .finished
 }

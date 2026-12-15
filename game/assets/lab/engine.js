@@ -1,7 +1,7 @@
 // Loaded exclusively inside the isolated lab frame, after game.js.
 loaded.then(async()=>{
  const $=key=>parent.document.getElementById(key),val=k=>$(k).value,idx=k=>$(k).selectedIndex;
- const arenaLab=roofPilot.lab, cameraSnapshot=new THREE.Matrix4();
+ const jungle=temple.lab,arenaLab=roofPilot.lab, cameraSnapshot=new THREE.Matrix4();
  const trails=typeof trailHost!=='undefined'?await trailHost.ready:null;
  const T=THREE,R=renderer3,S=scene3,C=camera3,render=R.render.bind(R),out=$('view'),ctx=out.getContext('2d');
  const h=S.children.find(o=>o.isHemisphereLight),edge=new T.DirectionalLight(0x9beaff,1.9);
@@ -106,12 +106,12 @@ loaded.then(async()=>{
   1:{roughness:.91,metal:.65,normal:.85,mask:`
    roughnessFactor=clamp(roughnessFactor,.34,.92);`}
  };
- function light(k){
+ function light(k,useTemple){
   const on=k==='B'||k==='E',shadow=on&&idx('shade')>=3;
   h.color.setHex(on?0xfffaff:0xfff3db);h.groundColor.setHex(on?0xb7c5ed:0xaabbd0);h.intensity=on?1.32:1.8;
   sun.color.setHex(on?0xfff6df:0xffe6c1);sun.position.set(+val('angle'),on?5:6,5);sun.intensity=on?1.64:1.6;
   edge.visible=on&&$('rim').checked;edge.intensity=profile===0?1.25:2.2;
-  S.environment=on&&$('ibl').checked?environment():null;
+  S.environment=!useTemple&&on&&$('ibl').checked?environment():null;
   R.toneMapping=on?[T.NoToneMapping,T.ACESFilmicToneMapping,T.ReinhardToneMapping][idx('tone')]:T.NoToneMapping;
   R.toneMappingExposure=on?+val('ev'):1;
   R.shadowMap.enabled=plane.visible=sun.castShadow=shadow;
@@ -128,11 +128,13 @@ loaded.then(async()=>{
  }
  function pass(k,slot){
   const variant=arenaLab&&slot?arenaLab.dataset.mode:'A';
+  const useTemple=jungle&&slot===1&&jungle.dataset.mode!=='R';
   const bits=roofPilot.mask(variant);
-  const on=light(k),list=actorList(),v=views[slot],c=v.getContext('2d'),w=R.domElement.width,H=R.domElement.height;
+  const on=light(k,useTemple),list=actorList(),v=views[slot],c=v.getContext('2d'),w=R.domElement.width,H=R.domElement.height;
+  if(useTemple)edge.visible=false;
   if(v.width!==w||v.height!==H){v.width=w;v.height=H}
-  const savedCamera=arenaLab?cameraSnapshot:null;
-  if(arenaLab){
+  const savedCamera=arenaLab||jungle?cameraSnapshot:null;
+  if(arenaLab||jungle){
    C.updateMatrixWorld();savedCamera.copy(C.matrixWorld)
    C.translateX(+val('pan'));C.translateY(+val('elevation'));C.rotateY(+val('orbit')*.01745329)
   }
@@ -143,15 +145,15 @@ loaded.then(async()=>{
    roofPilot.light(variant,edge)
    if(bits&32&&$('ibl').checked&&$('probe').checked)S.environment=roofPilot.environment(render)
   }
-  if(!idx('bg')&&!(arenaLab&&roofPilot.paint(c,w,H,variant)))c.drawImage(canvas,0,0,w,H);
+  if(!useTemple&&!idx('bg')&&!(arenaLab&&roofPilot.paint(c,w,H,variant)))c.drawImage(canvas,0,0,w,H);
   if(trails){
    const tone=val('arena');
    if(tone!=='base'){c.fillStyle=tone==='light'?'rgba(246,242,230,.52)':'rgba(6,13,26,.66)';c.fillRect(0,0,w,H)}
-   trails.group.visible=(arenaLab||slot===1)&&trails.options.enabled&&(!arenaLab||!$('empty').checked)&&k!=='F';
+   trails.group.visible=(arenaLab||jungle||slot===1)&&trails.options.enabled&&(!(arenaLab||jungle)||!$('empty').checked)&&k!=='F';
   }
   if(mirror){actors[duel.cpu].root.visible=false;mirror.root.visible=true;mirror.root.position.copy(actors[id].root.position);mirror.root.position.x=enemy;mirror.root.quaternion.copy(actors[id].root.quaternion);mirror.root.rotateY(Math.PI)}
   const hidden=[];
-  if(arenaLab&&$('empty').checked)for(const a of list)if(a.root.visible){hidden.push(a.root);a.root.visible=false}
+  if((arenaLab||jungle)&&$('empty').checked)for(const a of list)if(a.root.visible){hidden.push(a.root);a.root.visible=false}
   if(arenaLab&&!$('empty').checked)roofPilot.contacts(c,w,H,variant,mirror)
   if(val('surface')!=='')list[0].root.traverse(m=>{
    if(m.isMesh&&m.visible&&orig.get(m)!==surfaces[+val('surface')]){hidden.push(m);m.visible=false}
@@ -161,7 +163,7 @@ loaded.then(async()=>{
    const q=trails?root.rotation.clone():root.quaternion.clone();
    root.rotateY(+val('yaw')*Math.PI/180);
    root.traverse(m=>{if(m.isMesh){m.material=material(m,j&&!mirror?duel.cpu:id,k);m.castShadow=plane.visible}});
-   if(on&&root.visible&&!(bits&4)&&[0,2,4].includes(idx('shade'))){
+   if(!useTemple&&on&&root.visible&&!(bits&4)&&[0,2,4].includes(idx('shade'))){
     const p=new T.Vector3(root.position.x,0,0).project(C),height=Math.max(0,root.position.y)+((j?duel.cpu:id)===1?.32:0);
     c.save();c.translate((1+p.x)*w/2,(1-p.y)*H/2);c.scale(scale*C.zoom*w/800,scale*C.zoom*H/450*.15);
     const grad=c.createRadialGradient(0,0,0,0,0,.85);grad.addColorStop(0,'rgba(12,9,20,.48)');grad.addColorStop(1,'rgba(12,9,20,0)');
@@ -172,7 +174,8 @@ loaded.then(async()=>{
   const ref=k==='F'&&reference;
   if(ref){list[0].root.visible=false;ref.visible=true;ref.position.copy(list[0].root.position);ref.quaternion.copy(list[0].root.quaternion);ref.scale.copy(list[0].root.scale)}
   try{
-   render(S,C);c.drawImage(R.domElement,0,0);
+   if(useTemple)temple.draw(render,true,$('empty').checked,mirror);else render(S,C);
+   c.drawImage(R.domElement,0,0);
    if(trails&&slot===1)trailHost.debug(c,w,H);
    const textures=new Set();
    for(const v of list)v.root.traverseVisible(m=>{if(m.isMesh)for(const t of Object.values(m.material))if(t?.isTexture&&t.image?.width)textures.add(t)});
@@ -196,14 +199,18 @@ loaded.then(async()=>{
   if(val('layout')!=='one')pass(trails?mode:'A',0);pass(mode,1);
  };
  function finish(){
-  if(!arenaLab||!$('empty').checked)for(const v of views)if(v.width)v.getContext('2d').drawImage(sparkCanvas,0,0,v.width,v.height);
-  compose();const r=metrics[mode];$('status').textContent=mode+' · '+r.triangles.toLocaleString()+' △ · '+r.calls+' calls · '+views[1].width+'×'+views[1].height
+  if(!(arenaLab||jungle)||!$('empty').checked)for(const v of views)if(v.width)v.getContext('2d').drawImage(sparkCanvas,0,0,v.width,v.height);
+  compose();const r=metrics[mode];$('status').textContent=(jungle?jungle.dataset.mode:mode)+' · '+r.triangles.toLocaleString()+' △ · '+r.calls+' calls · '+views[1].width+'×'+views[1].height
  }
  function tick(dt){if(!ready)return;frame(last+dt*1000);if(trails&&!active)trails.reset();finish()}
  async function show(k){
   const seq=++serial;ready=false;
   if(profile!==idx('profile')){clearVariants();profile=idx('profile')}
   if(arenaLab)await roofPilot.prepare(profile);
+  if(jungle){
+   if(jungle.dataset.mode==='R')temple.release()
+   else await temple.load(jungle.dataset.mode,profile,render,+val('lm'))
+  }
   const size=1024*2**profile;
   for(const i of [id,duel.cpu])if([3,7].includes(i))for(const suffix of ['n','ao']){
    if(!maps.has(i+suffix)){

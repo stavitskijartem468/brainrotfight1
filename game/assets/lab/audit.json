@@ -1,0 +1,1822 @@
+[
+ {
+  "file": "ballerina.glb",
+  "bytes": 13268396,
+  "sha256": "f4faab01e837152b345bd19475c2eda1060a9572fa74455047d82f04d764a79b",
+  "images": [
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ]
+  ],
+  "rgbaMipMiB": 256.0,
+  "bones": [
+   14
+  ],
+  "clips": [
+   "Idle",
+   "WalkForward",
+   "WalkBackward",
+   "HalfJump",
+   "JumpOver",
+   "PalmTap",
+   "PortDeBras",
+   "LowBrush",
+   "Battement",
+   "HitWeak",
+   "HitMedium",
+   "Pirouette",
+   "GrandJete",
+   "Fouette",
+   "Reverence",
+   "TripleJete",
+   "CupSideLeap",
+   "ButterflySwarm",
+   "FiveTurnKick",
+   "GroundPress",
+   "HitStrong",
+   "ThrownOver"
+  ],
+  "meshes": 1,
+  "materials": [
+   {
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "metallicFactor": 1.0,
+     "roughnessFactor": 1.0,
+     "baseColorTexture": {
+      "index": 0,
+      "texCoord": 0
+     },
+     "metallicRoughnessTexture": {
+      "index": 1,
+      "texCoord": 0
+     }
+    },
+    "normalTexture": {
+     "index": 2,
+     "scale": 1.0
+    },
+    "emissiveFactor": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "alphaMode": "OPAQUE",
+    "doubleSided": false
+   }
+  ],
+  "primitives": [
+   {
+    "name": null,
+    "triangles": 89999,
+    "vertices": 102757,
+    "positions": 44600,
+    "split": 102757,
+    "attributes": {
+     "POSITION": 1,
+     "NORMAL": 3,
+     "TEXCOORD_0": 2,
+     "JOINTS_0": 4,
+     "WEIGHTS_0": 5
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 3,
+    "uvArea": 0.3752252459526062,
+    "degenerate": 101
+   }
+  ],
+  "vertices": 102757,
+  "triangles": 89999,
+  "positions": 44600,
+  "split": 102757
+ },
+ {
+  "file": "batter.glb",
+  "bytes": 25208124,
+  "sha256": "7d1fa83a74ec2b8d3d75376e95cd38d0b6bb55ea4c0a092d6637ba34a2314b67",
+  "images": [
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ]
+  ],
+  "rgbaMipMiB": 256.0,
+  "bones": [],
+  "clips": [
+   "GroundPress",
+   "HitStrong",
+   "ThrownOver"
+  ],
+  "meshes": 4,
+  "materials": [
+   {
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 0
+     },
+     "metallicRoughnessTexture": {
+      "index": 1
+     }
+    },
+    "normalTexture": {
+     "index": 2
+    }
+   }
+  ],
+  "primitives": [
+   {
+    "name": "Body",
+    "triangles": 130604,
+    "vertices": 124472,
+    "positions": 69727,
+    "split": 124472,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "_RIGPART": 4,
+     "_ARMS": 5
+    },
+    "morphs": 2,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 6.542229175567627,
+    "degenerate": 30
+   },
+   {
+    "name": "BatArm",
+    "triangles": 4214,
+    "vertices": 124472,
+    "positions": 69727,
+    "split": 124472,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "_RIGPART": 4,
+     "_ARMS": 5
+    },
+    "morphs": 1,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 5.558009147644043,
+    "degenerate": 1
+   },
+   {
+    "name": "FreeArm",
+    "triangles": 2940,
+    "vertices": 124472,
+    "positions": 69727,
+    "split": 124472,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "_RIGPART": 4,
+     "_ARMS": 5
+    },
+    "morphs": 1,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 4.084799289703369,
+    "degenerate": 0
+   },
+   {
+    "name": "Club",
+    "triangles": 3138,
+    "vertices": 124472,
+    "positions": 69727,
+    "split": 124472,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "_RIGPART": 4,
+     "_ARMS": 5
+    },
+    "morphs": 1,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 1.930109977722168,
+    "degenerate": 0
+   }
+  ],
+  "vertices": 497888,
+  "triangles": 140896,
+  "positions": 278908,
+  "split": 497888
+ },
+ {
+  "file": "capy.glb",
+  "bytes": 25540004,
+  "sha256": "e517eb7a2f6eed66a164eed5160205e5d2f53a546075c122a8b29e935f4e5943",
+  "images": [
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ]
+  ],
+  "rgbaMipMiB": 256.0,
+  "bones": [
+   7
+  ],
+  "clips": [
+   "WalkForward",
+   "WalkBackward",
+   "Idle",
+   "JumpBite",
+   "RollHop",
+   "RollCycle",
+   "RollStand",
+   "CoconutThrow",
+   "NoseJab",
+   "PawTap",
+   "PawSweep",
+   "ShellCheck",
+   "HalfJump",
+   "JumpOver",
+   "LowTripStrike",
+   "HitWeak",
+   "HitMedium",
+   "GroundPress",
+   "ThrownOver",
+   "HitStrong"
+  ],
+  "meshes": 1,
+  "materials": [
+   {
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 0
+     },
+     "metallicRoughnessTexture": {
+      "index": 1
+     }
+    },
+    "normalTexture": {
+     "index": 2
+    }
+   }
+  ],
+  "primitives": [
+   {
+    "name": null,
+    "triangles": 238106,
+    "vertices": 210536,
+    "positions": 118841,
+    "split": 210536,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "JOINTS_0": 3,
+     "WEIGHTS_0": 4
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 2,
+    "uvArea": 0.3423730134963989,
+    "degenerate": 20
+   }
+  ],
+  "vertices": 210536,
+  "triangles": 238106,
+  "positions": 118841,
+  "split": 210536
+ },
+ {
+  "file": "croc.glb",
+  "bytes": 31103812,
+  "sha256": "78299d226894de479e1ff60b458c226459656475fc6cb18edac426ca2da67e3d",
+  "images": [
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ]
+  ],
+  "rgbaMipMiB": 256.0,
+  "bones": [],
+  "clips": [
+   "Hover",
+   "SnoutJab",
+   "JawSnap",
+   "WingCheck",
+   "SnoutLift",
+   "HalfJump",
+   "JumpOver",
+   "LowTripStrike",
+   "HitWeak",
+   "HitMedium",
+   "GroundPress",
+   "ThrownOver",
+   "HitStrong"
+  ],
+  "meshes": 5,
+  "materials": [
+   {
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 0
+     },
+     "metallicRoughnessTexture": {
+      "index": 1
+     }
+    },
+    "normalTexture": {
+     "index": 2
+    }
+   },
+   {
+    "name": "Ivory",
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.870000005,
+      0.790000021,
+      0.600000024,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughnessFactor": 0.449999988
+    }
+   }
+  ],
+  "primitives": [
+   {
+    "name": null,
+    "triangles": 231886,
+    "vertices": 172643,
+    "positions": 116609,
+    "split": 172643,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2
+    },
+    "morphs": 3,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 0.44929632544517517,
+    "degenerate": 5,
+    "zones": {
+     "center": 136951,
+     "wings": 64553,
+     "snout": 30382
+    }
+   },
+   {
+    "name": null,
+    "triangles": 64,
+    "vertices": 62,
+    "positions": 62,
+    "split": 62,
+    "attributes": {
+     "POSITION": 10,
+     "NORMAL": 11
+    },
+    "morphs": 3,
+    "material": 1,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 1650,
+    "vertices": 1443,
+    "positions": 881,
+    "split": 1443,
+    "attributes": {
+     "POSITION": 19,
+     "NORMAL": 20,
+     "TEXCOORD_0": 21
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 0.0029009999707341194,
+    "degenerate": 0
+   },
+   {
+    "name": null,
+    "triangles": 1607,
+    "vertices": 1377,
+    "positions": 862,
+    "split": 1377,
+    "attributes": {
+     "POSITION": 23,
+     "NORMAL": 24,
+     "TEXCOORD_0": 25
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 0.0025782184675335884,
+    "degenerate": 0
+   },
+   {
+    "name": null,
+    "triangles": 2276,
+    "vertices": 1820,
+    "positions": 1185,
+    "split": 1820,
+    "attributes": {
+     "POSITION": 27,
+     "NORMAL": 28,
+     "TEXCOORD_0": 29
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 0.003520046826452017,
+    "degenerate": 0
+   },
+   {
+    "name": null,
+    "triangles": 2037,
+    "vertices": 1729,
+    "positions": 1077,
+    "split": 1729,
+    "attributes": {
+     "POSITION": 31,
+     "NORMAL": 32,
+     "TEXCOORD_0": 33
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 0,
+    "uvArea": 0.0033686901442706585,
+    "degenerate": 0
+   }
+  ],
+  "vertices": 179074,
+  "triangles": 239520,
+  "positions": 120676,
+  "split": 179074
+ },
+ {
+  "file": "elephant.glb",
+  "bytes": 18570580,
+  "sha256": "60d2ddfde56123498cdeea582c1c1aeead96e415d630843dfd510120dadd3224",
+  "images": [
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ]
+  ],
+  "rgbaMipMiB": 256.0,
+  "bones": [
+   10
+  ],
+  "clips": [
+   "Idle",
+   "WalkForward",
+   "WalkBackward",
+   "HalfJump",
+   "JumpOver",
+   "TrunkJab",
+   "TuskLift",
+   "SandalSweep",
+   "CactusCheck",
+   "HitWeak",
+   "HitMedium",
+   "LowTripStrike",
+   "ThornPitch",
+   "SandalSlide",
+   "SideDrop",
+   "CactusBloom",
+   "GroundPress",
+   "HitStrong",
+   "ThrownOver"
+  ],
+  "meshes": 7,
+  "materials": [
+   {
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 0
+     },
+     "metallicRoughnessTexture": {
+      "index": 1
+     }
+    },
+    "normalTexture": {
+     "index": 2
+    }
+   },
+   {
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "roughnessFactor": 0.879999995
+    },
+    "doubleSided": true
+   },
+   {
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.569999993,
+      0.400000006,
+      0.230000004,
+      0.319999993
+     ],
+     "metallicFactor": 0
+    },
+    "alphaMode": "BLEND",
+    "doubleSided": true
+   },
+   {
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "roughnessFactor": 0.939999998
+    },
+    "doubleSided": true
+   },
+   {
+    "name": "CactusSkinAndSpines",
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "roughnessFactor": 0.860000014
+    },
+    "doubleSided": true
+   }
+  ],
+  "primitives": [
+   {
+    "name": null,
+    "triangles": 102786,
+    "vertices": 132404,
+    "positions": 50938,
+    "split": 132404,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "JOINTS_0": 3,
+     "WEIGHTS_0": 4
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 4,
+    "uvArea": 0.3129080533981323,
+    "degenerate": 83
+   },
+   {
+    "name": null,
+    "triangles": 67,
+    "vertices": 53,
+    "positions": 39,
+    "split": 39,
+    "attributes": {
+     "POSITION": 6,
+     "COLOR_0": 7
+    },
+    "morphs": 0,
+    "material": 1,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 52,
+    "vertices": 28,
+    "positions": 28,
+    "split": 28,
+    "attributes": {
+     "POSITION": 9
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 524,
+    "vertices": 286,
+    "positions": 286,
+    "split": 286,
+    "attributes": {
+     "POSITION": 11,
+     "NORMAL": 12,
+     "COLOR_0": 13
+    },
+    "morphs": 0,
+    "material": 4,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 2,
+    "vertices": 5,
+    "positions": 5,
+    "split": 5,
+    "attributes": {
+     "POSITION": 15,
+     "COLOR_0": 16
+    },
+    "morphs": 0,
+    "material": 3,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 426,
+    "vertices": 228,
+    "positions": 228,
+    "split": 228,
+    "attributes": {
+     "POSITION": 18,
+     "NORMAL": 19,
+     "COLOR_0": 20
+    },
+    "morphs": 0,
+    "material": 4,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 447,
+    "vertices": 239,
+    "positions": 239,
+    "split": 239,
+    "attributes": {
+     "POSITION": 22,
+     "NORMAL": 23,
+     "COLOR_0": 24
+    },
+    "morphs": 0,
+    "material": 4,
+    "weights": 0
+   }
+  ],
+  "vertices": 133243,
+  "triangles": 104304,
+  "positions": 51763,
+  "split": 133229
+ },
+ {
+  "file": "fish-bear.glb",
+  "bytes": 4700980,
+  "sha256": "062581456da1525621fc6152bac670900aef8662c2cfa7fedf6ba5f74e8d6c9c",
+  "images": [
+   [
+    2048,
+    2048,
+    "JPEG"
+   ],
+   [
+    1024,
+    1024,
+    "JPEG"
+   ],
+   [
+    1024,
+    1024,
+    "JPEG"
+   ],
+   [
+    128,
+    128,
+    "PNG"
+   ],
+   [
+    128,
+    128,
+    "PNG"
+   ]
+  ],
+  "rgbaMipMiB": 32.166666666666664,
+  "bones": [
+   19
+  ],
+  "clips": [
+   "Idle",
+   "WalkForward",
+   "WalkBackward",
+   "HalfJump",
+   "JumpOver",
+   "TailSlap",
+   "HeadRam",
+   "PawStrike",
+   "BellyShove",
+   "HitWeak",
+   "HitMedium",
+   "Fall",
+   "PawTailSpin",
+   "SwimDive",
+   "TailSpringKick",
+   "BubbleShot",
+   "GroundPress",
+   "HitStrong",
+   "ThrownOver"
+  ],
+  "meshes": 3,
+  "materials": [
+   {
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 0,
+      "texCoord": 1
+     },
+     "metallicRoughnessTexture": {
+      "index": 1
+     }
+    },
+    "normalTexture": {
+     "index": 2
+    }
+   },
+   {
+    "name": "BubbleFilm",
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 3
+     },
+     "metallicFactor": 0
+    },
+    "alphaMode": "BLEND",
+    "doubleSided": true,
+    "extensions": {
+     "KHR_materials_unlit": {}
+    }
+   },
+   {
+    "name": "LandingDust",
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 4
+     }
+    },
+    "alphaMode": "BLEND",
+    "doubleSided": true,
+    "extensions": {
+     "KHR_materials_unlit": {}
+    }
+   }
+  ],
+  "primitives": [
+   {
+    "name": null,
+    "triangles": 35036,
+    "vertices": 35379,
+    "positions": 17512,
+    "split": 35379,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "TEXCOORD_1": 3,
+     "JOINTS_0": 4,
+     "WEIGHTS_0": 5
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 4,
+    "uvArea": 0.43132340908050537,
+    "degenerate": 4
+   },
+   {
+    "name": null,
+    "triangles": 2,
+    "vertices": 4,
+    "positions": 4,
+    "split": 4,
+    "attributes": {
+     "POSITION": 7,
+     "TEXCOORD_0": 8
+    },
+    "morphs": 0,
+    "material": 1,
+    "weights": 0,
+    "uvArea": 1.0,
+    "degenerate": 0
+   },
+   {
+    "name": null,
+    "triangles": 2,
+    "vertices": 4,
+    "positions": 4,
+    "split": 4,
+    "attributes": {
+     "POSITION": 7,
+     "TEXCOORD_0": 8
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0,
+    "uvArea": 1.0,
+    "degenerate": 0
+   }
+  ],
+  "vertices": 35387,
+  "triangles": 35040,
+  "positions": 17520,
+  "split": 35387
+ },
+ {
+  "file": "patapim.glb",
+  "bytes": 6825168,
+  "sha256": "7545ede5d07ee4275d7b9b3108d0f43aad822c3790120b098ae0496df49675c5",
+  "images": [
+   [
+    2048,
+    2048,
+    "JPEG"
+   ]
+  ],
+  "rgbaMipMiB": 21.333333333333332,
+  "bones": [
+   19
+  ],
+  "clips": [
+   "Idle",
+   "WalkForward",
+   "WalkBackward",
+   "GroundPress",
+   "HalfJump",
+   "JumpOver",
+   "BranchJab",
+   "RootUppercut",
+   "LowSweep",
+   "SolePush",
+   "HitWeak",
+   "HitMedium",
+   "Fall",
+   "RootBind",
+   "VineSwing",
+   "VineWhip",
+   "RootStomp",
+   "HitStrong",
+   "ThrownOver"
+  ],
+  "meshes": 53,
+  "materials": [
+   {
+    "name": "BarkMossSkin",
+    "pbrMetallicRoughness": {
+     "baseColorTexture": {
+      "index": 0
+     },
+     "metallicFactor": 0,
+     "roughnessFactor": 0.86
+    }
+   },
+   {
+    "name": "GroundDust",
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.43,
+      0.3,
+      0.18,
+      0.6
+     ],
+     "roughnessFactor": 1,
+     "metallicFactor": 0
+    },
+    "alphaMode": "BLEND"
+   },
+   {
+    "name": "CanopyLeaves",
+    "doubleSided": true,
+    "pbrMetallicRoughness": {
+     "metallicFactor": 0,
+     "roughnessFactor": 0.94
+    }
+   },
+   {
+    "name": "GreenPalmLight",
+    "doubleSided": true,
+    "emissiveFactor": [
+     0.1,
+     0.88,
+     0.045
+    ],
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      0.13,
+      0.45,
+      0.04,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughnessFactor": 1
+    }
+   }
+  ],
+  "primitives": [
+   {
+    "name": null,
+    "triangles": 34500,
+    "vertices": 53641,
+    "positions": 17330,
+    "split": 53641,
+    "attributes": {
+     "POSITION": 0,
+     "NORMAL": 1,
+     "TEXCOORD_0": 2,
+     "JOINTS_0": 4,
+     "WEIGHTS_0": 5
+    },
+    "morphs": 0,
+    "material": 0,
+    "weights": 4,
+    "uvArea": 0.018657762557268143,
+    "degenerate": 0
+   },
+   {
+    "name": "DustPuff",
+    "triangles": 52,
+    "vertices": 28,
+    "positions": 28,
+    "split": 28,
+    "attributes": {
+     "POSITION": 244,
+     "NORMAL": 245
+    },
+    "morphs": 0,
+    "material": 1,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 271,
+     "COLOR_0": 272
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 275,
+     "COLOR_0": 276
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 279,
+     "COLOR_0": 280
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 283,
+     "COLOR_0": 284
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 287,
+     "COLOR_0": 288
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 291,
+     "COLOR_0": 292
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 295,
+     "COLOR_0": 296
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 299,
+     "COLOR_0": 300
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 303,
+     "COLOR_0": 304
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 307,
+     "COLOR_0": 308
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 311,
+     "COLOR_0": 312
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 315,
+     "COLOR_0": 316
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 319,
+     "COLOR_0": 320
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 323,
+     "COLOR_0": 324
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 327,
+     "COLOR_0": 328
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 331,
+     "COLOR_0": 332
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 335,
+     "COLOR_0": 336
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 339,
+     "COLOR_0": 340
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 343,
+     "COLOR_0": 344
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 347,
+     "COLOR_0": 348
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 351,
+     "COLOR_0": 352
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 355,
+     "COLOR_0": 356
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 359,
+     "COLOR_0": 360
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 363,
+     "COLOR_0": 364
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 367,
+     "COLOR_0": 368
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 371,
+     "COLOR_0": 372
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 375,
+     "COLOR_0": 376
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 379,
+     "COLOR_0": 380
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 383,
+     "COLOR_0": 384
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 387,
+     "COLOR_0": 388
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 391,
+     "COLOR_0": 392
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 395,
+     "COLOR_0": 396
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 399,
+     "COLOR_0": 400
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 403,
+     "COLOR_0": 404
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 407,
+     "COLOR_0": 408
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 411,
+     "COLOR_0": 412
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 415,
+     "COLOR_0": 416
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 419,
+     "COLOR_0": 420
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 423,
+     "COLOR_0": 424
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 427,
+     "COLOR_0": 428
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 431,
+     "COLOR_0": 432
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 435,
+     "COLOR_0": 436
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 272,
+    "vertices": 816,
+    "positions": 160,
+    "split": 160,
+    "attributes": {
+     "POSITION": 651,
+     "COLOR_0": 652
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 256,
+    "vertices": 768,
+    "positions": 136,
+    "split": 136,
+    "attributes": {
+     "POSITION": 653,
+     "COLOR_0": 654
+    },
+    "morphs": 0,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 1708,
+    "vertices": 5124,
+    "positions": 5,
+    "split": 5,
+    "attributes": {
+     "POSITION": 664,
+     "COLOR_0": 665
+    },
+    "morphs": 7,
+    "material": 2,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 674,
+     "COLOR_0": 675
+    },
+    "morphs": 0,
+    "material": 3,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 677,
+     "COLOR_0": 678
+    },
+    "morphs": 0,
+    "material": 3,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 680,
+     "COLOR_0": 681
+    },
+    "morphs": 0,
+    "material": 3,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 683,
+     "COLOR_0": 684
+    },
+    "morphs": 0,
+    "material": 3,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 686,
+     "COLOR_0": 687
+    },
+    "morphs": 0,
+    "material": 3,
+    "weights": 0
+   },
+   {
+    "name": null,
+    "triangles": 120,
+    "vertices": 360,
+    "positions": 113,
+    "split": 113,
+    "attributes": {
+     "POSITION": 689,
+     "COLOR_0": 690
+    },
+    "morphs": 0,
+    "material": 3,
+    "weights": 0
+   }
+  ],
+  "vertices": 77657,
+  "triangles": 42548,
+  "positions": 23083,
+  "split": 59394
+ },
+ {
+  "file": "shark.glb",
+  "bytes": 16456008,
+  "sha256": "444492aacd9d6caee593704f3ff8cbc63f43c1a73bdb8a1f4f077381f9161920",
+  "images": [
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ],
+   [
+    4096,
+    4096,
+    "JPEG"
+   ]
+  ],
+  "rgbaMipMiB": 256.0,
+  "bones": [
+   8
+  ],
+  "clips": [
+   "Idle",
+   "WalkForward",
+   "WalkBackward",
+   "HalfJump",
+   "JumpOver",
+   "SnoutJab",
+   "TailSlap",
+   "SneakerSweep",
+   "FrontKick",
+   "HitWeak",
+   "HitMedium",
+   "LeapBite",
+   "HandstandTailStrike",
+   "TripleSpinRush",
+   "TwistFlipKick",
+   "GroundPress",
+   "HitStrong",
+   "ThrownOver"
+  ],
+  "meshes": 1,
+  "materials": [
+   {
+    "pbrMetallicRoughness": {
+     "baseColorFactor": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "metallicFactor": 1.0,
+     "roughnessFactor": 1.0,
+     "baseColorTexture": {
+      "index": 0,
+      "texCoord": 0
+     },
+     "metallicRoughnessTexture": {
+      "index": 1,
+      "texCoord": 0
+     }
+    },
+    "normalTexture": {
+     "index": 2,
+     "scale": 1.0
+    },
+    "emissiveFactor": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "alphaMode": "OPAQUE",
+    "doubleSided": false
+   }
+  ],
+  "primitives": [
+   {
+    "name": null,
+    "triangles": 90000,
+    "vertices": 118157,
+    "positions": 43073,
+    "split": 118157,
+    "attributes": {
+     "POSITION": 1,
+     "NORMAL": 3,
+     "TEXCOORD_0": 2,
+     "JOINTS_0": 4,
+     "WEIGHTS_0": 5
+    },
+    "morphs": 1,
+    "material": 0,
+    "weights": 3,
+    "uvArea": 0.3752310872077942,
+    "degenerate": 118
+   }
+  ],
+  "vertices": 118157,
+  "triangles": 90000,
+  "positions": 43073,
+  "split": 118157
+ }
+]

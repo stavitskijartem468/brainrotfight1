@@ -1,0 +1,48 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Visual Quality Lab · Brainrot Arena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10141b;color:#edf0f7;font:14px system-ui}main{max-width:1260px;margin:auto;padding:16px}header,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}b{color:#bbf575;letter-spacing:2px}h1{font-size:20px;margin:0 auto 0 6px}select,button,label{border:1px solid #394254;border-radius:8px;background:#1a222f;color:inherit;padding:8px;font:inherit}button{cursor:pointer}button:hover,.on{background:#bbf575;color:#182416}input{vertical-align:middle;accent-color:#bbf575;max-width:110px}#stage{position:relative;background:radial-gradient(#44536a,#151d28);overflow:hidden;border-radius:12px}canvas{display:block;width:100%}iframe{position:fixed;left:-1800px;width:800px;height:450px;top:0;border:0}output{color:#bbf575}small{color:#a7b6cb}#divider{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;cursor:ew-resize}details{margin-top:12px}summary{cursor:pointer}
+</style><main><header><b>BR / 01</b><h1>Visual Quality Lab</h1><output id="status">Загрузка моделей…</output></header>
+<div class="row"><select id="fighter"><option value="3">Тралалеро</option><option value="7">Патапим</option><option value="1">Крокодило</option></select><select id="target"><option value="7">Патапим</option><option value="3">Тралалеро</option><option value="5">Лирили</option><option value="1">Крокодило</option></select>
+<select id="profile"><option>Low</option><option selected>High</option><option>Ultra</option></select>
+<select id="layout"><option value="split">A ↔ вариант</option><option value="pair">Рядом</option><option value="one">Один режим</option></select>
+<select id="bg"><option>Крыша</option><option>Студия</option></select><button id="full">На весь экран</button></div>
+<div class="row" id="modes"></div>
+<div id="stage"><canvas id="view" width="800" height="450"></canvas><input id="divider" type="range" value="50" aria-label="Граница сравнения"></div>
+<div class="row"><button id="play">▶ Пуск</button><button id="step">+ кадр</button><button id="reset">Сброс</button><select id="attack"></select><button id="cast">Выполнить</button><button id="side">Смена сторон</button><label>Ракурс <input id="yaw" type="range" min="-180" max="180" value="0"></label><label>Зум <input id="zoom" type="range" min="1" max="3" step=".1" value="1"></label></div>
+<details open><summary>Свет и поверхности</summary><div class="row">
+<select id="surface"><option value="">Все материалы</option></select><select id="channel"><option value="">PBR</option><option value="map">Base color</option><option value="normalMap">Normal</option><option value="roughnessMap">Roughness / Metal</option><option value="aoMap">AO</option></select>
+<label>Свет <input type="range" id="angle" min="-8" max="8" value="3"></label>
+<label><input id="rim" type="checkbox" checked>Контур</label><label><input id="ibl" type="checkbox" checked>PMREM</label>
+<select id="tone"><option>Без тонмаппинга</option><option>ACES</option><option>Reinhard</option></select>
+<label>EV × <input id="ev" type="range" min=".5" max="2" step=".1" value="1"></label>
+<select id="shade"><option>Контакт</option><option>Без тени</option><option>Овал</option><option>Карта теней</option><option>Карта + контакт</option></select>
+<label>Клип <select id="clip"></select></label><input id="seek" aria-label="Фаза клипа" type="range" min="0" max="100" value="50"><label>F · GLB <input id="ref" type="file" accept=".glb"></label></div></details>
+<small>Слева всегда A. Для F выберите исходник релиза, показан в исходной позе. C — экспериментальная проекция только для акулы и Патапима. Отсутствующая карта показана серым. Профили экспериментальные.</small></main>
+<iframe id="game"></iframe>
+<script>
+const $=id=>document.getElementById(id);
+let mode='E',playing=false,busy=false;
+for(const title of ['A Original','B Lighting','C Baking','D Materials','E Combined','F Reference']){
+ const btn=document.createElement('button');btn.textContent=title;btn.className=title[0]===mode?'on':'';
+ btn.onclick=()=>{if(title[0]==='F'&&!$('ref').files.length)return $('ref').click();mode=title[0];for(const e of $('modes').children)e.className=e===btn?'on':'';refresh()};
+ $('modes').append(btn)
+}
+const api=()=>$('game').contentWindow.lab;
+async function refresh(){if(!api())return;try{await api().show(mode)}catch(e){$('status').textContent=e.message;console.error(e)}}
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.querySelector('main').requestFullscreen();
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Ⅱ Пауза':'▶ Пуск'};
+$('cast').onclick=()=>{api().attack();if(!playing)$('play').click()};
+$('step').onclick=()=>api().tick(1/60);
+$('side').onclick=()=>api().reverse();
+$('reset').onclick=()=>{api().reset();refresh()};
+for(const e of document.querySelectorAll('select,input'))e.oninput=async()=>{
+ if(!api())return;
+ if(['fighter','target'].includes(e.id)){api().reset();$('ref').value='';if(mode==='F')$('modes').children[0].click()}
+ if(e.id==='clip'||e.id==='seek'){if(playing)$('play').click();api().inspect();return}
+ if(e.id==='ref'){await api().reference(e.files[0]);$('modes').lastChild.click()}
+ else if(e.id==='divider')api().compose();else refresh()
+};
+let stamp=0;function loop(t){if(playing&&api()&&!busy)api().tick(Math.min((t-stamp)/1000,1/24));stamp=t;requestAnimationFrame(loop)}requestAnimationFrame(loop);
+fetch('../index.html').then(r=>r.text()).then(s=>$('game').srcdoc='<base href="'+new URL('../',location.href)+'"><script>window.requestAnimationFrame=()=>0<\/script>'+s.replace('<script src="models.js">','<script>const waitGame=THREE.GLTFLoader.prototype.loadAsync;THREE.GLTFLoader.prototype.loadAsync=async function(...args){if(document.readyState==="loading")await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));return waitGame.apply(this,args)}<\/script><script src="models.js">')+'<script src="lab/engine.js"><\/script>');
+</script></html>

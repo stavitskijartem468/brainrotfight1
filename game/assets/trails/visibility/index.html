@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brainrot Arena · Шлейфы</title>
+<style>
+body{margin:0;background:#0b1017;color:#e5edf5;font:16px system-ui}
+main{width:min(1200px,96vw);margin:2vh auto}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+a{color:#92dacd}select,button{background:#1b2736;color:inherit;font:inherit;border:1px solid #485766;border-radius:7px;padding:9px}
+img{display:block;width:100%;max-height:78vh;object-fit:contain;cursor:zoom-in}
+img:fullscreen{background:#090d13}h1{font-size:23px}
+</style>
+<main><h1>Brainrot Arena · Дымка в движении</h1>
+<nav><a href="pilot-30.mp4">Тёмный фон · 30 FPS</a><a href="pilot-60.mp4">Светлый фон · 60 FPS</a><a href="../">Настроить и воспроизвести</a></nav>
+<nav><select id="fighter" aria-label="Атака"></select><select id="effect" aria-label="Вариант"></select><button id="hold">Удерживайте для оригинала</button></nav>
+<img alt="Кадр атаки" id="still">
+</main>
+<script>
+const attacks={whipfix:'Хлыст Патапима',bat:'Гигантская бита',spin:'Пять вращений',tail:'Удар хвостом',trunk:'Удар хоботом',roll:'Перекат'};
+const variants={off:'Без следа',old:'Прежние 16%',solid:'Диагностика · 100%',base:'Новые 16% · 35% · 130 мс',a24:'24%',a32:'32%',a40:'40%',a50:'50%',w50:'Ширина 50%',w75:'Ширина 75%',w100:'Ширина 100%',t180:'180 мс',t220:'220 мс',s2:'Мягкий край',e0:'Без расширения',wide:'A · 16% · 75% · 180 мс',mid:'B · 24% · 75% · 180 мс',full:'C · 32% · 100% · 220 мс'};
+for(const [select,entries] of [[fighter,attacks],[effect,variants]]){
+ for(const [key,title] of Object.entries(entries))select.add(new Option(title,key));
+ select.onchange=()=>show(effect.value)
+}
+function show(mode){still.src=fighter.value+'/'+mode+'.webp'}
+effect.value='base';show(effect.value);
+hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);show('off')};
+hold.onlostpointercapture=()=>show(effect.value);
+still.onclick=()=>document.fullscreenElement?document.exitFullscreen():still.requestFullscreen();
+</script></html>

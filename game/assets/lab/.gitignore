@@ -1,0 +1,4 @@
+__pycache__/
+*.glb
+*-NORMAL.png
+*-AO.png

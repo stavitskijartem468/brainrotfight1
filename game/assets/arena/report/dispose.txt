@@ -1,0 +1,5 @@
+[{'ready': True, 'level': 1, 'bytes': 18874368}, {'ready': False, 'level': -1, 'bytes': 0}, {'geometries': 0, 'textures': 0}]
+[{'ready': True, 'level': 1, 'bytes': 18874368}, {'ready': False, 'level': -1, 'bytes': 0}, {'geometries': 0, 'textures': 0}]
+[{'ready': True, 'level': 1, 'bytes': 18874368}, {'ready': False, 'level': -1, 'bytes': 0}, {'geometries': 0, 'textures': 0}]
+[{'ready': True, 'level': 1, 'bytes': 18874368}, {'ready': False, 'level': -1, 'bytes': 0}, {'geometries': 0, 'textures': 0}]
+[{'ready': True, 'level': 1, 'bytes': 18874368}, {'ready': False, 'level': -1, 'bytes': 0}, {'geometries': 0, 'textures': 0}]

@@ -1,0 +1,2 @@
+[{'tier': 0, 'arena': {'ready': True, 'level': 0, 'bytes': 9437184}, 'gpu': 12, 'probe': 336, 'error': 0}, {'tier': 2, 'arena': {'ready': True, 'level': 2, 'bytes': 37748736}, 'gpu': 11, 'probe': 336, 'error': 0}, {'tier': 1, 'arena': {'ready': True, 'level': 1, 'bytes': 37748736}, 'gpu': 14, 'probe': 336, 'error': 0}, {'empty': {'maps': 0, 'MiB': 0, 'frame': 89, 'calls': 0, 'triangles': 0, 'points': 0, 'lines': 0, 'textures': 14, 'materials': 0}}, {'pair': 1520}, {'split': 760}]
+[]

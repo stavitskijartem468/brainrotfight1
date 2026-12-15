@@ -1,6 +1,7 @@
 // Loaded exclusively inside the isolated lab frame, after game.js.
 loaded.then(async()=>{
  const $=key=>parent.document.getElementById(key),val=k=>$(k).value,idx=k=>$(k).selectedIndex;
+ const arenaLab=roofPilot.lab, cameraSnapshot=new THREE.Matrix4();
  const trails=typeof trailHost!=='undefined'?await trailHost.ready:null;
  const T=THREE,R=renderer3,S=scene3,C=camera3,render=R.render.bind(R),out=$('view'),ctx=out.getContext('2d');
  const h=S.children.find(o=>o.isHemisphereLight),edge=new T.DirectionalLight(0x9beaff,1.9);
@@ -126,17 +127,32 @@ loaded.then(async()=>{
   if(!single){ctx.fillStyle='#bcff79';ctx.fillRect(cut,0,1,H)}
  }
  function pass(k,slot){
+  const variant=arenaLab&&slot?arenaLab.dataset.mode:'A';
+  const bits=roofPilot.mask(variant);
   const on=light(k),list=actorList(),v=views[slot],c=v.getContext('2d'),w=R.domElement.width,H=R.domElement.height;
   if(v.width!==w||v.height!==H){v.width=w;v.height=H}
-  c.clearRect(0,0,w,H);if(!idx('bg'))c.drawImage(canvas,0,0,w,H);
+  const savedCamera=arenaLab?cameraSnapshot:null;
+  if(arenaLab){
+   C.updateMatrixWorld();savedCamera.copy(C.matrixWorld)
+   C.translateX(+val('pan'));C.translateY(+val('elevation'));C.rotateY(+val('orbit')*.01745329)
+  }
+  C.zoom=+val('zoom');C.updateProjectionMatrix();C.updateMatrixWorld(true);
+  c.clearRect(0,0,w,H);
+  if(arenaLab){
+   edge.color.setHex(0x9beaff);edge.position.set(-2,2,-4);
+   roofPilot.light(variant,edge)
+   if(bits&32&&$('ibl').checked&&$('probe').checked)S.environment=roofPilot.environment(render)
+  }
+  if(!idx('bg')&&!(arenaLab&&roofPilot.paint(c,w,H,variant)))c.drawImage(canvas,0,0,w,H);
   if(trails){
    const tone=val('arena');
    if(tone!=='base'){c.fillStyle=tone==='light'?'rgba(246,242,230,.52)':'rgba(6,13,26,.66)';c.fillRect(0,0,w,H)}
-   trails.group.visible=slot===1&&trails.options.enabled&&k!=='F';
+   trails.group.visible=(arenaLab||slot===1)&&trails.options.enabled&&(!arenaLab||!$('empty').checked)&&k!=='F';
   }
   if(mirror){actors[duel.cpu].root.visible=false;mirror.root.visible=true;mirror.root.position.copy(actors[id].root.position);mirror.root.position.x=enemy;mirror.root.quaternion.copy(actors[id].root.quaternion);mirror.root.rotateY(Math.PI)}
-  C.zoom=+val('zoom');C.updateProjectionMatrix();C.updateMatrixWorld(true);
   const hidden=[];
+  if(arenaLab&&$('empty').checked)for(const a of list)if(a.root.visible){hidden.push(a.root);a.root.visible=false}
+  if(arenaLab&&!$('empty').checked)roofPilot.contacts(c,w,H,variant,mirror)
   if(val('surface')!=='')list[0].root.traverse(m=>{
    if(m.isMesh&&m.visible&&orig.get(m)!==surfaces[+val('surface')]){hidden.push(m);m.visible=false}
   });
@@ -145,7 +161,7 @@ loaded.then(async()=>{
    const q=trails?root.rotation.clone():root.quaternion.clone();
    root.rotateY(+val('yaw')*Math.PI/180);
    root.traverse(m=>{if(m.isMesh){m.material=material(m,j&&!mirror?duel.cpu:id,k);m.castShadow=plane.visible}});
-   if(on&&[0,2,4].includes(idx('shade'))){
+   if(on&&root.visible&&!(bits&4)&&[0,2,4].includes(idx('shade'))){
     const p=new T.Vector3(root.position.x,0,0).project(C),height=Math.max(0,root.position.y)+((j?duel.cpu:id)===1?.32:0);
     c.save();c.translate((1+p.x)*w/2,(1-p.y)*H/2);c.scale(scale*C.zoom*w/800,scale*C.zoom*H/450*.15);
     const grad=c.createRadialGradient(0,0,0,0,0,.85);grad.addColorStop(0,'rgba(12,9,20,.48)');grad.addColorStop(1,'rgba(12,9,20,0)');
@@ -169,6 +185,7 @@ loaded.then(async()=>{
     else root.quaternion.copy(saved[j]);
     root.traverse(m=>{if(orig.has(m))m.material=orig.get(m)})
    });
+   if(savedCamera){savedCamera.decompose(C.position,C.quaternion,C.scale);C.updateMatrixWorld()}
    C.zoom=1;C.updateProjectionMatrix()
   }
  }
@@ -179,13 +196,14 @@ loaded.then(async()=>{
   if(val('layout')!=='one')pass(trails?mode:'A',0);pass(mode,1);
  };
  function finish(){
-  for(const v of views)if(v.width)v.getContext('2d').drawImage(sparkCanvas,0,0,v.width,v.height);
+  if(!arenaLab||!$('empty').checked)for(const v of views)if(v.width)v.getContext('2d').drawImage(sparkCanvas,0,0,v.width,v.height);
   compose();const r=metrics[mode];$('status').textContent=mode+' · '+r.triangles.toLocaleString()+' △ · '+r.calls+' calls · '+views[1].width+'×'+views[1].height
  }
  function tick(dt){if(!ready)return;frame(last+dt*1000);if(trails&&!active)trails.reset();finish()}
  async function show(k){
   const seq=++serial;ready=false;
   if(profile!==idx('profile')){clearVariants();profile=idx('profile')}
+  if(arenaLab)await roofPilot.prepare(profile);
   const size=1024*2**profile;
   for(const i of [id,duel.cpu])if([3,7].includes(i))for(const suffix of ['n','ao']){
    if(!maps.has(i+suffix)){

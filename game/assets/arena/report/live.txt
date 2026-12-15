@@ -1,0 +1,4 @@
+{'ready': True, 'level': 0, 'bytes': 4718592}
+{'ready': False, 'level': -1, 'bytes': 0}
+[1, 5, 100, {'geometries': 13, 'textures': 9}]
+[False, {'ready': False, 'level': -1, 'bytes': 0}, {'geometries': 13, 'textures': 9}] []

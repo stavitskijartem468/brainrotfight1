@@ -26,5 +26,5 @@ def shot(name,z,rot,height):
  cam.location=(0,-22 if rot else 0,z);cam.rotation_euler=(rot,0,0);cam.data.ortho_scale=32
  s.render.resolution_x=4096;s.render.resolution_y=height
  s.render.filepath=str(out/(name+'.png'));b.ops.render.render(write_still=True)
-shot('front',22*math.tan(pi/20)+4/math.cos(pi/20),pi*.45,1024)
-shot('top',25,0,2048)
+if 'studio' not in args:shot('front',22*math.tan(pi/20)+4/math.cos(pi/20),pi*.45,1024)
+if 'studio' not in args:shot('top',25,0,2048)

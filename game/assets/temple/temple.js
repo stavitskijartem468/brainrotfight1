@@ -128,8 +128,17 @@ const temple = (() => {
         if (type === 'ground') {
           const a = o.geometry.attributes.position
           for (let i = 0; i < a.count; i++) {
-            if (a.getZ(i) > 21.5) a.setZ(i, 38)
+            // Fold the decorative apron down before it crosses the near plane at wide zoom.
+            // Preserve its projected spacing at the original orthographic camera pitch.
+            const z = a.getZ(i)
+            if (z <= 8) continue
+            const depth = 8 + (z - 8) * 0.26
+            const projected = z > 21.5 ? 66 : z
+            a.setZ(i, depth)
+            a.setY(i, a.getY(i) - (projected - depth) * Math.tan(cameraPitch))
           }
+          o.geometry.computeBoundingSphere()
+          o.geometry.computeBoundingBox()
         }
         if (!o.geometry.attributes.uv1) o.geometry.setAttribute('uv1', o.geometry.attributes.uv2)
         o.material = materials[type] ??= material(type)
@@ -434,7 +443,7 @@ const temple = (() => {
       const h = Math.max(0, p.y) + (i === 1 ? 0.37 : 0)
       const w = [1.43, 2.4, 0.84, 2.05, 0.82, 1.88, 1.47, 1.65][i] * (1 + 0.26 * h)
       const m = actorsFX[j]
-      m.visible = !empty
+      m.visible = !empty && (!lab || lab.ownerDocument.getElementById("shade").selectedIndex !== 1)
       m.position.set(p.x, 0.048, p.z)
       m.scale.set(w, 0.84 + 0.68 * h, 1)
       m.material.uniforms.fade.value = 1 / (1 + 1.87 * h)

@@ -1,5 +1,5 @@
 {
-  "ARENA_FLOOR__ground": 7810,
+  "ARENA_FLOOR__ground": 4690,
   "ARENA_EMBLEM__metal": 2386,
   "ARCHITECTURE_LEFT__stone": 2040,
   "BANNERS__cloth": 2304,
@@ -8,7 +8,7 @@
   "BRAZIERS__stone": 1080,
   "BRAZIERS__metal": 2880,
   "DISTANT_BRIDGE__far": 2176,
-  "CLIFFS__far": 14276,
+  "CLIFFS__far": 14548,
   "WATERFALLS__water": 1512,
   "DISTANT_BRIDGE__sky": 32,
   "GUARDIAN_STATUES__idol": 5568,

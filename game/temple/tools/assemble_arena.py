@@ -88,6 +88,10 @@ box(0,-6,-.13,36,32,.16,(.068,.09,.047),0)
 for j in range(-24,6):
  for i in range(-13,13):
   x=1.28*(i+.5*(j%2));y=.86*j
+  if q<=1 and j< -9:
+   shade=tint((.34,.32,.25),u(.81,1.14));u(-.002,.001)
+   add([(x+a,y+d,-.004) for a,d in [(-.635,-.425),(.635,-.425),(.635,.425),(-.635,.425)]],[(0,1,2,3)],shade)
+   continue
   box(x,y,-.061+u(-.002,.001),1.27,.85,.118,tint((.34,.32,.25),u(.81,1.14)),.017 if j>=-9 and abs(x)<10 else 0)
 use('ARENA_EMBLEM','metal')
 lathe(0,0,0,[(1.31,0),(1.31,.008),(0,.008)],bronze,96)
@@ -146,7 +150,7 @@ for x in [-9.2,-5.7,-1.69,1.69,5.7,9.2]:
  for z,r in [(.12,.31),(.36,.25),(.71,.39),(.76,.411)]:hoop(x,2.37,z,r,.026,gold)
 use('DISTANT_BRIDGE','far')
 for i in range(-8,9):
- x=2.2*i;z=.54+.06*i
+ x=2.2*i;z=1.42+.06*i
  box(x,9,z-1.32,.37,.64,2.72,dark,0)
  arch(x+1.1,9,z,1,.48,stone,9)
  box(x+1.1,9,z+1.19,2.2,.53,.2,stone,0)
@@ -155,7 +159,7 @@ for j in range(2):
  for i in range(-32,33):
   x=i*.64;y=7+j*4+u(-.5,.5)
   h=u(.5,1.24)+j*.09+min(3,max(0,(abs(x)-1.75)*.77))
-  lathe(x,y,-2,[(.86,0),(.75,h+1.25),(.63,h+1.96),(.43,h+2.1),(0,h+2.12)],tint((.123,.177,.125),u(.55,1.46)),7)
+  lathe(x,y,-2,[(.86,0),(.75,h+1.25),(.63,h+1.96),(.43,h+2.1),(0,h+2.12)],tint((.123,.177,.125),u(.55,1.46)),5 if q<=1 else 7)
   orb(x,y,h+.12,.83,.62,.34,tint(moss,u(.6,1.4)),detail=.55)
 use('WATERFALLS','water')
 for x,y,h,w in [(-1.04,5.94,1.88,.8),(.15,5.83,1.25,.84),(1.03,5.8,2.28,.61),(-4.49,5.2,3.25,.92),(6.1,5.45,3.4,1.14),(-7.8,5.1,3.6,.83),(9,5.2,3.32,1)]:
@@ -164,6 +168,13 @@ for x,y,h,w in [(-1.04,5.94,1.88,.8),(.15,5.83,1.25,.84),(1.03,5.8,2.28,.61),(-4
  orb(x,y+.45,h-.044,w*.89,.45,.118,moss)
  use("WATERFALLS","water")
  grid(lambda a,t:(x+w*(a-.5)*(1+.17*t),y+.036*sin(a*37)-.32*t*t,h*(1-t)-.3*t),18,6,(.63,.88,.84),True,True)
+# Far canopy layers behind the open bridge spans.
+use('CLIFFS','far')
+for j in range(2):
+ for i in range(-10,11):
+  x=2.23*i+j; y=14+j*5
+  h=1.22+.46*sin(i*1.72+j)+.25*cos(5*i)+min(1.7,abs(x)*.25)
+  lathe(x,y,-2,[(2,0),(1.6,h+1.24),(.89,h+1.78),(.37,h+1.99),(0,h+2)],(.095,.23,.17),7)
 use('DISTANT_BRIDGE','sky')
 grid(lambda a,t:((a-.5)*90,26,34*t-13),2,8,(.68,.81,.87))
 # Paired seated guardians. Inset eyes, broad muzzle, curled ears and tiered crowns.
@@ -211,7 +222,7 @@ for side in [-1,1]:
 R.seed(88)
 for i in range(50):
  x=(-1 if i%2 else 1)*u(1.7,16)
- y=u(3.88,6.1);z=u(3.53,4.4)
+ y=u(3.94,4.56);z=u(3.48,3.83)
  use('VEGETATION','leaf')
  orb(x,y,z,.9,.67,.47,tint(moss,u(.75,1.63)),detail=.52)
  if i%2:
@@ -220,7 +231,8 @@ for i in range(148):
  R.seed(330+i)
  x=u(-16,16);y=u(1.68,2.62);z=.025;size=u(.26,.65)
  if i<62:
-  y=u(3.65,4.5);z=3.55;size*=1.24
+  y=u(3.96,4.45);z=3.59;size*=1.24
+  if abs(x)<1.86:x+=1.95 if x>=0 else -1.95
  elif i<97:
   y=5.1;z=u(.4,2.4);size*=1.9
  elif abs(x)<1.9:continue

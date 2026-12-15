@@ -28,7 +28,7 @@ with sync_playwright() as pw:
   p.evaluate("""async i=>{fighter.value=i;target.value=(i+3)%8;api().reset();await api().show('E')}""",i)
   save('pair'+str(i))
  for k,positions in [('left',[-7.95,-6.15]),('right',[6.15,7.95]),('far',[-8,8])]:
-  f.evaluate("""([a,b])=>{x=a;enemy=b;lab.tick(1/30)}""",positions)
+  f.evaluate("""([a,b])=>{cameraRig.reset();x=a;enemy=b;lab.tick(1/30)}""",positions)
   save(k)
  p.evaluate("fighter.value=3;target.value=7;api().reset();attack.selectedIndex=0;api().attack()")
  f.evaluate("""()=>{const render=renderer3.render;try{renderer3.render=()=>fx.update(last,camera3);for(let n=0;n<6;n++)frame(last+1000/30)}finally{renderer3.render=render};lab.tick(1/30)}""")

@@ -413,6 +413,7 @@ const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
 window.arenaAudio?.tick();
 drawRooftop(w,h,floor);
 drawModels(w,h,floor,dt,rise,rotorDt);
+window.arenaAudio?.characters?.frame(realDt);
 // A solid WebGL environment covers the old roof canvas. Route visual effects to the transparent layer.
 const effectsLayer=temple.live&&temple.info().ready?sparks:g;
 effects(effectsLayer,screen,floor,active?dt:0);

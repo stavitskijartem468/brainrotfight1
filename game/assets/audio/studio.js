@@ -88,3 +88,4 @@ if (new URLSearchParams(location.search).has('audioLab')) {
     },
   }
 }
+if (new URLSearchParams(location.search).has('characterLab')) import('./character-studio.js')

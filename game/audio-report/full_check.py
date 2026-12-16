@@ -34,7 +34,7 @@ with sync_playwright() as pw:
  p.evaluate('''()=>{
    window.peak=0;window.timing=[]
    const hit=arenaAudio.hit
-   arenaAudio.hit=k=>{hit(k);timing.push(arenaAudio.dispatchMs);peak=Math.max(peak,arenaAudio.info().sources)}
+   arenaAudio.hit=(...args)=>{hit(...args);timing.push(arenaAudio.dispatchMs);peak=Math.max(peak,arenaAudio.info().sources)}
  }''')
  for code in sorted(p.evaluate('Object.keys(profiles)')):
   row=p.evaluate("""c=>{

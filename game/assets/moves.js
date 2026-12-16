@@ -13,7 +13,7 @@ skillHits.push([{hp:8,reaction:'weak'},{hp:3,reaction:'weak'},{hp:10,reaction:'w
 skillHits.push([{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'}]);
 function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  if(!active)return;
- if(amount>0&&hp>0)window.arenaAudio?.hit(skillSlot);
+ if(amount>0&&hp>0)window.arenaAudio?.hit(skillSlot,skipReaction?null:reaction,amount>=hp);
  if(special)finishImpact();
  if(skipReaction)reaction=null;
  else if(reaction)beginReaction(opponentId(),reaction);else if(hitStates[opponentId()]?.strength!=='throw')interruptJump(opponentId(),null);

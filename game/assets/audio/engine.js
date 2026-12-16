@@ -12,6 +12,7 @@ window.arenaAudio = (() => {
   }
   const roster = {}
   let pilotOnly = false
+  const original = () => pilotOnly || api.original
   const releaseTimes = { '6s4': 0.18, '8s4': 0.28 }
   const launched = new WeakSet()
   const defaults = { master: 100, sfx: 100, voice: 75, announcer: 90, music: 45, arena: 30, ui: 60 }
@@ -116,6 +117,12 @@ window.arenaAudio = (() => {
         table = t
         buffers.bank = b
         return Promise.all([
+          Promise.all([fetch('audio/identity.json').then((r) => r.json()), load('identity.wav')])
+            .then(([rows, pcm]) => {
+              buffers.identity = pcm
+              Object.assign(table, rows)
+            })
+            .catch((e) => console.warn('Character audio', e)),
           Promise.all(loopNames.map(async (k) => (buffers[k] = await load(k + '.ogg')))),
           Promise.all([fetch('audio/roster.json').then((r) => r.json()), load('roster.wav')])
             .then(([rows, pcm]) => {
@@ -136,6 +143,7 @@ window.arenaAudio = (() => {
   }
   function finish(s) {
     if (!sources.delete(s)) return
+    s.finished = true
     s.stop()
     s.disconnect()
     s.vol.disconnect()
@@ -154,6 +162,7 @@ window.arenaAudio = (() => {
     }
     for (const k in loops) delete loops[k]
     steps = []
+    characters.reset()
     seen = new WeakMap()
     nextUpdate = 0
     lastStrike = lastVoice = -10
@@ -192,19 +201,25 @@ window.arenaAudio = (() => {
     priority = 2,
     code = '',
     cursor = key,
+    pick,
   ) {
     if (lab && api.solo && api.solo !== layer) return
     if (!enabled || muted.has(layer) || !table?.[key] || paused || document.hidden) return
     // Recovery cues must not advance the approved attacks' sample rotation.
     const list = table[key],
-      i = (variant[cursor] = ((variant[cursor] ?? -1) + 1) % list.length)
+      i = pick ? pick(list.length) : (variant[cursor] = ((variant[cursor] ?? -1) + 1) % list.length)
     const mixLevel = channel === 'sfx' && code === '5s4' ? level * 0.7 : level
     const [offset, length] = list[i],
-      s = node(roster[key] ? 'roster' : 'bank', channel, mixLevel, pan, priority)
+      s = node(pick ? 'identity' : roster[key] ? 'roster' : 'bank', channel, mixLevel, pan, priority)
     if (!s) return
-    const speed = rate * (list.length > 1 ? [1, 0.976, 1.029, 0.991, 1.016][i] : 1)
+    const speed = rate * (!pick && list.length > 1 ? [1, 0.976, 1.029, 0.991, 1.016][i] : 1)
     s.playbackRate.value = speed
-    s.start(0, offset, length)
+    if (key === '@motor') {
+      s.loop = true
+      s.loopStart = offset
+      s.loopEnd = offset + length
+      s.start(0, offset)
+    } else s.start(0, offset, length)
     if (channel === 'announcer' || (layer === 'Impact' && (level > 0.36 || code === '1s3'))) {
       const t = ctx.currentTime
       duck.gain.cancelScheduledValues(t)
@@ -225,7 +240,15 @@ window.arenaAudio = (() => {
         time: timeline,
         at: performance.now(),
       })
+    return s
   }
+  const characters = window.characterSounds({
+    stereo,
+    original,
+    allowed: () => enabled && buffers.identity && phase === 'battle' && !paused && !document.hidden,
+    emit: (key, layer, level, pan, rate, channel, priority, pick) =>
+      play(key, layer, level, pan, rate, channel, priority, '', key, pick),
+  })
   function startLoops() {
     if (!buffers.fire || loopNames.some((k) => !buffers[k]) || loops.pulse || !enabled) return
     const t = ctx.currentTime + 0.025
@@ -255,7 +278,8 @@ window.arenaAudio = (() => {
     if (name === 'win' || name === 'lose') {
       play(name, 'Music', 0.38, 0, 1, 'music')
       play(name === 'win' ? 'victory' : 'defeat', 'Announcer', 0.6, 0, 1, 'announcer', 0)
-      play('vox' + id, 'Voice', 0.22, 0, name === 'win' ? 1.18 : 0.78, 'voice')
+      if (!original() && buffers.identity) characters.present(id, name, 0)
+      else play('vox' + id, 'Voice', 0.22, 0, name === 'win' ? 1.18 : 0.78, 'voice')
     }
   }
   function intro(t, a, b) {
@@ -263,7 +287,8 @@ window.arenaAudio = (() => {
       const beat = introBeat++,
         i = beat ? b : a
       play(beat === 2 ? 'vs' : 'air', 'Interface', 0.31, beat === 2 ? 0 : beat ? 0.42 : -0.42, 1.25, 'ui')
-      if (beat < 2) play('vox' + i, 'Voice', 0.31, beat ? 0.32 : -0.32, 1, 'voice')
+      if (beat < 2 && !original() && buffers.identity) characters.present(i, 'intro', beat ? 0.32 : -0.32)
+      else if (beat < 2) play('vox' + i, 'Voice', 0.31, beat ? 0.32 : -0.32, 1, 'voice')
     }
   }
   // The jaws close on the authored bite frame even if the target dodges.
@@ -398,14 +423,27 @@ window.arenaAudio = (() => {
       }
     seen.set(a, a.t)
   }
-  function hit(slot) {
+  function hit(slot, strength, ko) {
     const now = performance.now()
     if (!enabled || !table) return
     const code =
       id + 1 + (slot != null ? 's' + (slot + 1) : action && !action.skill ? 'b' + (action.k + 1) : '')
     const cfg = pilots[code]
+    const before = lastVoice
+    const reaction = () =>
+      characters.damage(
+        opponentId(),
+        enemy,
+        strength,
+        ko,
+        lastVoice !== before,
+        cfg
+          ? id === 5 || id === 6
+          : ['sweep', 'slide', 'roll', 'stomp', 'bind'].includes(roster[code]?.kind),
+      )
     if (!cfg) {
       if (roster[code]) scoreHit(code, roster[code])
+      reaction()
       api.dispatchMs = performance.now() - now
       return
     }
@@ -422,58 +460,78 @@ window.arenaAudio = (() => {
       play('vox' + opponentId(), 'Voice', 0.25, p, 0.8, 'voice', 2, code)
       lastVoice = lastStrike
     }
+    reaction()
     api.dispatchMs = performance.now() - now
   }
   function tick() {
     if (!enabled || !ctx || phase !== 'battle' || paused || document.hidden) return
     const t = ctx.currentTime
-    for (let n = 0; n < 2; n++) {
-      const i = n ? opponentId() : id,
-        p = n ? enemy : x,
-        pose = n ? victimPose : verticalPose
-      const state = (steps[i] ??= { x: p, air: false, d: 0 })
-      const air = !!(pose?.airborne || falls[i])
-      const low = pose?.clip === 'GroundPress',
-        down = hitStates[i]?.strength === 'strong'
-      const rate = [1.11, 1.25, 1.02, 1.29, 1.49, 0.7, 0.87, 0.79][i]
-      if (!pilotOnly) {
-        if (low && !state.low) play('air', 'Whoosh', 0.08, stereo(p), 2.1 * rate, 'sfx', 3)
-        if (state.down && !down) play('step', 'Ground', 0.13, stereo(p), rate, 'sfx', 3, '', 'rise')
-        if (
-          state.down &&
-          hitStates[i]?.pose?.time >= ([2, 4, 5, 7].includes(i) ? 0.2 : 0.26) &&
-          !state.fell
-        ) {
-          play('land', 'Ground', 0.25, stereo(p), rate, 'sfx', 2, '', 'fall')
-          state.fell = true
+    if (!original())
+      for (const s of sources) {
+        if (s.owner != null && !s.retired) {
+          const target = stereo(s.owner === id ? x : enemy)
+          if (Math.abs(target - (s.targetPan ?? s.pan.pan.value)) > 0.012) {
+            s.targetPan = target
+            s.pan.pan.setTargetAtTime(target, t, 0.075)
+          }
         }
-        if (!down) state.fell = false
-        state.low = low
-        state.down = down
       }
-      if (air !== state.air)
-        play(
-          air ? 'air' : 'land',
-          air ? 'Whoosh' : 'Ground',
-          air ? 0.12 : 0.26,
-          stereo(p),
-          pilotOnly ? 1.35 : rate * 1.14,
-          'sfx',
-          2,
-        )
-      const retreat = (p - state.x) * (p - (n ? x : enemy)) > 0
-      state.d += Math.abs(p - state.x)
-      if (state.d > 0.54) {
-        if (!air && !down && !hitStates[i] && !(n ? duel?.attack : action)) {
-          if (i !== 1)
-            play('step', 'Ground', retreat ? 0.155 : 0.19, stereo(p), rate * (retreat ? 0.91 : 1), 'sfx', 3)
-          else play('air', 'Whoosh', 0.09, stereo(p), 1.22, 'sfx', 3)
+    if (original())
+      for (let n = 0; n < 2; n++) {
+        const i = n ? opponentId() : id,
+          p = n ? enemy : x,
+          pose = n ? victimPose : verticalPose
+        const state = (steps[i] ??= { x: p, air: false, d: 0 })
+        const air = !!(pose?.airborne || falls[i])
+        const low = pose?.clip === 'GroundPress',
+          down = hitStates[i]?.strength === 'strong'
+        const rate = [1.11, 1.25, 1.02, 1.29, 1.49, 0.7, 0.87, 0.79][i]
+        if (!pilotOnly) {
+          if (low && !state.low) play('air', 'Whoosh', 0.08, stereo(p), 2.1 * rate, 'sfx', 3)
+          if (state.down && !down) play('step', 'Ground', 0.13, stereo(p), rate, 'sfx', 3, '', 'rise')
+          if (
+            state.down &&
+            hitStates[i]?.pose?.time >= ([2, 4, 5, 7].includes(i) ? 0.2 : 0.26) &&
+            !state.fell
+          ) {
+            play('land', 'Ground', 0.25, stereo(p), rate, 'sfx', 2, '', 'fall')
+            state.fell = true
+          }
+          if (!down) state.fell = false
+          state.low = low
+          state.down = down
         }
-        state.d = 0
+        if (air !== state.air)
+          play(
+            air ? 'air' : 'land',
+            air ? 'Whoosh' : 'Ground',
+            air ? 0.12 : 0.26,
+            stereo(p),
+            pilotOnly ? 1.35 : rate * 1.14,
+            'sfx',
+            2,
+          )
+        const retreat = (p - state.x) * (p - (n ? x : enemy)) > 0
+        state.d += Math.abs(p - state.x)
+        if (state.d > 0.54) {
+          if (!air && !down && !hitStates[i] && !(n ? duel?.attack : action)) {
+            if (i !== 1)
+              play(
+                'step',
+                'Ground',
+                retreat ? 0.155 : 0.19,
+                stereo(p),
+                rate * (retreat ? 0.91 : 1),
+                'sfx',
+                3,
+              )
+            else play('air', 'Whoosh', 0.09, stereo(p), 1.22, 'sfx', 3)
+          }
+          state.d = 0
+        }
+        state.air = air
+        state.x = p
       }
-      state.air = air
-      state.x = p
-    }
     if (t < nextUpdate || !loops.pulse) return
     nextUpdate = t + 0.12
     const critical = hp <= 25 || (duel && duel.health[id] <= 25)
@@ -501,6 +559,11 @@ window.arenaAudio = (() => {
     }
   }
   const api = {
+    characters,
+    original: false,
+    monitor(channel, on) {
+      if (ctx) gain(bus[channel], on && enabled ? levels[channel] / 100 : 0)
+    },
     advance(dt) {
       if (lab) {
         timeline += dt * 1000
@@ -540,7 +603,8 @@ window.arenaAudio = (() => {
       }
     },
     landing(pos, i) {
-      if (!pilotOnly) play('land', 'Ground', 0.31, stereo(pos), i === 5 ? 0.73 : 0.93, 'sfx', 1)
+      if (original() && !pilotOnly)
+        play('land', 'Ground', 0.31, stereo(pos), i === 5 ? 0.73 : 0.93, 'sfx', 1)
     },
     pilots,
     levels,

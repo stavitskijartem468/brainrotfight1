@@ -19,6 +19,7 @@ for i in range(8):
   if k=='motor':
    clip=clip[:sr]
    clip*=np.sin(np.linspace(0,np.pi,len(clip)))
+  if k in ('light','heavy','impact'):clip*=.7
   out[j:j+len(clip)]+=clip
 assert abs(out).max()<1
 subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(sr),'-ac','1','-i','-','-b:a','112k','voices.mp3'],input=out.astype('<f4').tobytes(),check=True)

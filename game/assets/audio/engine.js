@@ -396,7 +396,7 @@ window.arenaAudio = (() => {
     if (['sweep', 'slide', 'roll', 'stomp', 'bind'].includes(row.kind))
       play('land', 'Ground', 0.23 * power, pan, 0.95, 'sfx', 2, code)
     if (v >= 0.72 && lastStrike - lastVoice > 0.43) {
-      play('vox' + opponentId(), 'Voice', 0.19, pan, 0.9, 'voice', 2, code)
+      play('vox' + opponentId(), 'Voice', 0.19 * damageReactionGain, pan, 0.9, 'voice', 2, code)
       lastVoice = lastStrike
     }
   }
@@ -457,7 +457,7 @@ window.arenaAudio = (() => {
     play('sig' + id, 'Tail', 0.14 * contact, p * 0.68, r * 0.66, 'sfx', 2, code)
     if (id === 5 || id === 6) play('land', 'Ground', 0.32, p, 0.82, 'sfx', 1, code)
     if (v > 0.8 && lastStrike - lastVoice > 0.32) {
-      play('vox' + opponentId(), 'Voice', 0.25, p, 0.8, 'voice', 2, code)
+      play('vox' + opponentId(), 'Voice', 0.25 * damageReactionGain, p, 0.8, 'voice', 2, code)
       lastVoice = lastStrike
     }
     reaction()
@@ -494,7 +494,7 @@ window.arenaAudio = (() => {
             hitStates[i]?.pose?.time >= ([2, 4, 5, 7].includes(i) ? 0.2 : 0.26) &&
             !state.fell
           ) {
-            play('land', 'Ground', 0.25, stereo(p), rate, 'sfx', 2, '', 'fall')
+            play('land', 'Ground', 0.25 * damageReactionGain, stereo(p), rate, 'sfx', 2, '', 'fall')
             state.fell = true
           }
           if (!down) state.fell = false
@@ -604,7 +604,7 @@ window.arenaAudio = (() => {
     },
     landing(pos, i) {
       if (original() && !pilotOnly)
-        play('land', 'Ground', 0.31, stereo(pos), i === 5 ? 0.73 : 0.93, 'sfx', 1)
+        play('land', 'Ground', 0.31 * damageReactionGain, stereo(pos), i === 5 ? 0.73 : 0.93, 'sfx', 1)
     },
     pilots,
     levels,

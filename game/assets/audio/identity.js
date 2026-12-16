@@ -1,3 +1,4 @@
+const damageReactionGain = 0.7
 // All clocks are game seconds. Keep audio randomness independent of gameplay RNG.
 window.characterSounds = ({ emit, stereo, allowed, original }) => {
   let seed = Date.now() | 1
@@ -58,7 +59,7 @@ window.characterSounds = ({ emit, stereo, allowed, original }) => {
     s.pan ??= stereo(pos)
     if (ko) {
       s.dead = true
-      voice(i, 'ko', 0.45, 3)
+      voice(i, 'ko', 0.45 * damageReactionGain, 3)
       return
     }
     if (ground) s.cover = time + 0.38
@@ -67,10 +68,10 @@ window.characterSounds = ({ emit, stereo, allowed, original }) => {
       s.heavy = time + 0.34
       return
     }
-    if (strength === 'strong') voice(i, 'heavy', 0.36, 2)
-    else if (strength === 'throw' || ground) voice(i, 'fall', 0.26)
-    else if (strength === 'medium') voice(i, 'effort', 0.265)
-    else voice(i, 'light', 0.19)
+    if (strength === 'strong') voice(i, 'heavy', 0.36 * damageReactionGain, 2)
+    else if (strength === 'throw' || ground) voice(i, 'fall', 0.26 * damageReactionGain)
+    else if (strength === 'medium') voice(i, 'effort', 0.265 * damageReactionGain)
+    else voice(i, 'light', 0.19 * damageReactionGain)
   }
   function motor(i, thrust) {
     const s = state(i)
@@ -116,7 +117,7 @@ window.characterSounds = ({ emit, stereo, allowed, original }) => {
     const down = strength === 'strong' || strength === 'throw'
     if (i === 1) motor(i, attack || down || s.dead ? -1 : air ? 1.6 : dir && dx ? (back ? 0.46 : 1.18) : 0)
     if (hit && hit !== s.hit && !s.dead) {
-      if (strength === 'throw' && !s.down && !s.damage) voice(i, 'fall', 0.28)
+      if (strength === 'throw' && !s.down && !s.damage) voice(i, 'fall', 0.28 * damageReactionGain)
       else if (!s.damage && !s.down && !s.hit) react(i, p, strength, false)
     }
     s.damage = false
@@ -124,13 +125,13 @@ window.characterSounds = ({ emit, stereo, allowed, original }) => {
     if (down && !s.down) {
       s.fell = false
       s.rising = false
-      body(i, 0.115)
+      body(i, 0.115 * damageReactionGain)
     }
     if (down && !s.fell && !air) {
       const t = hit.pose?.time ?? pose.time ?? 0
       const floorTime = strength === 'throw' ? 0.56 : [2, 4, 5, 7].includes(i) ? 0.45 : 0.34
       if (t >= floorTime - 1e-6) {
-        contact(i, 'impact', 0.31)
+        contact(i, 'impact', 0.31 * damageReactionGain)
         s.fell = true
       }
     }

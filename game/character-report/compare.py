@@ -30,6 +30,10 @@ with sync_playwright() as pw:
   p.close()
   return logs
  first=run(True)
+ # Only the receiver's old vocal inserts have a new mix level.
+ for event in first:
+  if event[4].startswith('vox') and event[7] in (.19,.25):
+   event[7]*=.7
  second=run(False)
  print(len(first),len(second))
  for a,b in zip(first,second):

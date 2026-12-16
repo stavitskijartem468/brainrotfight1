@@ -98,7 +98,7 @@
       gap: 7px;
     }
     #mix {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
     #voices button {
       text-align: left;
@@ -172,6 +172,7 @@
       }
       #mix {
         gap: 4px;
+        grid-template-columns: repeat(3, 1fr);
       }
     }
   </style>
@@ -181,13 +182,13 @@
       <h1>Announcer <em>Lab</em></h1>
     </div>
     <nav>
-      <a href="compare.mp3">Сравнить A–D</a><a href="pilot-D.mp4">Видео D</a
+      <a href="quake.mp3">Arcade / Quake</a><a href="compare.mp3">Сравнить A–D</a><a href="quake-D.mp4">Видео D · Quake</a
       ><a href="../assets/audio/">Audio Lab</a>
     </nav>
   </header>
   <main>
     <section>
-      <nav><small id="profile">D / ARCADE</small><output id="status">Загрузка…</output></nav>
+      <nav><small id="profile">D / QUAKE</small><output id="status">Загрузка…</output></nav>
       <div id="display">
         <h2 id="line">FIGHT!</h2>
         <canvas hidden width="960" height="140" id="wave"></canvas>
@@ -222,5 +223,5 @@
   </main>
   <script src="../assets/audio/identity.js"></script>
   <script data-announcer-lab src="../assets/audio/engine.js"></script>
-  <script type="module" src="lab.js"></script>
+  <script type="module" src="lab.js?v=quake"></script>
 </html>

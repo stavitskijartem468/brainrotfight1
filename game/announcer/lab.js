@@ -2,11 +2,11 @@ import { AnnouncerManager } from './manager.js'
 const $ = (id) => document.getElementById(id),
   video = document.querySelector('video')
 const [registry, m] = await Promise.all(
-  ['registry', 'match'].map((k) => fetch(k + '.json').then((r) => r.json())),
+  ['registry', 'match'].map((k) => fetch(k + '.json?v=quake').then((r) => r.json())),
 )
 const voices = { A: 'Dark Power', B: 'Arcade Energy', C: 'Arena Champion', D: 'Brainrot Hybrid' }
 let voice = 'D',
-  mix = 'Arcade',
+  mix = 'Quake',
   key = 'fight',
   manager,
   generation = 0,
@@ -173,7 +173,7 @@ for (const [v, title] of Object.entries(voices))
     display()
     single()
   })
-for (const p of ['Original', 'Studio', 'Arcade', 'Arena'])
+for (const p of ['Original', 'Studio', 'Arcade', 'Arena', 'Quake'])
   button('mix', p, p, () => {
     mix = p
     display()

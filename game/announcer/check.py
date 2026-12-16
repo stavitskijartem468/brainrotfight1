@@ -27,7 +27,7 @@ with sync_playwright() as pw:
  p.screenshot(path='/tmp/annlab.png')
  for v in 'ABCD':
   click(v)
-  for mode in ['Arcade','Studio','Original','Arena']:
+  for mode in ['Quake','Arcade','Studio','Original','Arena']:
    click(mode)
    p.wait_for_function('prof=>current.profile===prof',arg=v+'-'+mode,timeout=5000)
    p.evaluate('()=>{for(const key of Object.keys(current.registry.titles))current.play(key,true)}')

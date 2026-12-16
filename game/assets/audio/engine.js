@@ -266,6 +266,8 @@ window.arenaAudio = (() => {
       if (beat < 2) play('vox' + i, 'Voice', 0.31, beat ? 0.32 : -0.32, 1, 'voice')
     }
   }
+  // The jaws close on the authored bite frame even if the target dodges.
+  const biteFrame = { '1s1': 7 / 24, '2s1': 4 / 24, '4s1': 7 / 24 }
   // Use local move time, including slowdown. There are no pending attack timers.
   function scoreMotion(a, code, row) {
     if (pilotOnly) return
@@ -273,6 +275,50 @@ window.arenaAudio = (() => {
       pan = stereo(x),
       v = row.weight
     const cross = (t) => prev < t && a.t >= t
+    if (biteFrame[code]) {
+      if (prev < 0) {
+        if (id === 0) play('snuffle', 'Voice', 0.45, pan, 1.04, 'voice', 1, code)
+        else play('growl', 'Voice', 0.44, pan, id === 1 ? 0.96 : 1.09, 'voice', 1, code)
+        lastVoice = ctx.currentTime
+      }
+      if (id === 0 && cross(0.143)) play('snuffle', 'Voice', 0.51, pan, 0.9, 'voice', 1, code)
+      if (cross(trailConfig[code].tracks[0].start))
+        play('air', 'Whoosh', 0.095, pan, row.air, 'sfx', 2, code)
+      if (cross(biteFrame[code]))
+        play('jaws', 'Character', 0.39, pan, id === 0 ? 1.19 : id === 1 ? 0.84 : 1, 'sfx', 1, code)
+      seen.set(a, a.t)
+      return
+    }
+    if (code === '8s1') {
+      for (const beat of [0.48, 0.82, 1.16])
+        if (cross(beat))
+          play(
+            'stomp',
+            'Ground',
+            beat === 1.16 ? 0.64 : 0.55,
+            pan,
+            beat === 1.16 ? 0.88 : 1,
+            'sfx',
+            1,
+            code,
+          )
+      seen.set(a, a.t)
+      return
+    }
+    if (code === '6s2' || code === '6b3') {
+      if (code === '6b3' && cross(0.021)) play('skid', 'Ground', 0.35, pan, 1.53, 'sfx', 2, code)
+      if (code === '6s2' && !a.slideStop) {
+        for (const at of [0.27, 0.46, 0.69, 0.92])
+          if (cross(at)) play('skid', 'Ground', at === 0.92 ? 0.26 : 0.41, pan, 0.94, 'sfx', 2, code)
+      }
+      seen.set(a, a.t)
+      return
+    }
+    if (code === '7s1') {
+      if (cross(0.29)) play('glug', 'Anticipation', 0.23, pan, 1.27, 'sfx', 2, code)
+      seen.set(a, a.t)
+      return
+    }
     if (prev < 0) {
       play('step', 'Anticipation', 0.09 + 0.085 * v, pan, 1.58 - v, 'sfx', 3, code)
       if (a.skill && v > 0.7 && ctx.currentTime - lastVoice > 0.85) {
@@ -304,6 +350,20 @@ window.arenaAudio = (() => {
     const quick = ['2s4', '3s4', '4s3', '5s1', '7s2', '7s4', '8s1'].includes(code)
     const power = v * (quick ? 0.83 : 1)
     lastStrike = ctx.currentTime
+    if (biteFrame[code]) {
+      play('crunch', 'Impact', 0.48 * v, pan, pitch, 'sfx', 0, code)
+      play('body', 'Body', 0.32 * v, pan, pitch, 'sfx', 1, code)
+      return
+    }
+    if (code === '8s1') {
+      play('land', 'Impact', 0.18, pan, 0.82, 'sfx', 0, code)
+      return
+    }
+    if (code === '7s1') {
+      play('glug', 'Impact', 0.34, pan, 1.61, 'sfx', 0, code)
+      play('body', 'Body', 0.16, pan, 1.43, 'sfx', 1, code)
+      return
+    }
     play('crack', 'Impact', 0.37 * power, pan, pitch, 'sfx', 0, code)
     play(code, 'Character', 0.58 * power, pan, 1, 'sfx', 0, code)
     play('body', 'Body', (0.22 + 0.29 * v) * power, pan, pitch, 'sfx', 1, code)
@@ -464,6 +524,10 @@ window.arenaAudio = (() => {
       if (!row) return
       const p = stereo(m.x),
         v = row.weight
+      if (code === '7s1') {
+        play('glug', 'Character', 0.54, p, 0.84, 'sfx', 1, code)
+        return
+      }
       play('air', 'Whoosh', 0.12 + 0.17 * v, p, row.air, 'sfx', 2, code)
       play(code, 'Character', 0.06 + 0.077 * v, p, 1.36, 'sfx', 2, code)
       play('sig' + id, 'Tail', 0.075 * v, p, row.air * 0.72, 'sfx', 3, code)

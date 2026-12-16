@@ -27,7 +27,12 @@ with sync_playwright() as pw:
     return log.filter(e=>e.code===c)
   }""",c)
   assert any(e['layer']=='Impact' for e in events),c
-  assert any(e['layer']=='Whoosh' for e in events),c
+  expected={'6b3':'skid','6s2':'skid','8s1':'stomp','7s1':'glug'}.get(c,'air')
+  assert any(e['key']==expected for e in events),c
+  if c=='8s1':assert sum(e['key']=='stomp' for e in events)==3
+  if c in ['1s1','2s1','4s1']:
+   assert [e['key'] for e in events if e['layer']=='Voice']==(['snuffle']*2 if c=='1s1' else ['growl'])
+   assert next(e['time'] for e in events if e['key']=='jaws')<=next(e['time'] for e in events if e['key']=='crunch')
   row['status']='IMPLEMENTED' if c in roster else 'REFERENCE'
   row['stop']='local-clock / scene fade'
   row['events']=[]
@@ -46,6 +51,7 @@ lines=['# 64 атаки · звуковой реестр','',
 'На записи сначала идут четыре обычные атаки, затем четыре специальных. В каждой строке указаны время события в миллисекундах от начала приёма, слой, ключ семпла и линейный уровень до микшера. В [JSON](registry.json) дополнительно даны имена файлов, позиции в банках, скорости, панорама, число вариантов, параметры приёма и окна трейлов.','',
 'Снимок получен с шагом 1/60 в сцене с попаданием. Метки времени служат для проверки. Движок отслеживает фактическую фазу анимации, запуск снаряда и каждое подтверждение урона. Прерывание прекращает будущие фазы движения. Выпущенный снаряд сохраняет собственную проверку контакта. Уже запущенные короткие семплы затухают естественно. При смене сцены за 45 мс останавливаются все источники. Варианты меняются циклически. Уровни приведены без общих шагов и отдельного звука приземления жертвы броска.','']
 names=['Бурбалони','Бомбардиро','Сахур','Тралалеро','Балерина','Лирили','Триппи','Патапим']
+preview=[]
 for i,name in enumerate(names,1):
  lines+=['## ['+name+'](fighter-'+str(i)+'.mp3)','']
  mix=np.zeros((sr*16,2))
@@ -60,7 +66,14 @@ for i,name in enumerate(names,1):
    pos=round((start+.04+e['ms']/1000)*sr);pan=e['pan']
    mix[pos:pos+len(y)]+=y[:len(mix)-pos,None]*np.sqrt([(1-pan)/2,(1+pan)/2])*e['level']*(.75 if e['channel']=='voice' else 1)
   lines.append('')
+ if i in (1,2,4,6,7,8):
+  start=7 if i==6 else 4
+  preview.append(mix[start*sr:(start+2)*sr])
  print(i,abs(mix).max(),flush=True)
  mix=np.tanh(mix)*.9
  subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(sr),'-ac','2','-i','-','-b:a','112k',f'fighter-{i}.mp3'],input=mix.astype('f').tobytes(),check=True)
 Path('REGISTRY.md').write_text('\n'.join(lines))
+
+# Capybara, crocodile, shark, slide, stomps, bubble.
+preview[4],preview[5]=preview[5],preview[4]
+subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(sr),'-ac','2','-i','-','-b:a','112k','six.mp3'],input=(np.tanh(np.concatenate(preview))*.9).astype('f').tobytes(),check=True)

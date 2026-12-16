@@ -24,7 +24,7 @@
 - 100 · Impact · crack × 0.1628
 - 100 · Character · 1b2 × 0.2552
 - 100 · Body · body × 0.1529
-- 166.67 · Tail · air × 0.033
+- 150 · Tail · air × 0.033
 
 ### 02 с · 1b3 · Низкая подсечка · IMPLEMENTED
 
@@ -50,15 +50,12 @@
 
 ### 04 с · 1s1 · Укус в прыжке · IMPLEMENTED
 
-- 16.67 · Anticipation · step × 0.1529
-- 16.67 · Voice · vox0 × 0.17
-- 116.67 · Whoosh · air × 0.2458
-- 116.67 · Character · 1s1 × 0.117
-- 433.33 · Impact · crack × 0.2738
-- 433.33 · Character · 1s1 × 0.4292
-- 433.33 · Body · body × 0.3216
-- 433.33 · Tail · sig0 × 0.1184
-- 500 · Tail · air × 0.0555
+- 16.67 · Voice · snuffle × 0.45
+- 116.67 · Whoosh · air × 0.095
+- 150 · Voice · snuffle × 0.51
+- 433.33 · Character · jaws × 0.39
+- 433.33 · Impact · crunch × 0.3552
+- 433.33 · Body · body × 0.2368
 
 ### 07 с · 1s2 · Перекат · IMPLEMENTED
 
@@ -140,15 +137,11 @@
 
 ### 04 с · 2s1 · Укус · IMPLEMENTED
 
-- 16.67 · Anticipation · step × 0.1614
-- 16.67 · Voice · vox1 × 0.17
-- 66.67 · Whoosh · air × 0.2628
-- 66.67 · Character · 2s1 × 0.1247
-- 400 · Impact · crack × 0.3108
-- 400 · Character · 2s1 × 0.4872
-- 400 · Body · body × 0.3894
-- 400 · Tail · sig1 × 0.1344
-- 466.67 · Tail · air × 0.063
+- 16.67 · Voice · growl × 0.44
+- 66.67 · Whoosh · air × 0.095
+- 400 · Character · jaws × 0.39
+- 400 · Impact · crunch × 0.4032
+- 400 · Body · body × 0.2688
 
 ### 07 с · 2s2 · Удар хвостом · IMPLEMENTED
 
@@ -351,15 +344,11 @@
 
 ### 04 с · 4s1 · Укус в прыжке · IMPLEMENTED
 
-- 16.67 · Anticipation · step × 0.1555
-- 16.67 · Voice · vox3 × 0.17
-- 100 · Whoosh · air × 0.2509
-- 100 · Character · 4s1 × 0.1193
-- 483.33 · Impact · crack × 0.2849
-- 483.33 · Character · 4s1 × 0.4466
-- 483.33 · Body · body × 0.3413
-- 483.33 · Tail · sig3 × 0.1232
-- 566.67 · Tail · air × 0.05775
+- 16.67 · Voice · growl × 0.44
+- 100 · Whoosh · air × 0.095
+- 483.33 · Character · jaws × 0.39
+- 483.33 · Impact · crunch × 0.3696
+- 483.33 · Body · body × 0.2464
 
 ### 07 с · 4s2 · Хвост в стойке · IMPLEMENTED
 
@@ -553,15 +542,12 @@
 
 ### 02 с · 6b3 · Подсечка сандалией · IMPLEMENTED
 
-- 16.67 · Anticipation · step × 0.1401
-- 33.33 · Whoosh · air × 0.2203
-- 33.33 · Character · 6b3 × 0.1054
+- 33.33 · Ground · skid × 0.35
 - 116.67 · Impact · crack × 0.2183
 - 116.67 · Character · 6b3 × 0.3422
 - 116.67 · Body · body × 0.2307
 - 116.67 · Tail · sig5 × 0.0944
 - 116.67 · Ground · land × 0.1357
-- 183.33 · Tail · air × 0.04425
 
 ### 03 с · 6b4 · Толчок корпусом · IMPLEMENTED
 
@@ -588,15 +574,14 @@
 
 ### 07 с · 6s2 · Скользящая подсечка · IMPLEMENTED
 
-- 16.67 · Anticipation · step × 0.1673
-- 16.67 · Voice · vox5 × 0.17
-- 283.33 · Whoosh · air × 0.2747
-- 283.33 · Character · 6s2 × 0.1301
+- 283.33 · Ground · skid × 0.41
+- 650 · Ground · skid × 0.41
 - 650 · Impact · crack × 0.3367
 - 650 · Character · 6s2 × 0.5278
 - 650 · Body · body × 0.4403
 - 650 · Tail · sig5 × 0.1456
 - 650 · Ground · land × 0.2093
+- 650 · Voice · vox0 × 0.19
 
 ### 10 с · 6s3 · Падение на бок · REFERENCE
 
@@ -667,15 +652,10 @@
 
 ### 04 с · 7s1 · Пузырь · IMPLEMENTED
 
-- 16.67 · Anticipation · step × 0.1503
-- 16.67 · Voice · vox6 × 0.17
-- 583.33 · Whoosh · air × 0.2407
-- 583.33 · Character · 7s1 × 0.1147
-- 583.33 · Tail · sig6 × 0.05325
-- 616.67 · Impact · crack × 0.2627
-- 616.67 · Character · 7s1 × 0.4118
-- 616.67 · Body · body × 0.3024
-- 616.67 · Tail · sig6 × 0.1136
+- 300 · Anticipation · glug × 0.23
+- 583.33 · Character · glug × 0.54
+- 616.67 · Impact · glug × 0.34
+- 616.67 · Body · body × 0.16
 
 ### 07 с · 7s2 · Удар правой лапой и хвостом · IMPLEMENTED
 
@@ -777,22 +757,11 @@
 
 ### 04 с · 8s1 · Тройной топот · IMPLEMENTED
 
-- 16.67 · Anticipation · step × 0.141
-- 383.33 · Whoosh · air × 0.222
-- 383.33 · Character · 8s1 × 0.1062
-- 683.33 · Impact · crack × 0.1843
-- 683.33 · Character · 8s1 × 0.2888
-- 683.33 · Body · body × 0.1962
-- 683.33 · Ground · land × 0.1145
-- 916.67 · Whoosh · air × 0.222
-- 916.67 · Character · 8s1 × 0.1062
-- 1033.33 · Impact · crack × 0.1843
-- 1033.33 · Character · 8s1 × 0.2888
-- 1033.33 · Body · body × 0.1962
-- 1033.33 · Ground · land × 0.1145
-- 1250 · Whoosh · air × 0.222
-- 1250 · Character · 8s1 × 0.1062
-- 1383.33 · Tail · air × 0.045
+- 683.33 · Ground · stomp × 0.55
+- 683.33 · Impact · land × 0.18
+- 1033.33 · Ground · stomp × 0.55
+- 1033.33 · Impact · land × 0.18
+- 1366.67 · Ground · stomp × 0.64
 
 ### 07 с · 8s2 · Лиственные хлысты · REFERENCE
 

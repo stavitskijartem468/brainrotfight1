@@ -1,0 +1,26 @@
+from playwright.sync_api import sync_playwright
+import time
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader'])
+ p=b.new_page(viewport=dict(width=1024,height=700))
+ p.on('pageerror',lambda e: print(e,flush=True))
+ p.on('console',lambda e: print(e.text[:140]) if e.type=='error' else None)
+ p.goto('http://localhost:3000/assets/audio/soundscape.html')
+ p.click('#start')
+ p.wait_for_selector('#marker')
+ p.locator('#camera').fill('5')
+ p.wait_for_timeout(2000)
+ print(p.evaluate('s.stats()'),flush=True)
+ p.locator('#camera').fill('0')
+ c=p.context.new_cdp_session(p)
+ c.send('Performance.enable')
+ def task():return next(i['value'] for i in c.send('Performance.getMetrics')['metrics'] if i['name']=='TaskDuration')
+ for q in [-1,0,1,2,-1]:
+  p.evaluate('q=>{if(q<0)s.stop();else {set({quality:q});s.start(q,false)}}',q)
+  p.wait_for_timeout(1000)
+  t=time.monotonic();cpu=task()
+  fps=p.evaluate("""()=>new Promise(resolve=>{let start=performance.now(),n=0;function frame(t){n++;if(t-start>=5000)resolve(n*1000/(t-start));else requestAnimationFrame(frame)}requestAnimationFrame(frame)})""")
+  print(q,fps,100*(task()-cpu)/(time.monotonic()-t),p.evaluate('s.stats()'),flush=True)
+ p.click('#fight')
+ p.wait_for_timeout(1400)
+ print(p.evaluate('[s.stats(),studio.duelMode,a.info()]'))

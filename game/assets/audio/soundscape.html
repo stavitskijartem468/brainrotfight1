@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Jungle Temple • Arena Sound Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 2vw;
+      max-width: 1450px;
+      background: #090e18;
+      color: #f6faf3;
+      font: 15px system-ui;
+      accent-color: #c3ff40;
+    }
+    header,
+    nav,
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header,
+    label {
+      justify-content: space-between;
+    }
+    h1,
+    h2 {
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      margin: 10px 0;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    em,
+    output {
+      color: #c3ff40;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 2fr minmax(335px, 1fr);
+      gap: 20px;
+    }
+    fieldset {
+      border: 0;
+      background: #131d2b;
+      padding: 15px;
+      margin: 0;
+      min-width: 0;
+    }
+    button,
+    select {
+      background: #263449;
+      border: 1px solid #425370;
+      padding: 10px;
+      color: white;
+      font: inherit;
+      font-weight: bold;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    button.on,
+    #start {
+      background: #c3ff40;
+      color: #08101b;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: 0;
+      background: #000;
+    }
+    label {
+      margin: 6px 0;
+    }
+    label input {
+      width: 43%;
+    }
+    label span {
+      flex: 1;
+    }
+    output {
+      min-width: 43px;
+      text-align: right;
+      font: 14px monospace;
+    }
+    nav {
+      margin: 10px 0;
+    }
+    #map {
+      background: #111c29;
+      padding: 10px;
+      line-height: 26px;
+    }
+    #map div {
+      position: relative;
+    }
+    i {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+    small {
+      color: #a7bacb;
+    }
+    @media (max-width: 890px) {
+      main {
+        display: block;
+      }
+      fieldset {
+        margin-top: 14px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Jungle Temple <em>/ Sound Lab</em></h1>
+    <output id="status">Загрузка арены…</output>
+  </header>
+  <main>
+    <section>
+      <iframe
+        id="game"
+        allow="autoplay;fullscreen"
+        src="../?arena=temple&quality=Low&audioLab=1&soundLab=1"
+      ></iframe>
+      <nav>
+        <button id="start" disabled>Слушать</button><button id="fight" disabled>Тестовый бой</button
+        ><button id="full">На весь экран</button>
+      </nav>
+      <label
+        >Камера<input type="range" min="-6" max="6" step=".1" value="0" id="camera" /><output id="xpos"
+          >0</output
+        ></label
+      >
+      <div id="map"></div>
+      <h2>Сравнение</h2>
+      <nav id="modes"></nav>
+      <small
+        >Для сравнения A и H сохраните положение камеры. В режиме боя управление доступно внутри игры.
+        Графика Low, качество звука выбирается отдельно.</small
+      >
+    </section>
+    <fieldset disabled id="controls">
+      <label
+        >Звук<select id="quality">
+          <option value="0">Low</option>
+          <option value="1" selected>High</option>
+          <option value="2">Ultra</option>
+        </select></label
+      >
+      <label
+        >Пространство<select id="room">
+          <option>Dry</option>
+          <option>Open Jungle</option>
+          <option>Stone Temple</option>
+          <option selected>Hybrid</option>
+        </select></label
+      >
+      <label
+        >Поверхность<select id="surface">
+          <option value="Stone">Камень</option>
+          <option value="Wet">Влажный камень</option>
+        </select></label
+      >
+      <label
+        >Соло<select id="solo">
+          <option value="">Весь микс</option></select
+        ><button id="repeat">Повтор</button></label
+      >
+      <label><span>Arena</span><input id="arena" type="range"><output id="arenaVal"></output></label>
+      <h2>Источники</h2>
+      <div id="groups"></div>
+      <h2>Слои</h2>
+      <div id="layers"></div>
+      <nav><button id="reset">Сбросить</button><button id="copy">Копировать настройки</button></nav>
+      <small id="note">Изменения громкости действуют только в лаборатории.</small>
+    </fieldset>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      frame = $('game'),
+      w = frame.contentWindow
+    let a, studio, s
+    frame.onload = async () => {
+      studio = w.audioStudio
+      await studio.ready
+      a = w.arenaAudio
+      $('start').disabled = false
+      $('status').textContent = 'Готово к прослушиванию'
+    }
+    function preview(battle) {
+      for (const ch of ['voice', 'sfx', 'music', 'announcer']) a.monitor(ch, battle)
+      $('camera').disabled = battle
+      if (battle) studio.run('3s1', false, false, true)
+      else studio.explore(+$('camera').value)
+    }
+    $('fight').onclick = () => preview(true)
+    $('full').onclick = () => frame.requestFullscreen()
+    $('camera').oninput = (e) => {
+      if (studio) studio.center = +e.target.value
+    }
+    function draw() {
+      const t = s.stats()
+      $('status').textContent =
+        a.info().phase +
+        ' · ' +
+        ['Low', 'High', 'Ultra'][t.quality] +
+        ' · ' +
+        t.voices +
+        ' ист. · Arena ' +
+        a.levels.arena +
+        '%'
+      $('xpos').textContent = t.listener.toFixed(2)
+      $('marker').style.left = 50 + 4.8 * t.listener + '%'
+    }
+    function set(o) {
+      s.configure(o)
+      for (const k of Object.keys(o))
+        if ($(k)) {
+          $(k).value = s.opt[k] ?? 1
+          if ($(k + 'Val')) $(k + 'Val').value = s.opt[k] + '%'
+        }
+      for (const btn of $('modes').children) btn.classList.toggle('on', btn.textContent[0] === s.opt.mode)
+    }
+    $('start').onclick = async () => {
+      if (!s) {
+        $('start').disabled = true
+        await a.unlock()
+        s = a.soundscape
+        const originalLevel = a.levels.arena
+        $('arena').oninput = () => {
+          a.previewArena($('arena').value)
+          $('arenaVal').value = a.levels.arena + '%'
+        }
+        $('start').disabled = $('fight').disabled = $('controls').disabled = false
+        $('start').textContent = 'Только арена'
+        for (const [i, name] of [
+          'Original',
+          'Base',
+          'Water',
+          'Nature',
+          'Fire',
+          'Spatial',
+          'Acoustics',
+          'Combined',
+          'Mobile Optimized',
+        ].entries()) {
+          const mode = 'ABCDEFGHI'[i],
+            btn = document.createElement('button')
+          btn.textContent = mode + ' · ' + name
+          btn.onclick = () => set({ mode, solo: '' })
+          $('modes').append(btn)
+        }
+        for (const [i, k] of s.files.entries())
+          $('solo').add(
+            new Option(
+              [
+                'Ветер',
+                'Насекомые',
+                'Поток',
+                'Падение воды',
+                'Брызги',
+                'Дальняя вода',
+                'Пламя',
+                'Листья',
+                'Птица I',
+                'Птица II',
+                'Птица III',
+                'Ветка',
+                'Искры',
+                'Дальний зов',
+              ][i],
+              k,
+            ),
+          )
+        for (const k of ['quality', 'room', 'surface', 'solo'])
+          $(k).onchange = (e) =>
+            set(
+              k === 'solo'
+                ? { mode: 'H', solo: e.target.value }
+                : { [k]: k === 'quality' ? +e.target.value : e.target.value },
+            )
+        for (const [i, [k, name]] of Object.entries({
+          water: 'Водопады',
+          nature: 'Джунгли',
+          wind: 'Ветер',
+          fire: 'Огонь',
+          wildlife: 'Птицы и звери',
+          foliage: 'Листва',
+          base: 'Фон',
+          spatial: 'Пространство',
+          events: 'События',
+          contact: 'Поверхность',
+          reverb: 'Реверберация',
+        }).entries()) {
+          $(i < 6 ? 'groups' : 'layers').insertAdjacentHTML(
+            'beforeend',
+            '<label><span>' +
+              name +
+              '</span><input id="' +
+              k +
+              '" type="range" max="' +
+              (i < 6 ? 100 : 150) +
+              '"><output id="' +
+              k +
+              'Val"></output></label>',
+          )
+          $(k).oninput = (e) => set({ [k]: +e.target.value })
+        }
+        for (const [k, name, color] of [
+          ['wildlife', 'Фауна', '#c69bff'],
+          ['water', 'Вода', '#58cdff'],
+          ['fire', 'Огонь', '#ff9248'],
+          ['foliage', 'Листва', '#9ced62'],
+        ]) {
+          $('map').insertAdjacentHTML(
+            'beforeend',
+            '<div style="color:' +
+              color +
+              '">' +
+              name +
+              ' · z ' +
+              s.map[k].z +
+              '</div><div> ' +
+              s.map[k].x
+                .map(
+                  (x) =>
+                    '<i style="color:' + color + ';left:' + (50 + x * 4.8) + '%" title="' + x + '">◆</i>',
+                )
+                .join('') +
+              '</div>',
+          )
+        }
+        $('map').insertAdjacentHTML('beforeend', '<div> <i id="marker">▲</i></div>')
+        $('repeat').onclick = () => {
+          const k = s.opt.solo
+          if (k) {
+            set({ solo: '' })
+            set({ solo: k })
+          }
+        }
+        $('reset').onclick = () => {
+          $('arena').value = originalLevel
+          $('arena').oninput()
+          set({ ...s.defaults, quality: 1 })
+        }
+        $('copy').onclick = async () => {
+          const text = JSON.stringify({...s.opt,arena:a.levels.arena})
+          try {
+            await navigator.clipboard.writeText(text)
+            $('note').textContent = 'Скопировано'
+          } catch {
+            $('note').textContent = text
+          }
+        }
+        $('reset').click()
+        setInterval(draw, 250)
+      }
+      preview(false)
+    }
+  </script>
+</html>

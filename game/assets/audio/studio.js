@@ -23,7 +23,18 @@ if (new URLSearchParams(location.search).has('audioLab')) {
     stopAt = Infinity,
     dodge = false
   window.audioStudio = {
+    explore(center) {
+      if (!new URLSearchParams(location.search).has('soundLab')) return
+      this.center = center
+      this.duelMode = false
+      tickDuel = () => {}
+      startDuel(2, 4)
+    },
     advance(dt) {
+      if (this.center != null) {
+        x = this.center - 1.6
+        enemy = this.center + 1.6
+      }
       clock += dt
       if (dodge && action?.salvoZone) {
         enemy += action.dir * 2
@@ -47,6 +58,7 @@ if (new URLSearchParams(location.search).has('audioLab')) {
     skills,
     normal,
     run(code, miss = false, right = false, duelMode = false, interrupt = false) {
+      this.center = null
       clock = 0
       stopAt = interrupt ? 0.08 : Infinity
       dodge = miss && code === '2s4'

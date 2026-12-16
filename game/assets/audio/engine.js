@@ -30,6 +30,7 @@ window.arenaAudio = (() => {
     const [offset, duration] = announcerCues[key]
     const voice = node('announcer', 'announcer', 0.78, 0, 0)
     if (!voice) return
+    if (!monitorMuted.has('announcer')) api.soundscape?.duck(duration)
     announcerVoice = voice
     voice.cue = key
     if (next) voice.addEventListener('ended', () => {
@@ -76,10 +77,12 @@ window.arenaAudio = (() => {
     nextUpdate = 0,
     steps = [],
     seen = new WeakMap()
+  const monitorMuted = new Set()
   const loopNames = ['pulse', 'drums', 'bell', 'falls', 'forest', 'fire']
   const gain = (node, value, time = 0.025) => node.gain.setTargetAtTime(value, ctx.currentTime, time)
   function set(k, v) {
     levels[k] = Number(v)
+    if (k === 'arena') syncArena()
     if (ctx) gain(bus[k], enabled ? levels[k] / 100 : 0)
     try {
       localStorage.setItem('arena.volume', JSON.stringify(levels))
@@ -147,6 +150,14 @@ window.arenaAudio = (() => {
       if (!r.ok) throw Error(file)
       return decoder.decodeAudioData(await r.arrayBuffer())
     }
+    if (!lab || query.has('soundLab')) {
+      api.soundscape = createSoundscape(ctx, bus.arena, load, buffers)
+      if (query.has('soundLab')) api.previewArena = value => {
+        levels.arena = Number(value)
+        gain(bus.arena, enabled ? levels.arena / 100 : 0)
+        syncArena()
+      }
+    }
     ready = Promise.all([fetch('audio/bank.json').then((r) => r.json()), load('bank.wav')])
       .then(([t, b]) => {
         table = t
@@ -158,11 +169,12 @@ window.arenaAudio = (() => {
               Object.assign(table, rows)
             })
             .catch((e) => console.warn('Character audio', e)),
-          ...(!lab ? [Promise.all([fetch('audio/announcer.json').then(r => r.json()), load('announcer.wav')])
+          ...(!lab || query.has('soundLab') ? [Promise.all([fetch('audio/announcer.json').then(r => r.json()), load('announcer.wav')])
             .then(([registry, pcm]) => {
               buffers.announcer = pcm
               announcerCues = registry.cues
             }).catch(error => console.warn('Announcer audio', error))] : []),
+          api.soundscape?.ready,
           Promise.all(loopNames.map(async (k) => (buffers[k] = await load(k + '.ogg')))),
           Promise.all([fetch('audio/roster.json').then((r) => r.json()), load('roster.wav')])
             .then(([rows, pcm]) => {
@@ -176,6 +188,7 @@ window.arenaAudio = (() => {
         ])
       })
       .then(() => {
+        syncArena()
         if (phase === 'battle') startLoops()
       })
       .catch((e) => console.warn('Audio bank', e))
@@ -258,6 +271,8 @@ window.arenaAudio = (() => {
     const [offset, length] = list[i],
       s = node(pick ? 'identity' : roster[key] ? 'roster' : 'bank', channel, mixLevel, pan, priority)
     if (!s) return
+    if (!code && ['Footsteps', 'Surface', 'Body Impact', 'Ground'].includes(layer) && levels.sfx && !monitorMuted.has('sfx'))
+      api.soundscape?.surface(s.pan)
     const speed = rate * (!pick && list.length > 1 ? [1, 0.976, 1.029, 0.991, 1.016][i] : 1)
     s.playbackRate.value = speed
     if (key === '@motor') {
@@ -295,11 +310,17 @@ window.arenaAudio = (() => {
     emit: (key, layer, level, pan, rate, channel, priority, pick) =>
       play(key, layer, level, pan, rate, channel, priority, '', key, pick),
   })
+  function syncArena() {
+    if (!api.soundscape) return
+    if (enabled && levels.arena && temple.live && buffers.fire && (phase === 'intro' || phase === 'battle'))
+      api.soundscape.start(temple.state.quality, phase === 'intro')
+    else api.soundscape.stop()
+  }
   function startLoops() {
     if (!buffers.fire || loopNames.some((k) => !buffers[k]) || loops.pulse || !enabled) return
     const t = ctx.currentTime + 0.025
     for (const [i, k] of loopNames.entries()) {
-      if (i >= 3 && !temple.live) continue
+      if (i >= 3 && (!temple.live || api.soundscape)) continue
       const s = node(k, i < 3 ? 'music' : 'arena', 0, 0, 1)
       if (!s) continue
       loops[k] = s
@@ -312,6 +333,7 @@ window.arenaAudio = (() => {
     stop(name === 'win' || name === 'lose')
     timeline = 0
     phase = name
+    syncArena()
     introBeat = 0
     if (paused) {
       paused = false
@@ -330,6 +352,7 @@ window.arenaAudio = (() => {
     }
   }
   function intro(t, a, b) {
+    api.soundscape?.update(0, performance.now() / 1000)
     while (introBeat < 3 && t >= [0, 2, announcerCues ? 4 : 4.16][introBeat]) {
       const beat = introBeat++,
         i = beat ? b : a
@@ -472,6 +495,7 @@ window.arenaAudio = (() => {
     seen.set(a, a.t)
   }
   function hit(slot, strength, ko) {
+    if (ko || slot != null) api.soundscape?.duck(ko ? 0.8 : 0.16)
     const now = performance.now()
     if (!enabled || !table) return
     const code =
@@ -514,6 +538,7 @@ window.arenaAudio = (() => {
   function tick() {
     if (!enabled || !ctx || phase !== 'battle' || paused || document.hidden) return
     const t = ctx.currentTime
+    api.soundscape?.update(cx, last / 1000)
     if (!original())
       for (const s of sources) {
         if (s.owner != null && !s.retired) {
@@ -612,6 +637,8 @@ window.arenaAudio = (() => {
     confirmFighter: i => announce('pick_' + fighterCues[i]),
     original: false,
     monitor(channel, on) {
+      if (on) monitorMuted.delete(channel)
+      else monitorMuted.add(channel)
       if (ctx) gain(bus[channel], on && enabled ? levels[channel] / 100 : 0)
     },
     advance(dt) {
@@ -673,6 +700,7 @@ window.arenaAudio = (() => {
     },
     enable(v) {
       enabled = v
+      syncArena()
       if (ctx) for (const k in levels) gain(bus[k], v ? levels[k] / 100 : 0)
       if (v && phase === 'battle') startLoops()
     },

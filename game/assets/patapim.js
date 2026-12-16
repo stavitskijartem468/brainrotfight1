@@ -12,6 +12,7 @@ function patapimHit(k,x,y,followUp=false){
  const hit=skillHits[7][k];
  bursts.push({...point,receiver:opponentId(),spark:true,age:0});
 
+ if(rebalance&&k===2)return registerImpact(action,k,hit.hp,hit.reaction);
  damage(hit.hp,followUp?null:hit.reaction,!followUp,k);
 }
 function tickPatapim(a,dt){

@@ -73,7 +73,8 @@ if (new URLSearchParams(location.search).has('audioLab')) {
       }
       tickDuel = () => {}
       startDuel(i, targets[code] ?? (i === 3 ? 2 : i === 0 ? 1 : 0))
-      const gap = miss && code !== '1s3' ? 5.4 : 0.015
+      const evadeComet = rebalance && miss && code === '1s3'
+      const gap = evadeComet ? 2 : miss && code !== '1s3' ? 5.4 : 0.015
       x = ((right ? 1 : -1) * (contactSpacing + gap)) / 2
       enemy = -x
       if (!miss && code === '8b4') {
@@ -86,10 +87,24 @@ if (new URLSearchParams(location.search).has('audioLab')) {
       }
       if (miss && ['1s4', '3s1', '5s1', '6s1', '7s1'].includes(code))
         victimPose = { clip: 'GroundPress', time: 0.25 }
-      else if (miss && !dodge)
+      else if (miss && !dodge && !evadeComet)
         victimPose = { clip: 'HalfJump', time: 0.26, heightFraction: 0.62, airborne: true }
       launch({ skill: code[1] === 's', k: +code[2] - 1 })
-      if (miss && code === '1s3') enemy += right ? -3 : 3
+      if (evadeComet) {
+        // The new target is acquired in flight. Use a real retreating jump.
+        const comet = action
+        let sent = false
+        tickDuel = (dt) => {
+          // The CPU moves before the player attack in this direction of the duel.
+          if (!(comet.flightTime >= dt - 1e-8)) return
+          asOpponent(() => {
+            jumpDirection = comet.dir
+            jumpRequested = !sent
+            sent = true
+            updateMovement(dt)
+          })
+        }
+      } else if (miss && code === '1s3') enemy += right ? -3 : 3
     },
     stop() {
       if (!active) return

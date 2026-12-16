@@ -1,0 +1,94 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combat Timing Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px;max-width:1280px;background:#0e151f;color:#e0e9f2;font:14px system-ui}
+h1{font-size:26px;margin:0 0 16px}h1 span,b{color:#61e5c4}section,aside{background:#192535;padding:14px;border:1px solid #2c4056;border-radius:12px}
+section{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{display:grid;gap:6px;color:#a8bed2;font-size:12px}
+button,input,select{color:white;background:#101b28;padding:9px;border:1px solid #405470;border-radius:6px}input{width:85px}
+button{cursor:pointer;font-weight:bold}button:hover{border-color:#61e5c4}#play{background:#61e5c4;color:#101b28}
+main{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:16px 0}article{min-width:0}figure{position:relative;overflow:hidden;margin:0;aspect-ratio:16/9}
+iframe{width:100%;height:100%;border:0}i{position:absolute;border:2px solid #61e5c4;pointer-events:none}i+i{border-color:#ffb964}#zone{position:absolute;height:4px;background:#ff6555;box-shadow:0 0 7px #ff6555}
+pre{font:13px/1.65 monospace;white-space:pre-wrap}aside{max-height:480px;overflow:auto}#map{display:flex;gap:2px;width:100%;height:26px}#map span{flex:1;background:#c06068}#map .ok{background:#61e5c4}
+@media(max-width:850px){main{grid-template-columns:1fr}body{padding:10px}}
+</style>
+<h1>Combat <span>Timing Lab</span></h1>
+<section>
+<label>Атакующий<select id="i"></select></label><label>Приём<select id="k"></select></label><label>Защитник<select id="j"></select></label>
+<label>Режим<select id="mode"><option>Rebalance</option><option>Original</option></select></label>
+<label>Замах / лиана<select id="scale"><option value=".8">A · 80%</option><option value=".7" selected>B · 70%</option><option value=".6">C · 60%</option></select></label>
+<label>Зазор<input id="gap" type="number" step=".05" min="0" value="2"></label>
+<label>Атака<select id="side"><option value="1">Слева</option><option value="-1">Справа</option></select></label>
+<label>Защита<select id="defense"><option value="idle">Стоять</option><option value="back">Прыжок назад</option><option value="jump">Прыжок</option><option value="forward">Прыжок вперёд</option><option value="down">Присед</option><option value="walk">Отход</option><option value="approach">Шаг вперёд</option></select></label>
+<label>Ввод, мс от каста<input id="input" type="number" value="400" step="1"></label>
+<label>Интервал<input id="interval" type="number" value="1" min="1" max="4"></label>
+<label>FPS<select id="fps"><option>60</option><option>30</option></select></label>
+<label>Скорость<select id="speed"><option>1</option><option>0.5</option><option>0.25</option></select></label>
+</section>
+<main><article><figure><iframe id="game"></iframe><i></i><i></i><div id="zone" hidden></div></figure>
+<section><button id="play">Пуск / пауза</button><button id="step">+1 кадр</button><button id="reset">Сначала</button><button id="scan">Найти окно</button></section>
+<pre id="stats">Загрузка моделей…</pre></article>
+<aside><b>Кадр · экран, мс · клип, мс · событие</b><pre id="log"></pre></aside></main>
+<section><b>Escape Window</b><span id="summary">Комета — от полёта, гран-жете — от восстановления, обороты — от попадания.</span><div id="map"></div>
+Зелёный — уклонение, красный — контакт. Наведите на кадр для просмотра времени. Интервал выбирает номер предыдущего удара.</section>
+<script>
+const $=id=>document.getElementById(id),v=id=>$(id).value;
+let api,playing=false,stamp=0;
+function config(){
+ const fps=+v('fps'),lead=Math.max(1,1-Math.round(+v('input')*fps/1000));
+ return {probe:true,i:+v('i'),j:+v('j'),k:+v('k'),mode:v('mode'),gap:+v('gap'),side:+v('side'),scale:+v('scale'),fps,lead,
+ defense:v('defense'),interval:+v('interval'),input:lead+Math.round(+v('input')*fps/1000)};
+}
+function display(){
+ const s=api.snapshot();
+ $('zone').hidden=!s.impact;
+ if(s.impact){
+  const [[x,y],[u]]=s.impact;
+  $('zone').style.cssText='left:'+Math.min(x,u)+'%;width:'+Math.abs(x-u)+'%;top:'+y+'%';
+ }
+ $('stats').textContent='Кадр '+s.n+'   Экран '+s.ms+' мс   Клип '+s.clip+' мс   HP '+s.hp+
+ '\nX атаки '+s.enemy.toFixed(2)+'   X защиты '+s.x.toFixed(2)+'   Стик '+(s.stick||'—')+'   Комбо '+(s.path||'—')+'   '+(s.free?'Свободен':'Заблокирован');
+ $('log').textContent=s.events.map(e=>[e.frame,e.ms,e.clip].map(x=>String(x).padStart(4)).join(' ')+'  '+e.type+' '+e.detail).join('\n');
+ document.querySelectorAll('figure i').forEach((el,k)=>{
+  const [[x,y],[u,w]]=s.boxes[k];
+  el.style.cssText='left:'+x+'%;top:'+w+'%;width:'+(u-x)+'%;height:'+(y-w)+'%';
+ });
+}
+function reset(){
+ playing=false;
+ try{api.reset(config());display()}catch(e){$('stats').textContent=e.message}
+}
+function advance(){api.advance();display();if(api.snapshot().ms>5000)playing=false}
+function choices(){
+ const i=+v('i');
+ $('k').replaceChildren(...api.normal[i].concat(api.skills[i]).map((t,k)=>new Option(t,k)));
+ $('k').value=i===0?6:4;
+}
+$('game').onload=async()=>{
+ const w=$('game').contentWindow;
+ if(!w.timingReady)return;
+ await w.timingReady;api=w.timing;
+ for(const id of ['i','j'])$(id).replaceChildren(...api.names.map((t,k)=>new Option(t,k)));
+ $('j').value=3;choices();reset();
+ $('i').onchange=choices;
+ document.querySelector('section').onchange=e=>{if(e.target.id!=='speed')reset()};
+ $('reset').onclick=reset;$('step').onclick=()=>{playing=false;advance()};
+ $('play').onclick=()=>playing=!playing;
+ $('scan').onclick=async()=>{
+  playing=false;const o=config();delete o.input;
+  if(!(o.i===0&&o.k===6||o.i===4&&[4,7].includes(o.k)))return $('summary').textContent='Выберите Комету, Три гран-жете или Пять оборотов.';
+  $('summary').textContent='Расчёт…';$('map').replaceChildren();
+  await new Promise(r=>setTimeout(r,40));
+  const result=api.scan(o);reset();
+  if(result.error)return $('summary').textContent='Нет исходного контакта. Проверьте зазор и интервал.';
+  $('summary').textContent='Свободных кадров '+[...result.map].filter(c=>c==='o').length+' из '+result.map.length;
+  [...result.map].forEach((c,i)=>{
+   const el=document.createElement('span');el.className=c==='o'?'ok':'';
+   el.title=Math.round((result.first+i)*1000/o.fps)+' мс · '+c;$('map').append(el);
+  });
+ };
+ function loop(now){if(playing&&now-stamp>=1000/v('fps')/v('speed')-.5){advance();stamp=now}requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+};
+fetch('../index.html').then(r=>r.text()).then(s=>$('game').srcdoc='<base href="'+new URL('../',location.href)+'">'+
+ s.replace(/<script type="module" src="intro\/battle.js"><\/script>/,'')+'<script src="timing/engine.js"><\/script>');
+</script></html>

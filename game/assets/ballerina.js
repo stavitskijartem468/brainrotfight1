@@ -57,10 +57,17 @@ function strikeBallerina(a){
 
  const v=actors[4],box=posedBodyBounds(actors[opponentId()]);
  const joints=['LPointe','RPointe'];
+ // In a split the defender can lie between the two pointe shoes.
+ // Test the horizontal span as well as the end caps.
+ let prior;
  for(const name of joints){
   const tip=v.root.getObjectByName(name).getWorldPosition(new THREE.Vector3());
   const point=box.clampPoint(tip,new THREE.Vector3());
-  if(Math.abs(point.x-tip.x)>.16)continue;
+  const span=rebalance&&a.k===0&&prior!==undefined&&
+   Math.min(prior,tip.x)<=box.max.x&&Math.max(prior,tip.x)>=box.min.x;
+  prior=tip.x;
+  const radius=rebalance&&a.k===3 ? .27 : .16;
+  if(!span&&Math.abs(point.x-tip.x)>radius)continue;
   if(a.k===3?receiverAbove('middle'):fullPress(victimPose)){
    if(a.k!==3)showDodge();
    return;

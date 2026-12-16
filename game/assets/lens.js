@@ -61,7 +61,9 @@ const arenaLens={
   if(!move?.skill||this.confirmed.has(move)||this.time-this.lastStrong<.35)return 0;
   const level=+this.slots[fighter][move.k];
   if(level<3)return 0;
-  const remaining=firstStrikeTime[fighter][move.k]-move.t;
+  const remaining=rebalance&&fighter===0&&move.k===2
+   ? (move.flightDuration===undefined ? .25-move.t+.1 : move.flightDuration-move.flightTime)
+   : firstStrikeTime[fighter][move.k]-move.t;
   if(remaining<0)return 0;
   return .15*this.levels[level][0]*(1-THREE.MathUtils.smoothstep(remaining,0,level===3?.16:.18));
  },

@@ -93,7 +93,7 @@ const firstStrikeTime=[
 ];
 function approachImpact(a,dt){
  if(!a.skill||a.cameraFinished)return dt;
- const strike=firstStrikeTime[id][a.k];
+ const strike=rebalance&&id===0&&a.k===2 ? .25 : firstStrikeTime[id][a.k];
  const approach=Math.min(strike,shotProfiles[id][a.k][1]);
  const start=strike-approach;
  if(a.t+dt<=start||a.t>=strike)return dt;
@@ -125,7 +125,7 @@ function requestMovementShot(move,fighter,position){
  if(!move?.skill)return;
  if(move.comet&&move.t<.48){
   submitShot(move.comet,20,.48-move.t,1,{source:move,endTime:.48,target:{
-   x:(position+move.cometTarget)/2,y:fighterHeight[fighter]*.7
+   x:(position+(move.cometTarget??(fighter===id?enemy:x)))/2,y:fighterHeight[fighter]*.7
   }});
  }
  if(move.roll&&move.t>=.22&&move.t<.46)submitShot(move.roll,10,.46-move.t,.96,{source:move,endTime:.46});

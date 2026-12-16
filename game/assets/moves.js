@@ -13,13 +13,14 @@ skillHits.push([{hp:8,reaction:'weak'},{hp:3,reaction:'weak'},{hp:10,reaction:'w
 skillHits.push([{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'}]);
 function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  if(!active)return;
+ if(rebalance&&(id===2||id===3))amount=amount*8/10;
  if(amount>0&&hp>0)window.arenaAudio?.hit(skillSlot,skipReaction?null:reaction,amount>=hp);
  if(special)finishImpact();
  if(skipReaction)reaction=null;
  else if(reaction)beginReaction(opponentId(),reaction);else if(hitStates[opponentId()]?.strength!=='throw')interruptJump(opponentId(),null);
  if(reaction==='medium'||reaction==='strong')impact=.22;
  if(amount>0&&hp>0&&skillSlot!=null)arenaLens.hit(arenaLens.projectile??action,skillSlot);
- hp=Math.max(0,hp-amount);
+ hp=Math.max(0,Math.round((hp-amount)*10)/10);
  if(duel){
   duel.health[opponentId()]=hp;
   if(reaction&&reaction!=='weak')duel.interrupted[opponentId()]=true;
@@ -82,6 +83,7 @@ function initializeMove(a){
  if(!id){
   if(k===1)prepareRoll(a);
   if(k===2){
+   if(rebalance){a.comet={};a.castGap=closeGap();return;}
    a.cometTarget=enemy;
    a.comet=comet.startComet(start,a.cometTarget,.48);
   }
@@ -276,6 +278,7 @@ function cometPoseAfterImpact(a){
 function tickOriginalMove(a,dt){
  if(a.pairedThrow)return tickPairedThrow(a,dt);
  dt=approachImpact(a,dt);
+ if(rebalance&&a.skill)dt=authoredStep(a,dt);
  const k=a.k,t=a.t+=dt,d=a.dir,p=a.pose;
  window.arenaAudio?.motion(a);
  if(id===3&&a.skill){

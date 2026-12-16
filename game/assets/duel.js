@@ -18,7 +18,14 @@ function asOpponent(run){
  action=d.attack;hp=d.health[d.human];move=d.intent;missiles=d.shots;bursts=d.sparks;
  try{return run();}finally{
   d.attack=action;d.shots=missiles;d.sparks=bursts;
-  d.motion=vertical;vertical=saved.vertical;jumpRequested=saved.jumpRequested;jumpDirection=saved.jumpDirection;crossLift=saved.crossLift;
+  d.motion=vertical;
+  if(d.cancelJump){
+   vertical=createVerticalMovement();jumpRequested=false;jumpDirection=crossLift=0;
+   d.cancelJump=false;
+  }else{
+   vertical=saved.vertical;jumpRequested=saved.jumpRequested;
+   jumpDirection=saved.jumpDirection;crossLift=saved.crossLift;
+  }
   [x,enemy]=[enemy,x];[verticalPose,victimPose]=[victimPose,verticalPose];
   id=saved.id;action=saved.action;hp=d.health[d.cpu];move=saved.move;
   missiles=saved.missiles;bursts=saved.bursts;

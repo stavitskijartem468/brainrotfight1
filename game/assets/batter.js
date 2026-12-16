@@ -175,7 +175,7 @@ function animateBatter(v,state){
  }
  if(['GroundPress','ThrownOver'].includes(state.clip)||reaction?.strength==='strong'&&reaction.pose){
   const clip=reaction?.strength==='strong'?'HitStrong':state.clip;
-  const time=reaction?.strength==='strong'?reaction.pose.time:state.time;
+  const time=reaction?.strength==='strong'?(reaction.pose?.time??0):state.time;
   poseLimbs(v,{},0);
   if(v.pressAnim?.getClip().name!==clip){v.pressAnim?.stop();v.pressAnim=v.mixer.clipAction(THREE.AnimationClip.findByName(v.clips,clip));}
   v.pressAnim.play();v.pressAnim.paused=true;v.pressAnim.time=Math.min(time,v.pressAnim.getClip().duration-1e-6);v.mixer.update(0);

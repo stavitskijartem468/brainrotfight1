@@ -24,12 +24,17 @@ class Rankings:
                 draws INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (player, period)
             );
+            CREATE INDEX IF NOT EXISTS ratings_top
+                ON ratings(period, elo DESC, player);
         """)
 
     def profile(self, token):
         if not isinstance(token, str) or not re.fullmatch('[a-f0-9]{64}', token):
             raise ValueError('invalid profile')
         digest = hashlib.sha256(token.encode()).hexdigest()
+        row = self.db.execute('SELECT id FROM profiles WHERE token=?', (digest,)).fetchone()
+        if row is not None:
+            return row[0]
         with self.db:
             self.db.execute('INSERT OR IGNORE INTO profiles(token) VALUES (?)', (digest,))
         return self.db.execute('SELECT id FROM profiles WHERE token=?', (digest,)).fetchone()[0]
@@ -57,6 +62,12 @@ class Rankings:
                     self.db.execute('INSERT OR REPLACE INTO ratings VALUES (?,?,?,?,?,?)',
                                     (player, period, elo+delta, wins+(score==1),
                                      losses+(score==0), draws+(score==.5)))
+
+    def lookup(self, token, daily):
+        return self.view(self.profile(token), daily)
+
+    def close(self):
+        self.db.close()
 
     def view(self, player, daily):
         period = self.day() if daily else 'all'

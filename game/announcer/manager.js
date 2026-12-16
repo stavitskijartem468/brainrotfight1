@@ -21,7 +21,7 @@ export class AnnouncerManager {
   async prepare(profile) {
     const token = (this.loading = Symbol())
     if (profile === this.profile) return
-    const buffer = await this.decode('bank/' + profile + '.wav')
+    const buffer = await this.decode(profile === 'D-Quake' ? '../assets/audio/announcer.wav' : 'bank/' + profile + '.wav')
     if (token === this.loading) {
       this.buffer = buffer
       this.profile = profile
@@ -68,7 +68,7 @@ export class AnnouncerManager {
         this.pending = key
         return
       }
-      if (this.priority[key] >= this.priority[old.key]) return
+      if (key === old.key || this.priority[key] > this.priority[old.key]) return
     }
     this.fade(old)
     this.pending = null

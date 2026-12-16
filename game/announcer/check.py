@@ -30,7 +30,7 @@ with sync_playwright() as pw:
   for mode in ['Quake','Arcade','Studio','Original','Arena']:
    click(mode)
    p.wait_for_function('prof=>current.profile===prof',arg=v+'-'+mode,timeout=5000)
-   p.evaluate('()=>{for(const key of Object.keys(current.registry.titles))current.play(key,true)}')
+   p.evaluate('()=>{for(const key of Object.keys(current.registry.banks[current.profile]))current.play(key,true)}')
  p.click('#stop')
  print('auditions',p.evaluate('calls.length'),errors,flush=True)
  for key in ['full','lose','again']:

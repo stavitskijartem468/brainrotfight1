@@ -102,6 +102,7 @@ function picker(versus, online = false) {
       saveNick(input)
       if (online) return preview('search')
       const cpu = versus ? pickOpponent(selected) : selected === 0 ? 1 : 0
+      window.arenaAudio?.confirmFighter(selected)
       window.enterArena(selected, cpu, versus)
     },
     true,

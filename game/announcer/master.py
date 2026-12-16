@@ -78,31 +78,32 @@ def normalize(x):
  for _ in range(5):
   x=np.clip(x*10**((-19-meter.integrated_loudness(x))/20),-.77,.77)
  return x
-titles=dict(fight='FIGHT!',ko='KNOCKOUT!',win='YOU WIN!',lose='YOU LOSE!',vs='VERSUS!',again='REMATCH!',tung='Tung Tung Sahur',bella='Ballerina Cappuccina')
-index={};Path('bank').mkdir(exist_ok=True)
-for letter in 'ABCD':
- for m in ['Original','Studio','Arcade','Arena','Quake']:
-  bank=[];total=0;rows={};name=letter+'-'+m
-  for k in titles:
-   x=trim(read(f'raw/{letter}-{k}.wav')[1])
-   y=normalize(master(x,m,letter,k))
-   rows[k]=[total/sr,len(y)/sr,round(meter.integrated_loudness(y),2),round(float(abs(y).max()),4)]
-   bank.extend([y,np.zeros(3600)]);total+=len(y)+3600
-  index[name]=rows
-  write('bank/'+name+'.wav',sr,(np.concatenate(bank)*32767).astype('<i2'))
-  print(name,[round(row[1],2) for row in rows.values()],flush=True)
-Path('registry.json').write_text(json.dumps(dict(titles=titles,banks=index),indent=2)+'\n')
-def cut(profile,k):
- a,d,*_=index[profile][k]
- return read('bank/'+profile+'.wav')[1][round(a*sr):round((a+d)*sr)]
-# Same order and length per voice block for blind comparisons.
-out=np.zeros(sr*48,dtype='<i2')
-for i,v in enumerate('ABCD'):
- for k,t in zip(titles,[0,1.08,2.57,3.82,5.19,6.44,7.7,9.65]):
-  a=round((i*12+t)*sr);y=cut(v+'-Arcade',k);out[a:a+len(y)]=y
-sp.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-b:a','128k','compare.mp3'],input=out.tobytes(),check=True)
-ab=[]
-for k in ['fight','ko','win','lose','vs','again','tung','bella']:
- for m in ['Arcade','Quake']:
-  ab.extend([cut('D-'+m,k),np.zeros(8000,dtype='<i2')])
-sp.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-b:a','128k','quake.mp3'],input=np.concatenate(ab).tobytes(),check=True)
+if __name__ == '__main__':
+ titles=dict(fight='FIGHT!',ko='KNOCKOUT!',win='YOU WIN!',lose='YOU LOSE!',vs='VERSUS!',again='REMATCH!',tung='Tung Tung Sahur',bella='Ballerina Cappuccina')
+ index={};Path('bank').mkdir(exist_ok=True)
+ for letter in 'ABCD':
+  for m in ['Original','Studio','Arcade','Arena','Quake']:
+   bank=[];total=0;rows={};name=letter+'-'+m
+   for k in titles:
+    x=trim(read(f'raw/{letter}-{k}.wav')[1])
+    y=normalize(master(x,m,letter,k))
+    rows[k]=[total/sr,len(y)/sr,round(meter.integrated_loudness(y),2),round(float(abs(y).max()),4)]
+    bank.extend([y,np.zeros(3600)]);total+=len(y)+3600
+   index[name]=rows
+   write('bank/'+name+'.wav',sr,(np.concatenate(bank)*32767).astype('<i2'))
+   print(name,[round(row[1],2) for row in rows.values()],flush=True)
+ Path('registry.json').write_text(json.dumps(dict(titles=titles,banks=index),indent=2)+'\n')
+ def cut(profile,k):
+  a,d,*_=index[profile][k]
+  return read('bank/'+profile+'.wav')[1][round(a*sr):round((a+d)*sr)]
+ # Same order and length per voice block for blind comparisons.
+ out=np.zeros(sr*48,dtype='<i2')
+ for i,v in enumerate('ABCD'):
+  for k,t in zip(titles,[0,1.08,2.57,3.82,5.19,6.44,7.7,9.65]):
+   a=round((i*12+t)*sr);y=cut(v+'-Arcade',k);out[a:a+len(y)]=y
+ sp.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-b:a','128k','compare.mp3'],input=out.tobytes(),check=True)
+ ab=[]
+ for k in ['fight','ko','win','lose','vs','again','tung','bella']:
+  for m in ['Arcade','Quake']:
+   ab.extend([cut('D-'+m,k),np.zeros(8000,dtype='<i2')])
+ sp.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-b:a','128k','quake.mp3'],input=np.concatenate(ab).tobytes(),check=True)

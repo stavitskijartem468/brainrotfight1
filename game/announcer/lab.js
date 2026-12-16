@@ -4,6 +4,10 @@ const $ = (id) => document.getElementById(id),
 const [registry, m] = await Promise.all(
   ['registry', 'match'].map((k) => fetch(k + '.json?v=quake').then((r) => r.json())),
 )
+const production = await fetch('../assets/audio/announcer.json').then(r => r.json())
+const names = ['capy', 'croc', 'tung', 'shark', 'bella', 'elephant', 'fish', 'patapim']
+registry.banks['D-Quake'] = production.cues
+Object.assign(registry.titles, production.titles)
 const voices = { A: 'Dark Power', B: 'Arcade Energy', C: 'Arena Champion', D: 'Brainrot Hybrid' }
 let voice = 'D',
   mix = 'Quake',
@@ -80,6 +84,7 @@ async function run(fn) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 async function series(keys, valid, compare = false) {
   for (const [i, k] of keys.entries()) {
+    if (!compare && !(k in registry.banks[manager.profile])) continue
     if (!valid()) return
     if (compare) {
       voice = 'ABCD'[i]
@@ -106,6 +111,8 @@ function loadVideo() {
 }
 const scenarios = {
   names: 'Имена',
+  picks: 'При выборе',
+  champions: 'Победители',
   intro: 'Интро',
   fight: 'Старт',
   ko: 'Нокаут',
@@ -115,7 +122,14 @@ const scenarios = {
   full: '▶ Полный бой',
 }
 async function scene(mode, valid) {
-  if (mode === 'names') return series(['tung', 'bella'], valid)
+  if (['names', 'picks', 'champions'].includes(mode)) {
+    voice = 'D'
+    mix = 'Quake'
+    await manager.prepare('D-Quake')
+    const prefix = { names: '', picks: 'pick_', champions: 'champ_' }[mode]
+    if (valid()) return series(names.map(name => prefix + name), valid)
+    return
+  }
   const [buffers] = await Promise.all([manager.loadMatch(), loadVideo()])
   if (!valid()) return
   if (mode === 'again') await series(['again'], valid)
@@ -166,7 +180,7 @@ function button(group, k, text, fn) {
   b.onclick = fn
   $(group).append(b)
 }
-const single = () => run(() => manager.play(key, true))
+const single = () => run(() => manager.play(key in registry.banks[manager.profile] ? key : 'fight', true))
 for (const [v, title] of Object.entries(voices))
   button('voices', v, '<b>' + v + '</b>' + title, () => {
     voice = v
@@ -179,16 +193,17 @@ for (const p of ['Original', 'Studio', 'Arcade', 'Arena', 'Quake'])
     display()
     single()
   })
-for (const [k, title] of Object.entries(registry.titles))
+for (const [k, title] of Object.entries(registry.titles).filter(([k]) => !k.includes('_')))
   button('lines', k, title, () => {
     key = k
+    if (k in production.titles) { voice = 'D'; mix = 'Quake' }
     display()
     single()
   })
 for (const [k, title] of Object.entries(scenarios))
   button('modes', k, title, () => run((valid) => scene(k, valid)))
 $('all').onclick = () => run((valid) => series(Object.keys(registry.titles), valid))
-$('compare').onclick = () => run((valid) => series(Array(4).fill(key), valid, true))
+$('compare').onclick = () => run((valid) => series(Array(4).fill(key in production.titles ? 'fight' : key), valid, true))
 $('stop').onclick = stop
 $('level').oninput = $('depth').oninput = levels
 $('copy').onclick = async () => {

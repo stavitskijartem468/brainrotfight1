@@ -12,6 +12,36 @@ window.arenaAudio = (() => {
     '8s2': ['Хлыст', 1.09, 0.92, 2.16],
   }
   const roster = {}
+  const fighterCues = ['capy', 'croc', 'tung', 'shark', 'bella', 'elephant', 'fish', 'patapim']
+  let announcerCues, announcerVoice
+  function announce(key, next) {
+    if (!announcerCues?.[key] || !enabled || paused || document.hidden || !levels.announcer || muted.has('Announcer')) return
+    const previous = announcerVoice
+    if (previous && !previous.finished) {
+      if (previous.cue === 'ko') {
+        if (key === 'win' || key === 'lose') previous.addEventListener('ended', () => {
+          if (announcerVoice === previous && phase === key) announce(key, next)
+        }, { once: true })
+        if (key !== 'fight' && key !== 'again') return
+      }
+      gain(previous.vol, 0, 0.004)
+      previous.stop(ctx.currentTime + 0.022)
+    }
+    const [offset, duration] = announcerCues[key]
+    const voice = node('announcer', 'announcer', 0.78, 0, 0)
+    if (!voice) return
+    announcerVoice = voice
+    voice.cue = key
+    if (next) voice.addEventListener('ended', () => {
+      if (announcerVoice === voice && phase === key) announce(next)
+    }, { once: true })
+    const t = ctx.currentTime
+    voice.start(t + (previous && !previous.finished ? 0.018 : 0), offset, duration)
+    duck.gain.cancelScheduledValues(t)
+    duck.gain.setTargetAtTime(0.63, t, 0.022)
+    duck.gain.setTargetAtTime(1, t + duration, 0.095)
+    api.listen?.({key, channel: 'announcer', layer: 'Announcer', offset, length: duration, level: 0.78, speed: 1, pan: 0, time: timeline})
+  }
   let pilotOnly = false
   const original = () => pilotOnly || api.original
   const releaseTimes = { '6s4': 0.18, '8s4': 0.28 }
@@ -128,6 +158,11 @@ window.arenaAudio = (() => {
               Object.assign(table, rows)
             })
             .catch((e) => console.warn('Character audio', e)),
+          ...(!lab ? [Promise.all([fetch('audio/announcer.json').then(r => r.json()), load('announcer.wav')])
+            .then(([registry, pcm]) => {
+              buffers.announcer = pcm
+              announcerCues = registry.cues
+            }).catch(error => console.warn('Announcer audio', error))] : []),
           Promise.all(loopNames.map(async (k) => (buffers[k] = await load(k + '.ogg')))),
           Promise.all([fetch('audio/roster.json').then((r) => r.json()), load('roster.wav')])
             .then(([rows, pcm]) => {
@@ -154,18 +189,20 @@ window.arenaAudio = (() => {
     s.vol.disconnect()
     s.pan.disconnect()
   }
-  function stop() {
+  function stop(keepKnockout = false) {
     if (duck) {
       duck.gain.cancelScheduledValues(ctx.currentTime)
       gain(duck, 1)
     }
     for (const s of sources) {
+      if (keepKnockout && s === announcerVoice && s.cue === 'ko') continue
       s.retired = true
       s.priority = 5
       gain(s.vol, 0, 0.008)
       s.stop(ctx.currentTime + 0.045)
     }
     for (const k in loops) delete loops[k]
+    if (!keepKnockout) announcerVoice = null
     steps = []
     characters.reset()
     seen = new WeakMap()
@@ -208,6 +245,10 @@ window.arenaAudio = (() => {
     cursor = key,
     pick,
   ) {
+    if (channel === 'announcer' && announcerCues) {
+      announce(({victory: 'win', defeat: 'lose'})[key] ?? key)
+      return
+    }
     if (lab && api.solo && api.solo !== layer) return
     if (!enabled || muted.has(layer) || !table?.[key] || paused || document.hidden) return
     // Recovery cues must not advance the approved attacks' sample rotation.
@@ -266,9 +307,9 @@ window.arenaAudio = (() => {
       s.start(t)
     }
   }
-  function scene(name) {
-    if (name === phase && name === 'menu') return
-    stop()
+  function scene(name, winner) {
+    if (name === phase && name === 'menu' && !announcerVoice) return
+    stop(name === 'win' || name === 'lose')
     timeline = 0
     phase = name
     introBeat = 0
@@ -282,17 +323,19 @@ window.arenaAudio = (() => {
     }
     if (name === 'win' || name === 'lose') {
       play(name, 'Music', 0.38, 0, 1, 'music')
-      play(name === 'win' ? 'victory' : 'defeat', 'Announcer', 0.6, 0, 1, 'announcer', 0)
+      if (announcerCues) announce(name, fighterCues[winner] ? 'champ_' + fighterCues[winner] : undefined)
+      else play(name === 'win' ? 'victory' : 'defeat', 'Announcer', 0.6, 0, 1, 'announcer', 0)
       if (!original() && buffers.identity) characters.present(id, name, 0)
       else play('vox' + id, 'Voice', 0.22, 0, name === 'win' ? 1.18 : 0.78, 'voice')
     }
   }
   function intro(t, a, b) {
-    while (introBeat < 3 && t >= [0, 2, 4.16][introBeat]) {
+    while (introBeat < 3 && t >= [0, 2, announcerCues ? 4 : 4.16][introBeat]) {
       const beat = introBeat++,
         i = beat ? b : a
       play(beat === 2 ? 'vs' : 'air', 'Interface', 0.31, beat === 2 ? 0 : beat ? 0.42 : -0.42, 1.25, 'ui')
-      if (beat < 2 && !original() && buffers.identity) characters.present(i, 'intro', beat ? 0.32 : -0.32)
+      if (announcerCues) announce(beat === 2 ? 'vs' : fighterCues[i])
+      else if (beat < 2 && !original() && buffers.identity) characters.present(i, 'intro', beat ? 0.32 : -0.32)
       else if (beat < 2) play('vox' + i, 'Voice', 0.31, beat ? 0.32 : -0.32, 1, 'voice')
     }
   }
@@ -565,6 +608,8 @@ window.arenaAudio = (() => {
   }
   const api = {
     characters,
+    announce,
+    confirmFighter: i => announce('pick_' + fighterCues[i]),
     original: false,
     monitor(channel, on) {
       if (ctx) gain(bus[channel], on && enabled ? levels[channel] / 100 : 0)

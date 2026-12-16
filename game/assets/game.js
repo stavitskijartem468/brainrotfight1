@@ -84,6 +84,7 @@ function choose(){
  cameraMenu();renderUpdate();window.ArenaUpdates?.check();
 }
 function pickFighter(versus){
+ window.arenaAudio?.announce('select');
  if(window.arcade)return arcade.picker(versus);
  menuScreen('Выберите бойца');
  names.forEach((name,i)=>{menuButton(name,()=>versus?startDuel(i):start(i)).dataset.id=i;});

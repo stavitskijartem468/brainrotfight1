@@ -68,6 +68,7 @@ window.enterArena = async (human, cpu, versus) => {
     })
   const pair = [ids[human], ids[cpu]]
   try {
+    await window.arenaAudio?.unlock()
     for (const key of pair) {
       await prepare(key)
       progress.value++
@@ -100,7 +101,7 @@ window.cancelTouches = () => {
     if (target.hasPointerCapture(id)) target.releasePointerCapture(id)
 }
 window.postBattle = async (result) => {
-  window.arenaAudio?.scene(result.win?'win':'lose')
+  window.arenaAudio?.scene(result.win?'win':'lose', result.win ? result.human : result.cpu)
   match = result
   cancelTouches()
   const key = ids[result.human]

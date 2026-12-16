@@ -1,5 +1,6 @@
 // All times below are animation seconds. Only the damage hook can emit Impact.
 window.arenaAudio = (() => {
+  const announcerLab = document.currentScript?.hasAttribute("data-announcer-lab")
   const pilots = {
     '1s3': ['Комета', 0.87, 0.98, 1.42],
     '2s3': ['Тяжёлая ракета', 0.74, 1.05, 1],
@@ -106,6 +107,10 @@ window.arenaAudio = (() => {
     duck = ctx.createGain()
     duck.connect(bus.music)
     focus()
+    if (announcerLab) {
+      api.preview = { ctx, bus }
+      return (ready = Promise.resolve())
+    }
     const decoder = window.OfflineAudioContext ? new OfflineAudioContext(1, 1, 24000) : ctx
     const load = async (file) => {
       const r = await fetch('audio/' + file)

@@ -1,0 +1,26 @@
+{
+  "A": {
+    "name": "Dark Combat",
+    "bpm": 128,
+    "bars": 28,
+    "frames": 2520000
+  },
+  "B": {
+    "name": "Arcade Rush",
+    "bpm": 150,
+    "bars": 32,
+    "frames": 2457600
+  },
+  "C": {
+    "name": "Tribal Power",
+    "bpm": 138,
+    "bars": 28,
+    "frames": 2337391
+  },
+  "D": {
+    "name": "Brainrot Fusion",
+    "bpm": 144,
+    "bars": 32,
+    "frames": 2560000
+  }
+}

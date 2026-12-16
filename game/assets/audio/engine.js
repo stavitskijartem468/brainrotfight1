@@ -39,7 +39,7 @@ window.arenaAudio = (() => {
     const t = ctx.currentTime
     voice.start(t + (previous && !previous.finished ? 0.018 : 0), offset, duration)
     duck.gain.cancelScheduledValues(t)
-    duck.gain.setTargetAtTime(0.63, t, 0.022)
+    duck.gain.setTargetAtTime(api.score ? (monitorMuted.has('announcer') ? 1 : 10 ** (-api.score.db/20)) : 0.63, t, 0.022)
     duck.gain.setTargetAtTime(1, t + duration, 0.095)
     api.listen?.({key, channel: 'announcer', layer: 'Announcer', offset, length: duration, level: 0.78, speed: 1, pan: 0, time: timeline})
   }
@@ -149,6 +149,11 @@ window.arenaAudio = (() => {
       const r = await fetch('audio/' + file)
       if (!r.ok) throw Error(file)
       return decoder.decodeAudioData(await r.arrayBuffer())
+    }
+    if (lab && query.has('soundLab') && query.has('musicLab')) {
+      api.score = {ctx, decoder, duck, db:4, moves:true, effects:true,
+        volume: v => gain(bus.music, v / 100),
+      }
     }
     if (!lab || query.has('soundLab')) {
       api.soundscape = createSoundscape(ctx, bus.arena, load, buffers)
@@ -262,6 +267,10 @@ window.arenaAudio = (() => {
       announce(({victory: 'win', defeat: 'lose'})[key] ?? key)
       return
     }
+    if (api.score && channel === 'sfx') {
+      const movement = ['Footsteps','Body Impact','Body Movement','Surface','Character Loop','Ground'].includes(layer)
+      if (!(movement ? api.score.moves : api.score.effects)) return
+    }
     if (lab && api.solo && api.solo !== layer) return
     if (!enabled || muted.has(layer) || !table?.[key] || paused || document.hidden) return
     // Recovery cues must not advance the approved attacks' sample rotation.
@@ -281,7 +290,7 @@ window.arenaAudio = (() => {
       s.loopEnd = offset + length
       s.start(0, offset)
     } else s.start(0, offset, length)
-    if (channel === 'announcer' || (layer === 'Impact' && (level > 0.36 || code === '1s3'))) {
+    if (!api.score && (channel === 'announcer' || (layer === 'Impact' && (level > 0.36 || code === '1s3')))) {
       const t = ctx.currentTime
       duck.gain.cancelScheduledValues(t)
       duck.gain.setTargetAtTime(0.42, t, 0.018)
@@ -317,6 +326,7 @@ window.arenaAudio = (() => {
     else api.soundscape.stop()
   }
   function startLoops() {
+    if (api.score) return
     if (!buffers.fire || loopNames.some((k) => !buffers[k]) || loops.pulse || !enabled) return
     const t = ctx.currentTime + 0.025
     for (const [i, k] of loopNames.entries()) {
@@ -333,6 +343,7 @@ window.arenaAudio = (() => {
     stop(name === 'win' || name === 'lose')
     timeline = 0
     phase = name
+    api.score?.scene?.(name)
     syncArena()
     introBeat = 0
     if (paused) {
@@ -538,6 +549,7 @@ window.arenaAudio = (() => {
   function tick() {
     if (!enabled || !ctx || phase !== 'battle' || paused || document.hidden) return
     const t = ctx.currentTime
+    api.score?.health?.(Math.min(hp, duel?.health[id] ?? 100))
     api.soundscape?.update(cx, last / 1000)
     if (!original())
       for (const s of sources) {

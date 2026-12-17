@@ -71,18 +71,53 @@ function contactSamples(mesh){
  return [...extremes];
 }
 const contactPoint=new THREE.Vector3();
-function posedBodyBounds(actor){
- const box=new THREE.Box3();
- actor.root.updateMatrixWorld(true);
+// Fixed GLB hierarchy. The sampled positions, skin weights and bind data are
+// immutable in these rigs. Keep returned bounds independent for projecting callers.
+function prepareContacts(actor){
+ const entries=[];
  actor.root.traverse(mesh=>{
   if(!mesh.isMesh||((actor===actors[6]||actor===actors[7])&&!mesh.isSkinnedMesh)||(actor===actors[5]&&mesh.name!=='CactusElephant')||['Club','BatArm','FreeArm'].includes(mesh.name))return;
   const samples=mesh.userData.contactSamples??=contactSamples(mesh);
-  for(const i of samples){
-   contactPoint.fromBufferAttribute(mesh.geometry.attributes.position,i);
-   if(mesh.isSkinnedMesh)mesh.applyBoneTransform(i,contactPoint);
-   box.expandByPoint(contactPoint.applyMatrix4(mesh.matrixWorld));
+  const matrices=[mesh.matrixWorld];
+  if(mesh.isSkinnedMesh){
+   matrices.push(mesh.bindMatrix,mesh.bindMatrixInverse);
+   for(const bone of mesh.skeleton.bones)matrices.push(bone.matrixWorld);
+   matrices.push(...mesh.skeleton.boneInverses);
   }
+  entries.push({mesh,samples,matrices,previous:matrices.map(()=>new THREE.Matrix4()),
+   box:new THREE.Box3(),valid:false});
  });
+ return actor.contacts=entries;
+}
+function posedBodyBounds(actor){
+ const d=online?.perf,t=d?performance.now():0;
+ const box=new THREE.Box3();
+ actor.root.updateMatrixWorld(true);
+ for(const entry of actor.contacts??prepareContacts(actor)){
+  const {mesh,samples,matrices,previous}=entry;
+  const attrs=mesh.geometry.attributes;
+  let same=entry.valid&&entry.position===attrs.position.version&&
+   entry.indices===attrs.skinIndex?.version&&entry.weights===attrs.skinWeight?.version;
+  for(let j=0;j<matrices.length;j++){
+   if(!previous[j].equals(matrices[j])){
+    same=false;
+    previous[j].copy(matrices[j]);
+   }
+  }
+  if(!same){
+   entry.box.makeEmpty();
+   for(const i of samples){
+    contactPoint.fromBufferAttribute(attrs.position,i);
+    if(mesh.isSkinnedMesh)mesh.applyBoneTransform(i,contactPoint);
+    entry.box.expandByPoint(contactPoint.applyMatrix4(mesh.matrixWorld));
+   }
+   entry.valid=true;entry.position=attrs.position.version;
+   entry.indices=attrs.skinIndex?.version;entry.weights=attrs.skinWeight?.version;
+   if(d)d.vertices+=samples.length;
+  }else if(d)d.hits++;
+  box.union(entry.box);
+ }
+ if(d){d.tickBounds++;d.bounds++;d.collision+=performance.now()-t}
  return box;
 }
 function resolvePosedContact(){
@@ -197,7 +232,9 @@ function alignArenaPose(v,i,state){
  }
 }
 function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
- if(actors.filter(Boolean).length!==names.length)return;
+ if(actors.length!==names.length)return;
+ const d=online?.perf,t=d?performance.now():0;
+ const before=d?.collision;
  if(renderer3.domElement.width!==w||renderer3.domElement.height!==h)renderer3.setSize(w,h,false);
  applyCameraProjection(w,h,floor);
  actors.forEach((v,i)=>{
@@ -272,11 +309,23 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(active&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
  applyAttackPose(dt);
  if(duel&&active)asOpponent(()=>applyAttackPose(dt));
+ if(d)d.animation+=performance.now()-t-(d.collision-before);
+ if(online&&!online.paint){
+  if(performance.now()<online.budgetEnd)return;
+  online.paint=true;
+  drawRooftop(w,h,floor);
+ }
+ const renderStart=d?performance.now():0;
  const weight=cameraRig.current?.foreground??0;
  const foreground=weight?actors[weight>0?id:opponentId()].root:null;
  const depth=foreground?.position.z;
  if(foreground)foreground.position.z+=.52*Math.abs(weight);
- if(!online||online.paint){drawWithRecovery();if(online)online.paint=false;}
+ d?.gpuStart();
+ try{drawWithRecovery()}finally{d?.gpuEnd()}
+ if(d){
+  d.render+=performance.now()-renderStart;d.painted=true;
+  d.draws=renderer3.info.render.calls;d.triangles=renderer3.info.render.triangles;
+ }
  if(foreground){foreground.position.z=depth;foreground.updateMatrixWorld(true);}
 }
 function applyAttackPose(dt){

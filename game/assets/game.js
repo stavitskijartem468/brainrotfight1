@@ -63,6 +63,7 @@ function renderUpdate(){
  menu.append(button);
 }
 function menuScreen(title){
+ ratingCleanup?.();
  menu.style.display='grid';
  menu.innerHTML='<small>BRAINROT ARENA / 116</small>';
  const h=document.createElement('h1');h.textContent=title;menu.append(h);
@@ -82,6 +83,7 @@ function choose(){
 function pickFighter(versus){
  menuScreen('Выберите бойца');
  names.forEach((name,i)=>{menuButton(name,()=>versus==='pvp'?joinOnline(i):versus?startDuel(i):start(i)).dataset.id=i;});
+ if(versus==='pvp')diagnosticsButton();
  menuButton('Назад',choose);
 }
 function bars(){
@@ -360,13 +362,24 @@ function drawRooftop(w,h,floor){
  const top=Math.max(h-height,Math.min(0,floor-615*zoom));
  g.drawImage(roofPlate,left,top,width,height);
 }
+// Own one pending animation callback, including on reconnect.
+let pendingFrame=null, runningFrame=false;
+function scheduleFrame(){
+ if(pendingFrame!==null)return;
+ pendingFrame=requestAnimationFrame(runFrame);
+}
+function runFrame(now){
+ pendingFrame=null;runningFrame=true;
+ try{frame(now)}finally{runningFrame=false}
+}
 function frame(now,network=false){
  if(!network&&online?.seat>=0){
-  online.paint=true;
-  requestAnimationFrame(frame);return;
+  if(active&&online.size)drainTicks(online,now);
+  else if(online.ending)closeOnline(online.ending);
+  scheduleFrame();return;
  }
  let dt=network?1/30:Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=network?online.tick:now;
-if(!active){requestAnimationFrame(frame);return;}
+if(!active){if(!network)scheduleFrame();return;}
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
 let rise=0;
@@ -418,13 +431,19 @@ if(separation>maxFightDistance){
  enemy-=direction*excess*(1-playerShare);
 }
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
-drawRooftop(w,h,floor);
+const diag=online?.perf;
+if(network&&!online.paint&&performance.now()>=online.budgetEnd)online.paint=true;
+const paint=!network||online.paint;
+const roofStart=diag?performance.now():0;
+if(paint)drawRooftop(w,h,floor);
+if(diag)diag.render+=performance.now()-roofStart;
 drawModels(w,h,floor,dt,rise,rotorDt);
-effects(g,screen,floor,active?dt:0);
-if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt));
-if(!network)requestAnimationFrame(frame)}
+const show=!network||online.paint;
+effects(g,screen,floor,active?dt:0,show);
+if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt,show));
+if(!network)scheduleFrame()}
 menu.textContent='Загрузка бойцов…';
-loaded.then(()=>{choose();requestAnimationFrame(frame)}).catch(e=>{menu.textContent='Ошибка загрузки бойцов: '+e.message;});
+loaded.then(()=>{choose();scheduleFrame()}).catch(e=>{menu.textContent='Ошибка загрузки бойцов: '+e.message;});
 const surrender=document.createElement('button');
 surrender.textContent='Сдаться';
 surrender.style.cssText='position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#26353c;color:#eedbc1;font-size:12px;padding:7px 12px';

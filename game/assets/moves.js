@@ -418,9 +418,9 @@ const sparkCanvas=document.createElement('canvas');
 Object.assign(sparkCanvas.style,{position:'absolute',inset:'0',pointerEvents:'none'});
 document.body.insertBefore(sparkCanvas,document.querySelector('header'));
 const sparks=sparkCanvas.getContext('2d');
-function effects(background,screen,floor,dt){
+function effects(background,screen,floor,dt,paint=true){
  // Keep rockets already in flight on the original path if their cast stops.
- if(id===1&&dt>0){
+ if(id===1&&dt>0&&missiles.length){
   const casts=new Set(missiles.map(shot=>shot.castSource));
   for(const cast of casts){
    if(!cast?.controller||cast.rocketTick===last)continue;
@@ -430,14 +430,15 @@ function effects(background,screen,floor,dt){
   }
  }
  let g=background;
- if(sparkCanvas.width!==canvas.width||sparkCanvas.height!==canvas.height){
+ if(paint&&(sparkCanvas.width!==canvas.width||sparkCanvas.height!==canvas.height)){
   sparkCanvas.width=canvas.width;sparkCanvas.height=canvas.height;
  }
- if(!duel||id===duel.human)sparks.clearRect(0,0,sparkCanvas.width,sparkCanvas.height);
+ if(paint&&(!duel||id===duel.human))sparks.clearRect(0,0,sparkCanvas.width,sparkCanvas.height);
  function project(y,z=0){return floor-scale*(y*Math.cos(cameraPitch)-z*Math.sin(cameraPitch));}
  function nut(s){g.save();g.translate(screen(s.x),project(s.y,s.z));g.rotate(s.spin||0);if(coconutImage.naturalWidth)g.drawImage(coconutImage,-scale*.14,-scale*.14,scale*.28,scale*.28);g.restore();}
  const pose=action?.pose;
  function drawBall(p){g.fillStyle='#fffcf2';g.beginPath();g.arc(screen(p.x),project(p.y),scale*.075,0,7);g.fill();g.strokeStyle='#b84843';g.beginPath();g.arc(screen(p.x)-scale*.055,project(p.y),scale*.066,-1,1);g.stroke();}
+ if(paint){
  if(pose?.ball)drawBall(pose.ball);
  if(pose?.wake){for(const line of roll.rollWake({rolling:true,x,facing:action.dir},action.t)){g.strokeStyle='#d7bd8877';g.beginPath();for(const point of line)g.lineTo(screen(point.x),project(point.height));g.stroke();}}
  if(pose?.glow){const ax=screen(x),ay=project((pose.height||0)+.46);g.save();g.translate(ax,ay);g.scale(action.dir,1);const glow=g.createRadialGradient(0,0,0,0,0,scale*.85);glow.addColorStop(0,'#ffec93');glow.addColorStop(.4,'#ff802bd0');glow.addColorStop(1,'#ff481000');g.fillStyle=glow;g.globalAlpha=pose.glow;g.beginPath();g.ellipse(-scale*.25,0,scale*.84,scale*.36,0,0,7);g.fill();g.restore();}
@@ -453,7 +454,8 @@ function effects(background,screen,floor,dt){
    for(let j=0;j<3;j++){g.beginPath();const phase=action.t*28+j*2;g.ellipse(0,-j*scale*.075,scale*(.64-j*.07),scale*.11,0,phase,phase+2.6);g.stroke();}g.restore();
  }
  if(pose?.coconut)nut(pose.coconut);
- for(const m of missiles.slice()){
+ }
+ for(const m of missiles){
   arenaLens.projectile=m.castSource;
   g=m.passed?sparks:background;
   if(m.butterfly){
@@ -464,7 +466,7 @@ function effects(background,screen,floor,dt){
     bursts.push({x:m.x,y:m.y,z:0,spark:true,age:0});damage(ballerinaSpecials[2].damage,'weak',true,2);m.life=0;
    }
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);
-   else if(butterflyImage.naturalWidth)for(let i=0;i<12;i++){
+   else if(paint&&butterflyImage.naturalWidth)for(let i=0;i<12;i++){
     const phase=m.age*11+i*2.4;
     g.drawImage(butterflyImage,screen(m.x+.08*Math.cos(phase)),project(m.y+.08*Math.sin(phase)),scale*.08,scale*.08);
    }
@@ -480,11 +482,11 @@ function effects(background,screen,floor,dt){
     m.life=0;
    }
    if(m.life<=0)missiles=missiles.filter(v=>v!==m);
-   else if(m.bubble){
+   else if(paint&&m.bubble){
     g.strokeStyle='#a8edff';g.fillStyle='#78cff45c';g.beginPath();
     g.arc(screen(m.x),project(m.y),scale*.087*fishBearScale,0,2*Math.PI);g.fill();g.stroke();
    }
-   else if(m.thorn){g.fillStyle='#cee28b';g.beginPath();g.ellipse(screen(m.x),project(m.y),scale*.055,scale*.025,0,0,2*Math.PI);g.fill();}
+   else if(paint&&m.thorn){g.fillStyle='#cee28b';g.beginPath();g.ellipse(screen(m.x),project(m.y),scale*.055,scale*.025,0,0,2*Math.PI);g.fill();}
    continue;
   }
   if(m.baseball){
@@ -493,14 +495,15 @@ function effects(background,screen,floor,dt){
    const crossed=Math.max(old,m.x)>=box.min.x&&Math.min(old,m.x)<=box.max.x;
    const pressed=drawDodgedProjectile(m,crossed);
    if(crossed&&!m.passed){m.passed=true;if(!pressed){bursts.push({x:THREE.MathUtils.clamp(m.x,box.min.x,box.max.x),y:m.y,age:0,spark:true});registerImpact(null,0,8,'weak');m.life=0;}}
-   if(m.life<=0)missiles=missiles.filter(v=>v!==m);else drawBall(m);continue;
+   if(m.life<=0)missiles=missiles.filter(v=>v!==m);else if(paint)drawBall(m);continue;
   }
   if(m.coconut){const old=m.x;m.x+=m.dir*9*Math.min(dt,m.life);m.spin+=18*dt;m.life-=dt;
    const box=posedBodyBounds(actors[opponentId()]);
    const crossed=Math.max(old,m.x)+.14>=box.min.x&&Math.min(old,m.x)-.14<=box.max.x;
    const pressed=drawDodgedProjectile(m,crossed);
    if(crossed&&!m.passed){m.passed=true;if(!pressed){if(opponentId()===1)bursts.push({capyMark:3,dir:m.dir,age:0,spark:true,delay:Math.max(0,13/24-(action?.t??1)),duration:5/24});registerImpact(null,3,8,'weak');m.life=0;}}
-   if(m.life<=0)missiles=missiles.filter(v=>v!==m);else nut(m);continue;}
+   if(m.life<=0)missiles=missiles.filter(v=>v!==m);else if(paint)nut(m);continue;}
+  if(!paint)continue;
   g.save();g.translate(screen(m.x),project(m.y,m.z));g.rotate(m.angle||0);g.scale(m.dir,1);
   const l=m.length*scale;g.fillStyle='#777b60';g.beginPath();g.moveTo(-l*.5,-l*.09);g.lineTo(l*.28,-l*.09);g.lineTo(l*.54,0);g.lineTo(l*.28,l*.09);g.lineTo(-l*.5,l*.09);g.fill();
   g.fillStyle='#414b43';g.fillRect(-l*.46,-l*.17,l*.14,l*.34);
@@ -526,6 +529,7 @@ function effects(background,screen,floor,dt){
   }
   if(b.delay>0){b.delay-=dt;if(b.delay>0)continue;}
   const lifetime=b.duration??(b.strong?.21:b.spark?.14:.20);
+  if(!paint){b.age+=dt;continue;}
   const fade=Math.max(0,1-b.age/lifetime);
   const px=screen(b.x),py=project(b.y,b.z);
   b.age+=dt;
@@ -547,5 +551,5 @@ function effects(background,screen,floor,dt){
   }else g.arc(px,py,scale*(.10+b.age*1.5),0,7);
   g.fill();
  }
- bursts=bursts.filter(b=>b.age<(b.duration??(b.strong?.21:b.spark?.14:.20)));
+ if(bursts.length)bursts=bursts.filter(b=>b.age<(b.duration??(b.strong?.21:b.spark?.14:.20)));
 }

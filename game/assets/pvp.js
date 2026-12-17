@@ -6,6 +6,7 @@ function closeOnline(message){
  clearTimeout(session.timer);
  session.ws.onopen=session.ws.onmessage=session.ws.onclose=null;
  session.perf?.close();
+ if(session.seat>=0)saveNetReport(session);
  session.queue.length=0;
  online=null;
  session.ws.close();
@@ -187,6 +188,7 @@ function ratingMenu(daily){
 let diagnosticsEnabled=false;
 try{diagnosticsEnabled=localStorage.pvpPerf==='1'}catch{}
 function diagnosticsButton(){
+ netcodeButtons();
  const button=menuButton('',()=>{
   diagnosticsEnabled=!diagnosticsEnabled;
   try{localStorage.pvpPerf=diagnosticsEnabled?'1':'0'}catch{}
@@ -202,6 +204,7 @@ function validControl(c){
 // Fixed 30 Hz input stream. Only the existing animation frame pump consumes it.
 const queueLimit=256;
 function prepareQueue(s){
+ if(bufferedPvP)s.clock=new PlaybackClock();
  s.queue=new Array(queueLimit);
  s.arrived=new Float64Array(queueLimit);
  s.head=s.size=s.received=s.peak=s.caught=s.duplicates=s.gaps=0;
@@ -217,18 +220,21 @@ function queueTick(s,packet,now){
  }
  const i=(s.head+s.size)%queueLimit;
  s.queue[i]=packet;s.arrived[i]=now;
+ s.clock?.receive(now);
  s.received++;s.size++;
  if(s.size>s.peak)s.peak=s.size;
 }
 function drainTicks(s,now){
  const begin=performance.now(),d=s.perf;
- const limit=Math.min(s.size,6);
+ const limit=s.clock&&!s.ending?s.clock.due(begin,s.size,action||duel?.attack):Math.min(s.size,6);
+ if(!limit)return;
  if(d)d.begin(begin);
  for(let i=0;i<limit&&active&&online===s;i++){
   const packet=s.queue[s.head];
   s.queue[s.head]=undefined;
   s.head=(s.head+1)%queueLimit;s.size--;
   s.inputs[0]=packet[2];s.inputs[1]=packet[3];s.tick++;
+  if(s.clock)s.clock.deadline+=stepMs;
   if(i)s.caught++;
   // Decide after pose evaluation too, so expensive steps can paint immediately.
   s.paint=i+1===limit||!!s.mustPaint;
@@ -315,6 +321,7 @@ function monitorPvP(s){
    if(t>=refresh){
     refresh=t+500;
     const m=this.snapshot();
+    if(s.clock)Object.assign(m,{jitter_ms:s.clock.jitter,buffer:s.clock.buffer,underruns:s.clock.starved});
     panel.textContent=Object.entries(m).filter(([k])=>k!=='actions').map(([k,v],i)=>
      k+' '+(v==null?'N/A':+v.toFixed(2))+(i%3===2?'\n':'  ')).join('');
    }
@@ -331,4 +338,84 @@ function monitorPvP(s){
  }
  window.pvpReport={snapshot:()=>d.snapshot(),stalls};
  return d;
+}
+
+// Appended to pvp.js by integrate.py. Protocol and control encoding stay host-owned.
+const stepMs = 1000 / 30;
+let bufferedPvP = false;
+let lastPvPText = '';
+try {
+  bufferedPvP = localStorage.pvpBuffered === '1';
+  lastPvPText = localStorage.lastPvPText || '';
+} catch {}
+
+class PlaybackClock {
+  constructor() {
+    this.deadline = null;
+    this.buffer = 1;
+    this.jitter = 0;
+    this.starved = 0;
+    this.waiting = false;
+    this.lastChange = 0;
+  }
+  receive(t) {
+    if (this.deadline === null) {
+      this.deadline = t + stepMs;
+      this.lastChange = t;
+    } else {
+      this.jitter += (Math.abs(t - this.arrival - stepMs) - this.jitter) / 16;
+    }
+    this.arrival = t;
+  }
+  due(t, size, busy) {
+    if (this.deadline === null) return 0;
+    if (!busy && t - this.lastChange >= 2000) {
+      const target = this.jitter > 25 ? 3 : this.jitter > 10 ? 2 : 1;
+      const delta = Math.sign(target - this.buffer);
+      this.buffer += delta;
+      this.deadline += delta * stepMs;
+      this.lastChange = t;
+    }
+    const steps = Math.max(0, 1 + Math.floor((t - this.deadline) / stepMs));
+    if (!size && steps && !this.waiting) {
+      this.starved++;
+      this.waiting = true;
+    }
+    if (size) this.waiting = false;
+    return Math.min(size, steps, 6);
+  }
+}
+function netcodeButtons(){
+  const mode = menuButton('', () => {
+    bufferedPvP = !bufferedPvP;
+    try { localStorage.pvpBuffered = bufferedPvP ? '1' : '0' } catch {}
+    label();
+  });
+  function label(){ mode.textContent = bufferedPvP ? 'WebSocket 2.0 · буфер' : 'Legacy PvP' }
+  label();
+  if (lastPvPText) menuButton('Отчёт PvP', async () => {
+    try {
+      await navigator.clipboard.writeText(lastPvPText);
+      mode.textContent = 'Отчёт скопирован';
+      setTimeout(label, 1400);
+    } catch {
+      const field = document.createElement('textarea');
+      field.readOnly = true;
+      field.value = lastPvPText;
+      menu.append(field);
+      field.focus();
+      field.select();
+    }
+  });
+}
+function saveNetReport(s) {
+  const clock = s.clock;
+  const report = {
+    mode: clock ? 'buffered-ws' : 'legacy',
+    seat: s.seat, received: s.received, processed: s.tick, peak: s.peak,
+    jitter_ms: clock?.jitter, buffer_ticks: clock?.buffer, underruns: clock?.starved,
+    diagnostics: s.perf ? window.pvpReport : null
+  };
+  lastPvPText = JSON.stringify(report, (_,v) => typeof v==='number' ? +v.toFixed(3) : v);
+  try { localStorage.lastPvPText = lastPvPText } catch {}
 }

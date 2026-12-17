@@ -374,7 +374,7 @@ function runFrame(now){
 }
 function frame(now,network=false){
  if(!network&&online?.seat>=0){
-  if(active&&online.size)drainTicks(online,now);
+  if(active&&(online.size||online.clock&&!online.ending))drainTicks(online,now);
   else if(online.ending)closeOnline(online.ending);
   scheduleFrame();return;
  }

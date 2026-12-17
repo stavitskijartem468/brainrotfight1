@@ -4,6 +4,7 @@ function closeOnline(message){
  const session=online;
  if(!session)return;
  clearTimeout(session.timer);
+ disposeLoading(session);
  session.ws.onopen=session.ws.onmessage=session.ws.onclose=null;
  session.perf?.close();
  if(session.seat>=0)saveNetReport(session);
@@ -16,28 +17,8 @@ function closeOnline(message){
  menuButton('Ещё бой',()=>pickFighter('pvp'));
  menuButton('В меню',choose);
 }
-// The opponent is unknown until start. Spread the one-time silhouette scans
-// over separate tasks before matchmaking, not over the first combat frames.
-let preparing=null,compiled=false;
-async function joinOnline(fighter){
- if(online||preparing)return;
- const token=preparing={};
- menuScreen('Подготовка бойцов…');
- menuButton('Отмена',()=>{preparing=null;choose()});
- try{
-  for(const actor of actors){
-   if(actor.contacts)continue;
-   await new Promise(resolve=>setTimeout(resolve,0));
-   if(preparing!==token)return;
-   prepareContacts(actor);
-  }
-  if(!compiled&&renderer3.compileAsync){
-   await renderer3.compileAsync(scene3,camera3);
-   compiled=true;
-  }
- }catch(error){console.warn('PvP warmup',error)}
- if(preparing!==token)return;
- preparing=null;
+function joinOnline(fighter){
+ if(online||loadingSession)return;
  menuScreen('Подключение…');
  const ws=new WebSocket('wss://brainrot-arena.oldpizzeria.ru/pvp');
  const s=online={ws,fighter,seat:-1,tick:0,controls:[{},{}],axis:'',up:false};
@@ -48,7 +29,7 @@ async function joinOnline(fighter){
   if(online!==s)return;
   const token=ratingToken();
   s.rated=!!token;
-  ws.send(JSON.stringify(token?['join',114,fighter,token]:['join',113,fighter]));
+  ws.send(JSON.stringify(token?['join',117,fighter,token]:['join',117,fighter]));
  };
  ws.onclose=()=>{
   clearTimeout(timer);
@@ -63,21 +44,20 @@ async function joinOnline(fighter){
   if(!Array.isArray(packet))return closeOnline('Ошибка данных');
   const [type,n,a,b]=packet;
   if(type==='waiting')menu.querySelector('h1').textContent='Ищем другого бойца…';
-  if(type==='start'){
+  if(type==='match_found'&&s.seat<0){
    clearTimeout(timer);
-   if(s.seat>=0||!(n===0||n===1)||!Number.isInteger(a)||!Number.isInteger(b)||
-      !actors[a]||!actors[b]||a===b)return closeOnline('Ошибка старта');
-   s.seat=n;
-   if(new URLSearchParams(location.search).get('pvpPerf')==='1'||diagnosticsEnabled)s.perf=monitorPvP(s);
-   for(const i of [a,b]){
-    const v=actors[i];
-    v.anim?.stop();v.name=null;v.stepPhase=0;
-   }
-   startDuel(a,b);
-   inputStatus.textContent='Вы — '+names[fighter]+(n?' · справа':' · слева');
+   const [,room,seat,left,right,warn,limit]=packet;
+   if(!room||![0,1].includes(seat)||![left,right].every(i=>Number.isInteger(i)&&fighterFiles[i])||
+      left===right||[left,right][seat]!==fighter)return closeOnline('Ошибка старта');
+   Object.assign(s,{room,seat,warn,limit,pair:[left,right]});
+   prepareMatch(s);
+   return;
   }
+  if(s.room&&n===s.room)return loadingMessage(s,type,a,b,t);
   if(type==='end')return terminateAfterTicks(s,n==='win'?'Победа':n==='loss'?'Поражение':n==='draw'?'Ничья':n==='finished'?'Бой завершён':'Бой прерван');
-  if(type!=='tick'||!active)return;
+  if(type!=='tick')return;
+  if(s.phase==='armed'&&n===0)beginMatch(s);
+  if(!active||s.phase!=='fight')return;
   if(s.seat<0||!validControl(a)||!validControl(b))return closeOnline('Ошибка команды');
   queueTick(s,packet,t);
   if(s.perf){s.perf.packet(t);s.perf.network=performance.now()-t}
@@ -85,7 +65,7 @@ async function joinOnline(fighter){
 }
 function sendControl(horizontal,down,up,attack=-1){
  const s=online;
- if(!s||s.seat<0||s.ws.readyState!==1)return;
+ if(!s||s.phase!=='fight'||s.seat<0||s.ws.readyState!==1)return;
  const axis=horizontal*2+(+down);
  const jump=up&&!s.up;
  s.up=up;
@@ -128,6 +108,7 @@ function onlineStep(dt,seat){
  c.dir=jumpDirection;c.lift=crossLift;
 }
 function quitOnline(){
+ if(online.phase!=='fight')return closeOnline('Поиск отменён');
  if(online.ws.readyState===1){
   online.ws.send('["leave"]');
   if(online.rated){active=false;menuScreen('Подтверждаем сдачу…');return;}

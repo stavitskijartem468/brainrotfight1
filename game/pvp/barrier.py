@@ -1,0 +1,79 @@
+"""One coordinator per ready-capable room. Wire deadlines use monotonic ms."""
+import asyncio
+import json
+import os
+import secrets
+import time
+
+WARN = float(os.getenv('PVP_LOAD_WARN', '30'))
+LIMIT = float(os.getenv('PVP_LOAD_LIMIT', '90'))
+LEAD = float(os.getenv('PVP_START_LEAD', '0.8'))
+
+
+class Barrier:
+    def __init__(self, players):
+        self.players = players
+        self.id = secrets.token_hex(12)
+        self.phase = 'loading'
+        self.changed = asyncio.Event()
+        self.cancelled = False
+        for p in players:
+            p.update(room=self, progress=0, last_progress=-1)
+
+    async def send(self, p, kind, *args):
+        await asyncio.wait_for(p['ws'].send(json.dumps([kind, self.id, *args])), 2)
+
+    async def broadcast(self, *args):
+        await asyncio.gather(*(self.send(p, *args) for p in self.players))
+
+    def cancel(self):
+        self.cancelled = True
+        self.changed.set()
+
+    async def accept(self, p, v, now):
+        if not isinstance(v, list) or len(v) < 2 or v[1] != self.id:
+            return
+        kind = v[0]
+        if kind == 'loading_cancelled':
+            self.cancel()
+        elif kind == 'clock' and len(v) == 3 and type(v[2]) in (int, float) and 0 <= v[2] < 1e15:
+            await self.send(p, 'clock', v[2], time.monotonic()*1000)
+        elif self.phase == 'loading':
+            if kind == 'player_ready' and p['progress'] < 100:
+                p['progress'] = 100
+                self.changed.set()
+            elif (kind == 'loading_progress' and len(v) == 3 and type(v[2]) == int
+                  and p['progress'] < v[2] < 100 and now-p['last_progress'] >= .24):
+                p.update(progress=v[2], last_progress=now)
+            else:
+                return
+            await self.send(p['other'], 'loading_progress', p['progress'])
+        elif (kind == 'intro_finished' and self.phase == 'intro'
+              and now >= self.start and not p.get('done')):
+            p['done'] = True
+            self.changed.set()
+
+    async def wait(self, condition):
+        while not condition():
+            if self.cancelled or any(p['left'] for p in self.players):
+                raise asyncio.TimeoutError
+            self.changed.clear()
+            await self.changed.wait()
+        if self.cancelled or any(p['left'] for p in self.players):
+            raise asyncio.TimeoutError
+
+    async def run(self):
+        a,b = self.players
+        await asyncio.gather(*(self.send(p,'match_found',i,a['id'],b['id'],WARN,LIMIT)
+                               for i,p in enumerate(self.players)))
+        await asyncio.wait_for(self.wait(lambda: all(p['progress']==100 for p in self.players)), LIMIT)
+        self.phase = 'intro'
+        self.start = time.monotonic()+LEAD
+        await self.broadcast('intro_start', self.start*1000)
+        await asyncio.wait_for(self.wait(lambda: all(p.get('done') for p in self.players)), LIMIT)
+        self.phase = 'countdown'
+        target = max(self.start+4.5,time.monotonic())+LEAD
+        await self.broadcast('fight_start', target*1000)
+        await asyncio.sleep(max(0,target-time.monotonic()))
+        await self.wait(lambda: True)
+        self.phase = 'fight'

@@ -21,5 +21,33 @@
 .pad[data-zone="2"]{--south:var(--lit)}
 .pad[data-zone="3"]{--east:var(--lit)}
 .pad .current{background:transparent;color:#17232b}
-#menu{z-index:20;max-height:100dvh;overflow-y:auto;align-content:safe center}#menu button{touch-action:manipulation}</style><canvas></canvas><header><label id=p></label><label id=e></label></header><aside id=info></aside><aside id=inputStatus></aside><div id="left" class="pad" aria-label="ДВИЖЕНИЕ"><span class="n">↑</span><span class="s">↓</span><span class="w">←</span><span class="e">→</span><i class="knob"></i></div><div id="right" class="pad" aria-label="КАСТ"><span class="n">△</span><span class="s">✕</span><span class="w">□</span><span class="e">○</span><i class="knob"></i></div><main id=menu></main><script src=sticks.js></script><script src="models/three.min.js"></script><script src="models/GLTFLoader.js"></script><script src="controllers.js"></script><script src="batter.js"></script><script src="shark.js"></script><script src="ballerina.js"></script><script src="croc-spine.js"></script><script src="models.js"></script><script src="moves.js"></script><script src=lens.js></script><script src=camera.js></script><script src=duel.js></script><script src=elephant.js></script><script src=fish-bear.js></script><script src=patapim.js></script><script src=balance.js></script><script src=pvp.js></script><script src=polish.js></script><script src=game.js></script>
+#menu{z-index:20;max-height:100dvh;overflow-y:auto;align-content:safe center}#menu button{touch-action:manipulation}</style><canvas></canvas><header><label id=p></label><label id=e></label></header><aside id=info></aside><aside id=inputStatus></aside><div id="left" class="pad" aria-label="ДВИЖЕНИЕ"><span class="n">↑</span><span class="s">↓</span><span class="w">←</span><span class="e">→</span><i class="knob"></i></div><div id="right" class="pad" aria-label="КАСТ"><span class="n">△</span><span class="s">✕</span><span class="w">□</span><span class="e">○</span><i class="knob"></i></div><main id=menu></main><style>
+#readyScreen,#versusScreen{position:fixed;inset:0;z-index:90;background:#060b21;display:grid;place-items:center}
+#readyScreen[hidden],#versusScreen[hidden]{display:none}
+#versusScreen>div{position:relative;width:min(100vw,177.778vh);aspect-ratio:16/9}
+#versusScreen canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:auto!important;display:block!important}
+#readyScreen{z-index:91;overflow:hidden;background:radial-gradient(ellipse at 18% 68%,#0878ed,transparent 58%),radial-gradient(ellipse at 95% 32%,#982561,transparent 57%),#090e31;color:white;font:italic 1000 min(3.5vh,3vw) system-ui;isolation:isolate}
+#readyScreen:before{content:'';position:absolute;inset:-40%;z-index:-1;background:repeating-linear-gradient(115deg,#050c27aa 0 3%,transparent 3% 3.5%,#8feeff44 3.5% 3.7%,transparent 3.7% 10%);animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(5%)}}
+#readyScreen section{width:min(82vw,124vh);text-align:center}
+#readyScreen h1{font:inherit;font-size:min(9vw,13vh);line-height:.88;letter-spacing:-.065em;transform:rotate(-4deg);margin:0 0 7vh;paint-order:stroke fill;-webkit-text-stroke:.09em #04071e;text-shadow:0 .085em #04071e}
+#readyScreen h1 b{display:block;color:#ffed32;font-size:1.32em;font-weight:inherit}
+#readyScreen article{background:#060821ed;transform:skew(-9deg);padding:1.3vh 3%;margin:1.6vh 0;text-align:left;border-left:.38em solid var(--ink);--ink:#42eaff}
+#readyScreen article+article{--ink:#ff6387}
+#readyScreen output{float:right;color:var(--ink)}
+#readyScreen i{display:block;height:2vh;background:#293353;margin-top:.7vh}
+#readyScreen em{display:block;background:var(--ink);height:100%;transform-origin:left;transform:scaleX(0);transition:transform .19s}
+#readyScreen p{margin:2vh 0;height:2.6em;text-shadow:0 2px 3px #02061a}
+#readyScreen button{background:#ffed32;color:#050821;font:inherit;border:3px solid #060821;transform:skew(-8deg);padding:.25em 2em;min-height:36px}
+@media(prefers-reduced-motion:reduce){#readyScreen:before{animation:none}}
+#versusScreen:not([hidden]){animation:reveal .16s ease-out}
+@keyframes reveal{from{opacity:.3}to{opacity:1}}
+</style>
+<div id="versusScreen" hidden><div><canvas id="art" width="1600" height="900"></canvas><canvas id="titles" width="1600" height="900"></canvas></div></div>
+<div id="readyScreen"><section><h1>BRAINROT <b>KOMBAT</b></h1>
+<article>ВЫ <output>0%</output><i><em></em></i></article>
+<article hidden>СОПЕРНИК <output>0%</output><i><em></em></i></article>
+<p role="status">Подготовка игры…</p><button hidden>ОТМЕНА</button></section></div>
+<script src="audio/identity.js"></script><script src="audio/engine.js"></script>
+<script src="loading.js"></script><script src=sticks.js></script><script src="models/three.min.js"></script><script src="models/GLTFLoader.js"></script><script src="controllers.js"></script><script src="batter.js"></script><script src="shark.js"></script><script src="ballerina.js"></script><script src="croc-spine.js"></script><script src="models.js"></script><script src="moves.js"></script><script src=lens.js></script><script src=camera.js></script><script src=duel.js></script><script src=elephant.js></script><script src=fish-bear.js></script><script src=patapim.js></script><script src=balance.js></script><script src=pvp.js></script><script src=polish.js></script><script src=game.js></script>
 

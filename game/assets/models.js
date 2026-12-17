@@ -8,7 +8,39 @@ document.body.insertBefore(renderer3.domElement,document.querySelector('header')
 scene3.add(new THREE.HemisphereLight(0xfff3db,0xaabbd0,1.8));
 const sun=new THREE.DirectionalLight(0xffe6c1,1.6);sun.position.set(3,6,5);scene3.add(sun);
 const actors=[], loader=new THREE.GLTFLoader();
-const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant','fish-bear','patapim'].map(async(name,i)=>{
+const fighterFiles=['capy','croc','batter','shark','ballerina','elephant','fish-bear','patapim']
+const modelJobs=new Map()
+// Each GLB owns its own textures and skeletons. Preserve a same-pair rematch.
+let retained=null
+function retainFighters(pair){
+ retained=new Set(pair)
+ actors.forEach((v,i)=>{if(!retained.has(i))releaseFighter(i)})
+}
+function releaseFighter(i){
+ const v=actors[i],resources=new Set()
+ v.mixer.stopAllAction()
+ scene3.remove(v.root)
+ v.root.traverse(node=>{
+  if(!node.isMesh)return
+  resources.add(node.geometry)
+  if(node.skeleton)resources.add(node.skeleton)
+  for(const m of [node.material].flat()){
+   resources.add(m)
+   for(const t of Object.values(m))if(t?.isTexture)resources.add(t)
+  }
+ })
+ for(const r of resources){r.dispose();if(r.isTexture)r.image?.close?.()}
+ delete actors[i]
+ modelJobs.delete(i)
+}
+function loadFighter(i){
+ if(!modelJobs.has(i))modelJobs.set(i,buildFighter(i).catch(e=>{modelJobs.delete(i);throw e}))
+ return modelJobs.get(i)
+}
+// Explicit full-roster access for offline replay tools only.
+const loaded={then(...args){retained=null;return Promise.all(fighterFiles.map((_,i)=>loadFighter(i))).then(...args)}}
+async function buildFighter(i){
+ const name=fighterFiles[i]
  const file=await loader.loadAsync('models/'+name+'.glb');
  const root=new THREE.Group(),pose=new THREE.Group(),model=file.scene;
  root.add(pose);pose.add(model);scene3.add(root);
@@ -53,7 +85,8 @@ const loaded=Promise.all(['capy','croc','batter','shark','ballerina','elephant',
   actors[i].clips=file.animations.map(c=>new THREE.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!shaft(t))));
   prepareCrocFlow(actors[i]);
  }
-}));
+ if(retained&&!retained.has(i))releaseFighter(i)
+}
 // Cache silhouette vertices so animated contact can be evaluated on the phone.
 function contactSamples(mesh){
  const pos=mesh.geometry.attributes.position, indices=mesh.geometry.index;
@@ -232,7 +265,7 @@ function alignArenaPose(v,i,state){
  }
 }
 function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
- if(actors.length!==names.length)return;
+ if(!actors[id]||!actors[opponentId()])return;
  const d=online?.perf,t=d?performance.now():0;
  const before=d?.collision;
  if(renderer3.domElement.width!==w||renderer3.domElement.height!==h)renderer3.setSize(w,h,false);
@@ -245,7 +278,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
   if(i===2){
    const facing=Math.sign(enemy-x)||1;
    const walkClip=move*facing>0?'WalkForward':'WalkBackward';
-   const cycle=THREE.AnimationClip.findByName(actors[0].clips,walkClip).duration;
+   const cycle=Math.fround(1.16666675); // both capy walk clip durations;
    v.stepPhase=(v.stepPhase||0)+dt*(move?2*Math.PI/cycle:5);
    if(duel&&!player)asOpponent(()=>animateBatter(v,state));else animateBatter(v,state);
    return;
@@ -361,7 +394,7 @@ function applyAttackPose(dt){
   poseBallerinaContact(action);
  }
  if(id===2&&action?.skill&&action.k>=1)checkSpinningClub(action);
- if(actors[3].root.visible&&(!duel||id===3)&&!['strong','throw'].includes(hitStates[3]?.strength))poseSharkAttack(actors[3],id===3?action:null,dt);
+ if(actors[3]?.root.visible&&(!duel||id===3)&&!['strong','throw'].includes(hitStates[3]?.strength))poseSharkAttack(actors[3],id===3?action:null,dt);
 
 }
 
@@ -436,31 +469,31 @@ function drawWithRecovery(){
   }
  }
  try{
-  drawCapyFlow(id===0?action:duel?.cpu===0?duel.attack:null);
+  if(actors[0])drawCapyFlow(id===0?action:duel?.cpu===0?duel.attack:null);
   apply(id,action);
   if(duel)apply(duel.cpu,duel.attack);
-  drawFishFlow(id===6?action:duel?.cpu===6?duel.attack:null);
-  drawBallet(id===4?action:duel?.cpu===4?duel.attack:null);
-  drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
-  drawCrocFlow(id===1?action:duel?.cpu===1?duel.attack:null);
-  drawElephantFlow(id===5?action:duel?.cpu===5?duel.attack:null);
-  drawPatFoliage(id===7?action:duel?.cpu===7?duel.attack:null);
+  if(actors[6])drawFishFlow(id===6?action:duel?.cpu===6?duel.attack:null);
+  if(actors[4])drawBallet(id===4?action:duel?.cpu===4?duel.attack:null);
+  if(actors[3])drawSharkContinuity(id===3?action:duel?.cpu===3?duel.attack:null);
+  if(actors[1])drawCrocFlow(id===1?action:duel?.cpu===1?duel.attack:null);
+  if(actors[5])drawElephantFlow(id===5?action:duel?.cpu===5?duel.attack:null);
+  if(actors[7])drawPatFoliage(id===7?action:duel?.cpu===7?duel.attack:null);
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
-  drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
+  if(actors[2])drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
   renderer3.render(scene3,camera3);
  }finally{
-  restoreBatFlow();
+  if(actors[2])restoreBatFlow();
   restorePolish(actors[id]);
   if(duel)restorePolish(actors[duel.cpu]);
-  restorePatFoliage();
-  restoreElephantFlow();
-  restoreCrocFlow();
-  restoreSharkContinuity();
-  restoreBallet();
-  restoreFishFlow();
+  if(actors[7])restorePatFoliage();
+  if(actors[5])restoreElephantFlow();
+  if(actors[1])restoreCrocFlow();
+  if(actors[3])restoreSharkContinuity();
+  if(actors[4])restoreBallet();
+  if(actors[6])restoreFishFlow();
   for(let j=undo.length-1;j>=0;j--)undo[j]();
-  restoreCapyFlow();
+  if(actors[0])restoreCapyFlow();
   if(undo.length){
    actors[id].root.updateMatrixWorld(true);
    actors[opponentId()].root.updateMatrixWorld(true);

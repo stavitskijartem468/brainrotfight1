@@ -63,6 +63,7 @@ function renderUpdate(){
  menu.append(button);
 }
 function menuScreen(title){
+ arenaAudio.scene('menu');
  ratingCleanup?.();
  menu.style.display='grid';
  menu.innerHTML='<small>BRAINROT ARENA / 116</small>';
@@ -82,7 +83,7 @@ function choose(){
 }
 function pickFighter(versus){
  menuScreen('Выберите бойца');
- names.forEach((name,i)=>{menuButton(name,()=>versus==='pvp'?joinOnline(i):versus?startDuel(i):start(i)).dataset.id=i;});
+ names.forEach((name,i)=>{menuButton(name,()=>versus==='pvp'?joinOnline(i):loadLocal(i,versus)).dataset.id=i;});
  if(versus==='pvp')diagnosticsButton();
  menuButton('Назад',choose);
 }
@@ -223,8 +224,8 @@ function finishImpact(){
  readyAt=0;progress('');inputStatus.textContent='';
 }
 let queued=null;
-function start(i){pendingTap=null;nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
-function end(win){if(!active)return;
+function start(i){pendingTap=null;nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=!loadingSession;menu.style.display='none';bars();guide()}
+function end(win){if(!active)return;arenaAudio.scene('menu');
  if(online){
   const s=online;active=false;
   if(s.rated){
@@ -373,6 +374,10 @@ function runFrame(now){
  try{frame(now)}finally{runningFrame=false}
 }
 function frame(now,network=false){
+ if(!network&&loadingSession?.animate){
+  loadingSession.animate();
+  scheduleFrame();return;
+ }
  if(!network&&online?.seat>=0){
   if(active&&(online.size||online.clock&&!online.ending))drainTicks(online,now);
   else if(online.ending)closeOnline(online.ending);
@@ -437,13 +442,14 @@ const paint=!network||online.paint;
 const roofStart=diag?performance.now():0;
 if(paint)drawRooftop(w,h,floor);
 if(diag)diag.render+=performance.now()-roofStart;
+arenaAudio.tick();
 drawModels(w,h,floor,dt,rise,rotorDt);
 const show=!network||online.paint;
 effects(g,screen,floor,active?dt:0,show);
 if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt,show));
 if(!network)scheduleFrame()}
-menu.textContent='Загрузка бойцов…';
-loaded.then(()=>{choose();scheduleFrame()}).catch(e=>{menu.textContent='Ошибка загрузки бойцов: '+e.message;});
+readyPanel.hidden=true;
+choose();scheduleFrame();
 const surrender=document.createElement('button');
 surrender.textContent='Сдаться';
 surrender.style.cssText='position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#26353c;color:#eedbc1;font-size:12px;padding:7px 12px';

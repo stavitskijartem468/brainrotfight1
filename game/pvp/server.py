@@ -3,6 +3,7 @@ from websockets.legacy.server import serve
 from websockets.exceptions import ConnectionClosed
 
 from rankings import Rankings
+from barrier import Barrier
 
 waiting = []
 rankings = None
@@ -13,8 +14,11 @@ async def match(a,b):
     day = rankings.day()
     winner = None
     try:
-        for i,p in enumerate(players):
-            await p['ws'].send(json.dumps(['start',i,a['id'],b['id']]))
+        if a['barrier']:
+            await Barrier(players).run()
+        else:
+            for i,p in enumerate(players):
+                await p['ws'].send(json.dumps(['start',i,a['id'],b['id']]))
         deadline = time.monotonic()
         for tick in range(30*300):
             if 'surrender' in a or 'surrender' in b:
@@ -47,8 +51,12 @@ async def match(a,b):
                     reason = p.get('reason','disconnect')
                     if rated and winner is not None:
                         reason = 'draw' if winner == -1 else 'win' if winner == i else 'loss'
-                    await p['ws'].send(json.dumps(['end',reason]))
-                except ConnectionClosed:
+                    room = p.get('room')
+                    if room and room.phase != 'fight':
+                        await room.send(p, 'loading_cancelled')
+                    else:
+                        await p['ws'].send(json.dumps(['end',reason]))
+                except (ConnectionClosed,asyncio.TimeoutError):
                     pass
         await asyncio.gather(*(p['ws'].close() for p in players))
 
@@ -62,13 +70,14 @@ async def connect(ws):
         if isinstance(hello,list) and len(hello)==3 and hello[0]=='ratings' and type(hello[2])==bool:
             await ws.send(json.dumps(['ratings',*rankings.view(rankings.profile(hello[1]),hello[2])]))
             return
-        if not isinstance(hello,list) or len(hello) not in (3,4) or hello[:2] not in (['join',113],['join',114]) or type(hello[2])!=int or not 0<=hello[2]<8:
+        if not isinstance(hello,list) or len(hello) not in (3,4) or hello[:2] not in (['join',113],['join',114],['join',117]) or type(hello[2])!=int or not 0<=hello[2]<8:
             return
-        if (hello[1]==114) != (len(hello)==4):
+        p['barrier']=hello[1]==117
+        if not p['barrier'] and (hello[1]==114) != (len(hello)==4):
             return
         p['id']=hello[2]
-        p['profile']=rankings.profile(hello[3]) if hello[1]==114 else None
-        other=next((q for q in waiting if q['id']!=p['id'] and
+        p['profile']=rankings.profile(hello[3]) if len(hello)==4 else None
+        other=next((q for q in waiting if q['barrier']==p['barrier'] and q['id']!=p['id'] and
                     (q['profile'] is None)==(p['profile'] is None) and
                     (p['profile'] is None or q['profile']!=p['profile'])),None)
         if other:
@@ -90,6 +99,15 @@ async def connect(ws):
             if count>90: break
             v=json.loads(message)
             if 'other' not in p: continue
+            if p['barrier']:
+                room=p.get('room')
+                if not room: continue
+                if room.phase!='fight':
+                    if v==['leave']: break
+                    await room.accept(p,v,now)
+                    continue
+                if isinstance(v,list) and v and v[0] in ('loading_progress','player_ready','intro_finished','clock','loading_cancelled'):
+                    continue
             if p['profile'] is not None:
                 if v==['leave']:
                     p['surrender']=True
@@ -115,6 +133,7 @@ async def connect(ws):
         pass
     finally:
         p['left']=True
+        if p.get('room'): p['room'].cancel()
         if p in waiting: waiting.remove(p)
         clients.discard(ws)
 

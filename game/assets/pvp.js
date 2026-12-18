@@ -55,7 +55,14 @@ function joinOnline(fighter){
    prepareMatch(s);
    return;
   }
-  if(s.room&&n===s.room)return loadingMessage(s,type,a,b,t);
+  if(s.room&&n===s.room){
+   if(type==='loading_cancelled'&&!loadingSession)return closeOnline('Матч отменён');
+   if(type==='fight_start'&&s.phase==='roundReady'&&b===s.round&&Number.isFinite(a)){
+    startCountdown(s,a-s.offset,b);
+    return;
+   }
+   return loadingMessage(s,type,a,b,t);
+  }
   if(type==='end')return terminateAfterTicks(s,n==='win'?'Победа':n==='loss'?'Поражение':n==='draw'?'Ничья':n==='finished'?'Бой завершён':'Бой прерван');
   if(type!=='tick')return;
   if(countdown?.s===s&&n===0)releaseFight();

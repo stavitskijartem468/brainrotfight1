@@ -53,3 +53,25 @@ with sync_playwright() as pw:
     page.wait_for_timeout(500)
     assert not errors,errors
     print('Offline ready / VS / tick zero OK')
+    for number,winner in [(1,0),(2,1),(3,0)]:
+        page.evaluate("""winner=>{
+          if(winner)asOpponent(()=>damage(100,'strong'))
+          else damage(100,'strong')
+          deliver('tick',1,[0,0,0,-1],[0,0,0,-1])
+        }""",winner)
+        page.wait_for_function("knockout!==null")
+        assert page.evaluate("!active&&!online.size")
+        page.wait_for_function("['roundReady','result'].includes(online.phase)")
+        assert page.evaluate("sent.filter(e=>e[0]==='round_ready').length") == number
+        if number==3:break
+        assert page.evaluate("duel.health.every(h=>h===100)&&x===-2&&enemy===2&&!action&&!duel.attack&&!path&&!online.tick")
+        page.evaluate("n=>deliver('fight_start','local',performance.now()+online.offset+3800,n)",number+1)
+        page.wait_for_function("cue.textContent.startsWith('ROUND')")
+        page.wait_for_function('active')
+        page.evaluate("deliver('tick',0,[0,0,0,-1],[0,0,0,-1])")
+        page.wait_for_function('online.tick===1')
+    assert page.evaluate("duel.score.join()==='2,1'&&sent.filter(e=>e[0]==='intro_finished').length===1")
+    page.evaluate("deliver('end','win')")
+    assert page.evaluate("!online&&!active")
+    assert not errors,errors
+    print('Three rounds OK')

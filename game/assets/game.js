@@ -91,7 +91,7 @@ function pickFighter(versus){
 function bars(){
  const first=duel?.human??id,second=duel?.cpu??opponentId();
  function health(label,fighter,value){
-  label.innerHTML=names[fighter]+' · '+value+' HP<br><progress value='+value+' max=100>';
+  label.innerHTML=(duel?duel.score[+(fighter===duel.cpu)]+' · ':'')+names[fighter]+' · '+value+' HP<br><progress value='+value+' max=100>';
  }
  health(p,first,duel?.health[first]??botMatch?.health[first]??100);
  health(e,second,duel?.health[second]??hp);
@@ -376,6 +376,7 @@ function runFrame(now){
  try{frame(now)}finally{runningFrame=false}
 }
 function frame(now,network=false){
+ if(!network&&knockout){drawKnockout(now);scheduleFrame();return;}
  if(!network&&countdown){countdownFrame(now);scheduleFrame();return;}
  if(!network&&loadingSession?.animate){
   loadingSession.animate();
@@ -398,7 +399,7 @@ if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const 
 tickCounterRoll(dt);tickReactions(dt);
 if(network){
  asOpponent(()=>onlineStep(dt,1));
- if(active)onlineStep(dt,0);
+ if(active&&duel.roundWinner===null)onlineStep(dt,0);
 }else{
  if(duel&&active)tickDuel(dt);
 if(botMatch)tickBots(dt);
@@ -452,6 +453,7 @@ drawModels(w,h,floor,dt,rise,rotorDt);
 const show=!network||online.paint;
 effects(g,screen,floor,active?dt:0,show);
 if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt,show));
+if(active&&duel?.roundWinner!=null)finishRound(floor);
 if(!network)scheduleFrame()}
 readyPanel.hidden=true;
 choose();scheduleFrame();

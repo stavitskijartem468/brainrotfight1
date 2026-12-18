@@ -355,7 +355,10 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  const depth=foreground?.position.z;
  if(foreground)foreground.position.z+=.52*Math.abs(weight);
  d?.gpuStart();
- try{drawWithRecovery()}finally{d?.gpuEnd()}
+ const fallen=knockout&&actors[knockout.fallen].root;
+ const rotation=fallen?.quaternion.clone();
+ if(fallen)fallen.rotateOnWorldAxis(new THREE.Vector3(0,0,1),-knockout.tilt);
+ try{drawWithRecovery()}finally{if(fallen)fallen.quaternion.copy(rotation);d?.gpuEnd()}
  if(d){
   d.render+=performance.now()-renderStart;d.painted=true;
   d.draws=renderer3.info.render.calls;d.triangles=renderer3.info.render.triangles;

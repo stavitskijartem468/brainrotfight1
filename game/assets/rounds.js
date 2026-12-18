@@ -11,6 +11,7 @@ function roundLabel(text,duration){
   {opacity:1,transform:'scale(.98)',offset:.76},{opacity:0,transform:'scale(.92)'}],{duration,fill:'forwards'})
 }
 function resetPresentation(){
+ knockout=null
  countdown=null
  cueAnimation?.cancel();cue.textContent=''
  for(const anim of zoomReturn)anim.cancel()
@@ -54,4 +55,78 @@ function countdownFrame(now){
  drawModels(w,h,floor,dt,0)
  const zoom=1+.09*THREE.MathUtils.smoothstep(3000-left,0,3000)
  for(const layer of [canvas,renderer3.domElement])layer.style.transform='scale('+zoom+')'
+}
+
+// One finish shot for every KO. Camera timing and tilt follow OTA 140.
+// Unlike the source's frozen pose, advance the remaining authored action at half speed.
+let knockout=null
+function finishRound(floor){
+ const winner=duel.roundWinner,loser=winner?duel.human:duel.cpu
+ const round=1+duel.score[0]+duel.score[1]
+ duel.score[winner]++
+ active=false
+ left.resetStick();right.resetStick()
+ bars()
+ arenaAudio.play('ko','Announcer',.57,0,1,'announcer',0)
+ if(online){
+  online.phase='finishing'
+  online.size=0;online.queue.fill(undefined)
+  sendReady(online,'round_end',round,online.tick,winner)
+ }
+ if(winner)action=null
+ else duel.attack=null
+ knockout={round,winner,final:duel.score[winner]===2,fallen:loser,
+  direction:(Math.sign(enemy-x)||1)*(winner?-1:1),focus:winner?enemy:x,
+  time:performance.now(),elapsed:0,center:cx,zoom:scale,floor,tilt:0}
+}
+function drawKnockout(now){
+ const shot=knockout
+ const delta=THREE.MathUtils.clamp((now-shot.time)/1000,0,.1)
+ shot.elapsed+=delta;shot.time=now
+ const t=shot.elapsed,dt=delta*.5,smooth=THREE.MathUtils.smoothstep
+ function advance(){
+  if(action&&tickMove(action,dt))action=null
+ }
+ tickReactions(dt)
+ if(shot.winner)asOpponent(advance)
+ else advance()
+ const paired=action?.pairedThrow||duel.attack?.pairedThrow
+ if(!paired&&!shot.fallStart)shot.fallStart=t
+ if(!paired)shot.tilt=shot.direction*.95*smooth(t-shot.fallStart,0,.24)
+ const zoom=smooth(t,.54,1.24)
+ const w=innerWidth,h=innerHeight
+ cx=THREE.MathUtils.lerp(shot.center,shot.focus,zoom)
+ scale=shot.zoom*(1+.48*zoom)
+ const floor=THREE.MathUtils.lerp(shot.floor||h*.74,h*.82,zoom)
+ drawRooftop(w,h,floor)
+ drawModels(w,h,floor,dt,0)
+ const screen=v=>w/2+(v-cx)*scale
+ effects(g,screen,floor,dt,true)
+ asOpponent(()=>effects(g,screen,floor,dt,true))
+ if(t<1.24||action||duel.attack||falls[shot.fallen]||hitStates[shot.fallen]||t-shot.fallStart<.24)return
+ knockout=null
+ if(shot.final){
+  if(online){
+   online.phase='result'
+   sendReady(online,'round_ready',shot.round)
+  }else{
+   active=true
+   end(shot.winner===0)
+  }
+  return
+ }
+ const {human,cpu,score}=duel
+ for(const i of [human,cpu]){
+  const v=actors[i]
+  v.anim?.stop();v.name=null;v.stepPhase=0
+ }
+ startDuel(human,cpu,score)
+ active=false
+ deadline=0;progress('')
+ const s=online||{bot:true,pair:[human,cpu]}
+ if(online){
+  Object.assign(s,{phase:'roundReady',round:shot.round+1,tick:0,axis:'',up:false,current:null,controls:[{},{}],mustPaint:false})
+  prepareQueue(s)
+  sendReady(s,'round_ready',shot.round)
+ }else startCountdown(s,now+3800,shot.round+1)
 }

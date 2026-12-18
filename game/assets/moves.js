@@ -12,7 +12,7 @@ skillHits.push([{hp:8,reaction:'weak'},{hp:12},{hp:14,reaction:'strong'},{hp:10,
 skillHits.push([{hp:8,reaction:'weak'},{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:3,reaction:'weak'}]);
 skillHits.push([{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'}]);
 function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
- if(!active)return;
+ if(!active||duel?.roundWinner!=null)return;
  if(special)finishImpact();
  if(skipReaction)reaction=null;
  else if(reaction)beginReaction(opponentId(),reaction);else if(hitStates[opponentId()]?.strength!=='throw')interruptJump(opponentId(),null);
@@ -25,7 +25,7 @@ function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  }
  if(botMatch)botMatch.health[opponentId()]=hp;
  bars();
- if(!hp)end(!duel||id===duel.human);
+ if(!hp){if(duel)duel.roundWinner=id===duel.human?0:1;else end(true);}
 }
 // Fractions of the receiver's standing height, measured from the arena floor.
 const crocLowTop=.18, crocSalvoTop=.12;

@@ -20,7 +20,13 @@ async def match(a,b):
             for i,p in enumerate(players):
                 await p['ws'].send(json.dumps(['start',i,a['id'],b['id']]))
         deadline = time.monotonic()
-        for tick in range(30*300):
+        tick=0
+        while tick<30*300:
+            if a['barrier']==118 and a['room'].phase=='finishing':
+                winner=await a['room'].finish_round()
+                if winner is not None: break
+                tick=0
+                deadline=time.monotonic()
             if 'surrender' in a or 'surrender' in b:
                 winner = int('surrender' in a)
                 if 'surrender' in a and 'surrender' in b:
@@ -34,9 +40,11 @@ async def match(a,b):
             for p in players:
                 if p['left']:
                     return
+                p['sent']=tick+1
                 frame.append([*p['axis'],p.pop('jump',0),p.pop('attack',-1)])
             packet = json.dumps(frame,separators=(',',':'))
             await asyncio.wait_for(asyncio.gather(*(p['ws'].send(packet) for p in players)),2)
+            tick+=1
             deadline += 1/30
             await asyncio.sleep(max(0,deadline-time.monotonic()))
     except (ConnectionClosed,asyncio.TimeoutError):
@@ -49,10 +57,10 @@ async def match(a,b):
             if not p['left']:
                 try:
                     reason = p.get('reason','disconnect')
-                    if rated and winner is not None:
+                    if (rated or a['barrier']==118) and winner is not None:
                         reason = 'draw' if winner == -1 else 'win' if winner == i else 'loss'
                     room = p.get('room')
-                    if room and room.phase != 'fight':
+                    if room and room.phase not in ('fight','complete'):
                         await room.send(p, 'loading_cancelled')
                     else:
                         await p['ws'].send(json.dumps(['end',reason]))
@@ -102,6 +110,11 @@ async def connect(ws):
             if p['barrier']:
                 room=p.get('room')
                 if not room: continue
+                if p['barrier']==118 and isinstance(v,list) and v and v[0] in ('round_end','round_ready'):
+                    await room.accept(p,v,now)
+                    continue
+                if p['barrier']==118 and isinstance(v,list) and v and v[0]=='finished':
+                    continue
                 if room.phase!='fight':
                     if v==['leave']: break
                     await room.accept(p,v,now)

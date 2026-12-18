@@ -10,7 +10,7 @@ import barrier
 
 
 async def receive(ws, kind):
-    packet=json.loads(await asyncio.wait_for(ws.recv(), 3))
+    packet=json.loads(await asyncio.wait_for(ws.recv(), 6))
     assert packet[0]==kind, packet
     return packet
 
@@ -76,6 +76,37 @@ class ReadyTest(unittest.IsolatedAsyncioTestCase):
             await self.pair()
             await receive(self.b,'loading_cancelled')
 
+
+    async def test_rounds(self):
+        await self.a.send('["join",118,0,"a"]')
+        await receive(self.a,'waiting')
+        await self.b.send('["join",118,1,"b"]')
+        self.room=(await receive(self.a,'match_found'))[1]
+        await receive(self.b,'match_found')
+        for ws in (self.a,self.b):
+            await self.signal(ws,'player_ready')
+        for ws in (self.a,self.b):
+            await receive(ws,'loading_progress')
+            await receive(ws,'intro_start')
+        await asyncio.sleep(barrier.LEAD+4.51)
+        for ws in (self.a,self.b):
+            await self.signal(ws,'intro_finished')
+        for n,winner in enumerate([0,1,0],1):
+            start=await receive(self.a,'fight_start')
+            self.assertEqual(await receive(self.b,'fight_start'),start)
+            if n>1:self.assertEqual(start[3],n)
+            await self.a.send('[1,0,1,3]')
+            await self.quiet(self.a)
+            for ws in (self.a,self.b):
+                self.assertEqual(await receive(ws,'tick'),['tick',0,[0,0,0,-1],[0,0,0,-1]])
+                await ws.send(json.dumps(['round_end',self.room,n,1,winner]))
+            await self.a.send(json.dumps(['round_ready',self.room,n]))
+            await self.quiet(self.a)
+            await self.b.send(json.dumps(['round_ready',self.room,n]))
+        self.assertEqual((await receive(self.a,'end'))[1],'win')
+        self.assertEqual((await receive(self.b,'end'))[1],'loss')
+        server.rankings.record.assert_called_once()
+        server.rankings.record.reset_mock()
 
 if __name__=='__main__':
     unittest.main()

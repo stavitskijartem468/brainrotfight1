@@ -13,7 +13,7 @@ function bindStick(element, { layout, fromCenter = false, deadZone = 0.11, onSam
   let pointer = null, origin, previous, radius;
   const handlers = {
     pointerdown(event) {
-      if(typeof countdown!=='undefined'&&countdown)return;
+      if(typeof active!=='undefined'&&!active)return;
       const geometry=layout();
       const {x,y,grip}=geometry;
       radius=geometry.radius;
@@ -45,6 +45,12 @@ function bindStick(element, { layout, fromCenter = false, deadZone = 0.11, onSam
     }
   };
   handlers.pointercancel = handlers.lostpointercapture = handlers.pointerup;
+  element.resetStick=()=>{
+    if(pointer===null)return;
+    const token=pointer;
+    handlers.pointerup({pointerId:token,type:'pointercancel'});
+    if(element.hasPointerCapture(token))element.releasePointerCapture(token);
+  };
   for (const [type, handler] of Object.entries(handlers)) element.addEventListener(type, handler);
   return () => {
     for (const [type, handler] of Object.entries(handlers)) element.removeEventListener(type, handler);

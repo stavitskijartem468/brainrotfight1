@@ -15,6 +15,8 @@ class Barrier:
         self.players = players
         self.id = secrets.token_hex(12)
         self.phase = 'loading'
+        self.round = 1
+        self.score = [0,0]
         self.changed = asyncio.Event()
         self.cancelled = False
         for p in players:
@@ -34,6 +36,18 @@ class Barrier:
         if not isinstance(v, list) or len(v) < 2 or v[1] != self.id:
             return
         kind = v[0]
+        if p['barrier']==118 and kind in ('round_end','round_ready'):
+            if len(v)<3 or v[2]!=self.round: return
+            if (kind=='round_end' and self.phase in ('fight','finishing') and len(v)==5
+                    and type(v[3])==int and 1<=v[3]<=p.get('sent',0)
+                    and type(v[4])==int and v[4] in (0,1)):
+                self.phase='finishing'
+                p.setdefault('outcome',tuple(v[3:]))
+                self.changed.set()
+            elif kind=='round_ready' and self.phase=='finishing' and 'outcome' in p:
+                p['restored']=True
+                self.changed.set()
+            return
         if kind == 'loading_cancelled':
             self.cancel()
         elif kind == 'clock' and len(v) == 3 and type(v[2]) in (int, float) and 0 <= v[2] < 1e15:
@@ -77,3 +91,25 @@ class Barrier:
         await asyncio.sleep(max(0,target-time.monotonic()))
         await self.wait(lambda: True)
         self.phase = 'fight'
+
+    async def finish_round(self):
+        await asyncio.wait_for(self.wait(lambda: all(p.get('restored') for p in self.players)),LIMIT)
+        a,b=self.players
+        if a['outcome']!=b['outcome']:
+            raise asyncio.TimeoutError
+        winner=a['outcome'][1]
+        self.score[winner]+=1
+        if self.score[winner]==2:
+            self.phase='complete'
+            return winner
+        self.round+=1
+        for p in self.players:
+            for field in ('outcome','restored','jump','attack'):
+                p.pop(field,None)
+            p.update(axis=[0,0],ready=0,sent=0)
+        self.phase='countdown'
+        target=time.monotonic()+LEAD+3.8
+        await self.broadcast('fight_start',target*1000,self.round)
+        await asyncio.sleep(max(0,target-time.monotonic()))
+        await self.wait(lambda: True)
+        self.phase='fight'

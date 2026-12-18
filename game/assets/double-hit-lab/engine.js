@@ -15,6 +15,10 @@ function resetProbe(opts){
  combatHits.enabled=opts.enabled!==false
  combatHits.symmetric=opts.symmetric!==false
  drawWithRecovery=fast?()=>{}:originalDraw
+ for(const i of [a,b]){
+  const v=actors[i]
+  v.anim?.stop();v.name=null;v.stepPhase=0
+ }
  startDuel(a,b)
  duel.health[a]=hpA
  duel.health[b]=hp=hpB

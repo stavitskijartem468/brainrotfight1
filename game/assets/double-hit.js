@@ -15,7 +15,7 @@ const doubleHitRules = [
 
 const combatHits = {
  // Both peers must opt into the same experimental simulation.
- enabled: new URLSearchParams(location.search).get('doubleHit')==='pilot',
+ enabled: false,
  symmetric: true,
  collecting: false,
  pending: new Map(),

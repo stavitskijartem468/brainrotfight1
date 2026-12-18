@@ -1,6 +1,5 @@
 const radians=Math.PI/180;
 let missiles=[],bursts=[];
-const targetBox=()=>({x:enemy,halfWidth:.48,bottom:0,top:1});
 const skillHits=[
  [{hp:10,reaction:'medium'},{hp:12,reaction:'medium'},{hp:14,reaction:'strong'},{hp:8,reaction:'weak'}],
  [{hp:14,reaction:'strong'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'},{hp:2,reaction:'weak'}]
@@ -18,7 +17,7 @@ function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  else if(reaction)beginReaction(opponentId(),reaction);else if(hitStates[opponentId()]?.strength!=='throw')interruptJump(opponentId(),null);
  if(reaction==='medium'||reaction==='strong')impact=.22;
  if(amount>0&&hp>0&&skillSlot!=null)arenaLens.hit(arenaLens.projectile??action,skillSlot);
- hp=Math.max(0,hp-amount);
+ hp=Math.max(0,Math.round((hp-amount)*10)/10);
  if(duel){
   duel.health[opponentId()]=hp;
   if(reaction&&reaction!=='weak')duel.interrupted[opponentId()]=true;
@@ -81,8 +80,7 @@ function initializeMove(a){
  if(!id){
   if(k===1)prepareRoll(a);
   if(k===2){
-   a.cometTarget=enemy;
-   a.comet=comet.startComet(start,a.cometTarget,.48);
+   a.comet={};a.castGap=closeGap();
   }
   return;
  }
@@ -246,10 +244,28 @@ function sweepPose(s,t){
 }
 function tickPairedThrow(move,dt){
  const pair=move.pairedThrow(dt),receiver=opponentId();
+ // Both bodies have landed and exchanged positions by .56. Only retime the
+ // victim's grounded rise. The attacker keeps the full 1.04 second track.
+ const roll=id===0&&move.skill&&move.k===1;
+ const release=roll?throwRelease():1.04;
+ if(move.released){
+  move.pairTime=pair.time;
+  move.pose=sweepPose(move.sweep,pair.time);
+  return pair.done;
+ }
  x=pair.attackerX;enemy=pair.victimX;
  if(move.sweep){
   move.pairTime=pair.time;
   x=THREE.MathUtils.lerp(move.sweep.start,move.sweep.end,THREE.MathUtils.smoothstep(pair.time,0,.56));
+ }
+ if(roll&&!pair.done&&pair.time+1e-8>=release){
+  move.released=true;
+  move.pose=sweepPose(move.sweep,pair.time);
+  victimPose={facing:Math.sign(x-enemy)||1};
+  hitStates[receiver]=null;
+  if(receiver===duel?.human)playerLocked=false;
+  if(experiments.reactions)wakeTime[receiver]=.18;
+  return false;
  }
  if(pair.done){
   if(experiments.reactions)wakeTime[receiver]=.18;
@@ -262,16 +278,20 @@ function tickPairedThrow(move,dt){
  const attackerClip=id===2||actors[id].clips.some(clip=>clip.name===pair.attackerClip)?pair.attackerClip:'Idle';
  move.pose=move.sweep?sweepPose(move.sweep,pair.time):
   {clip:attackerClip,time:pair.attackerTime,height:pair.attackerDip,yaw:pair.attackerYaw,facing:pair.attackerFacing};
- victimPose={clip:pair.clip,time:pair.time,height:pair.lift,foregroundOffset:pair.foregroundOffset,facing:pair.victimFacing};
+ const victimTime=roll&&pair.time>.56?.56+(pair.time-.56)*.48/(release-.56):pair.time;
+ victimPose={clip:pair.clip,time:victimTime,height:pair.lift,foregroundOffset:pair.foregroundOffset,facing:pair.victimFacing};
  hitStates[receiver].pose=victimPose;
  return false;
-}
-function cometPoseAfterImpact(a){
- return comet.cometPose(a.t,a.origin,a.cometTarget,.48);
 }
 function tickOriginalMove(a,dt){
  if(a.pairedThrow)return tickPairedThrow(a,dt);
  dt=approachImpact(a,dt);
+ // Preserve the approved 16/60 s interval between the five kicks.
+ if(id===4&&a.skill&&a.k===3){
+  const beats=ballerinaSpecials[3].beats,rate=(beats[1]-beats[0])/(16/60);
+  const budget=Math.max(0,dt-Math.max(0,beats[0]-a.t));
+  dt+=Math.min(budget,Math.max(0,beats.at(-1)-Math.max(beats[0],a.t))/rate)*(rate-1);
+ }
  const k=a.k,t=a.t+=dt,d=a.dir,p=a.pose;
  if(id===3&&a.skill){
   const frame=t*24;
@@ -395,14 +415,6 @@ function tickOriginalMove(a,dt){
   return t>=spec.recoverEnd;
  }
  if(k===1)return tickRoll(a);
- if(k===2){
-  let contact=false;
-  const state=a.comet(dt,targetBox(),()=>{contact=true});
-  if(contact&&experiments.recovery&&t>=.48)Object.assign(state,comet.cometPose(.48,a.origin,a.cometTarget,.48));
-  x=Math.max(-8,Math.min(8,state.x));Object.assign(p,state);
-  if(contact)a.damage();
-  return state.done;
- }
  if(k===0){p.clip='JumpBite';p.time=t;if(t>=7/24&&t-dt<7/24&&Math.abs(enemy-a.origin)<2.05){if(receiverAbove('middle'))showDodge();else a.damage();}if(t>=.60)x=Math.max(-8,Math.min(8,a.origin+d*.36*1.26));return t>=.60;}
  const s=coconutThrow.throwPose(t,a.origin,d);p.clip='CoconutThrow';p.time=t;p.swirl=s.swirl;
  if(s.visible&&!a.released && !s.released)p.coconut={x:a.origin+(s.x-a.origin)*1.26,y:s.height*1.26,z:-d*s.depth*1.26,spin:s.spin};

@@ -308,7 +308,7 @@ function settle(){
 stick(right,{
   onZone(z){
 
-    if(!active||(!online&&playerLocked)||botMatch)return;
+    if(!active||(online?hitStates[online.fighter]?.turnLock&&hitStates[online.fighter].locked:playerLocked)||botMatch)return;
     if(z===Zone.neutral){locked=false;return;}
     if(locked)return;
     const now=performance.now()/1000;

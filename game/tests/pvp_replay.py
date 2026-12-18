@@ -15,7 +15,8 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader'])
  p=b.new_page(viewport=dict(width=640,height=360))
  p.route('**/*',get)
- p.add_init_script('window.requestAnimationFrame=()=>0;window.WebSocket=class{constructor(){throw Error("offline")}};Math.random=()=>.51')
+ # A constant RNG aliases Three.js clip UUIDs, leaving every sampled pose in Idle.
+ p.add_init_script('window.requestAnimationFrame=()=>0;window.WebSocket=class{constructor(){throw Error("offline")}};let replaySeed=51;Math.random=()=>((replaySeed=Math.imul(1664525,replaySeed)+1013904223>>>0)/4294967296)')
  p.on('pageerror',lambda e: print(e,file=sys.stderr))
  p.goto('http://offline/index.html')
  p.evaluate('loaded.then(()=>true)')
@@ -100,10 +101,13 @@ with sync_playwright() as pw:
    return 'cleanup OK'
   }"""))
   sys.exit()
- if 'timing' in sys.argv or 'windows' in sys.argv:
+ if 'timing' in sys.argv or 'windows' in sys.argv or 'rounds' in sys.argv:
   src=sp.check_output(['git','show','5a28782a0ee8dd58060ece149274f11813dcca09:game/assets/timing/engine.js']).decode()
   p.add_script_tag(content=src.replace("rebalance=cfg.mode!=='Original';preparationScale=cfg.scale??.7;", ''))
   p.evaluate('timingReady')
+  if 'rounds' in sys.argv:
+   print(json.dumps(p.evaluate((Path(__file__).parent/'round_checks.js').read_text())))
+   sys.exit()
   if 'windows' in sys.argv:
    for fps in [30,60]:
     for i,k,gap in [(0,6,0),(0,6,2),(4,4,.03),(4,7,.03)]:

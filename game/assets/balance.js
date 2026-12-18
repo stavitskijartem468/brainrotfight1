@@ -1,3 +1,6 @@
+// Baseline attack values remain in balanceMoves. Apply modifiers once on contact.
+const roundRules={capyDamage:.8,capyTime:.9,sharkFall:true,firstTurn:.120}
+const throwRelease=()=>1.04*roundRules.capyTime
 const balanceMoves = [
   {"id":0,"slot":0,"keep":false,"damage":[8],"events":[291.7],"reaction":"M","hit":370,"miss":400,"mode":"points","resetEvents":"apk101"},
   {"id":0,"slot":1,"keep":false,"damage":[13],"events":[220,460],"reaction":"T","hit":390,"miss":490,"mode":"window","blockedReaction":"M","blockedHoldMs":100,"resetEvents":"apk101"},
@@ -34,7 +37,7 @@ const balanceMoves = [
 ];
 const experimentLabels = {
  damage:'Урон', recovery:'Восстановление атакующего', reactions:'Реакции и падения',
- comet:'Микростан Кометы', guard:'Защита гигантской биты', input:'Ввод обычных ударов'
+ guard:'Защита гигантской биты', input:'Ввод обычных ударов'
 };
 const experiments = Object.fromEntries(Object.keys(experimentLabels).map(key=>[key,true]));
 function experimentMenu(){
@@ -69,10 +72,19 @@ function blockThrow(){
   ['strong','throw'].includes(hitStates[victim]?.strength));
 }
 function registerImpact(a,slot,amount,reaction,special=true,index=0){
+ if(!active||duel?.roundWinner!=null)return;
+ if(id===4&&slot===3)return fiveTurnImpact(amount,!special);
+ const comet=id===0&&slot===2,roll=id===0&&slot===1;
+ const sharkFinisher=id===3&&(slot===1||slot===3&&index===1);
+ const knockdown=comet||sharkFinisher&&roundRules.sharkFall;
+ if(knockdown)reaction='strong';
  const spec=experimentalMove(id,slot);
  if(!spec)return damage(amount,reaction,special,slot);
  const victim=opponentId();
- const power=experiments.damage?spec.damage[index]:amount;
+ const base=experiments.damage?spec.damage[index]:amount;
+ // 5a28782 applies the approved shark reduction inside damage(). The PvP branch lacks it.
+ const multiplier=comet||roll?roundRules.capyDamage:id===3&&(slot===1||slot===3)?.8:1;
+ const power=Math.round(base*multiplier*10)/10;
  const repeated=a?.connected;
  if(a){
   a.connected=true;
@@ -81,16 +93,15 @@ function registerImpact(a,slot,amount,reaction,special=true,index=0){
  const current=hitStates[victim]?.strength;
  const protectedFall=experiments.reactions&&(current==='strong'||current==='throw');
  const skip=protectedFall||a?.guarded||experiments.reactions&&
-  (repeated||wakeTime[victim]>0&&reaction==='strong');
- const micro=id===0&&slot===2&&experiments.comet;
- if(micro&&!skip)reaction='medium';
+  (repeated&&!knockdown||wakeTime[victim]>0&&reaction==='strong');
  damage(power,reaction,special,slot,skip);
  if(skip||!reaction||a?.pairedThrow)return;
+ if(knockdown&&duel?.human===victim)duel.cancelJump=true;
  const state=hitStates[victim];
- if(!state||!micro&&!experiments.reactions)return;
+ if(!state||!experiments.reactions)return;
  if(reaction!=='medium'&&reaction!=='strong')return;
  const strong=reaction==='strong';
- const duration = micro ? .197 : strong ? .68 : .12;
+ const duration=(strong?.68:.12)*(comet||roll?roundRules.capyTime:1);
  const height=fighterHeight[victim];
  const direction=Math.sign(enemy-x)||1;
  const original=state.update;
@@ -102,17 +113,18 @@ function registerImpact(a,slot,amount,reaction,special=true,index=0){
  state.update=dt=>{
   const before=elapsed;
   elapsed+=dt;
-  const pose=original(dt*(strong && longFall ? .9/.68 : 1));
+  const pose=original(dt*(strong ? (longFall?.9:.68)/duration : 1));
   if(strong){
    // Keep the original impulse. Hold only the grounded pose, then finish the rise.
    const clipEnd=longFall ? .90 : .68;
    const floorTime=clipEnd*.5;
-   const falling=Math.min(1,elapsed/.32);
-   const rising=Math.max(0,Math.min(1,(elapsed-.42)/.26));
+   const phase=elapsed*(.68/duration);
+   const falling=Math.min(1,phase/.32);
+   const rising=Math.max(0,Math.min(1,(phase-.42)/.26));
    pose.time=floorTime*falling+(clipEnd-floorTime)*rising;
   }else{
    const push=t=>1-(1-Math.min(1,t/.10))**2;
-   pose.dx=micro?0:direction*.24*height*(push(elapsed)-push(before));
+   pose.dx=direction*.24*height*(push(elapsed)-push(before));
   }
   state.releaseIn=Math.max(0,duration-elapsed);
   state.locked=state.releaseIn>1e-8;
@@ -126,27 +138,13 @@ function registerImpact(a,slot,amount,reaction,special=true,index=0){
 // End the original strike at its authored speed. Only compress the return
 // if it cannot fit, or let idle play through the remaining recovery.
 function tickMove(a,dt){
+ if(id===0&&a.skill&&a.k===2)return tickTimedComet(a,dt);
  const spec=a.skill&&experimentalMove(id,a.k);
  if(!spec||!experiments.recovery||a.pairedThrow)return tickOriginalMove(a,dt);
  if(a.resting){
   a.carry=Math.max(0,dt-a.resting);
   a.resting=Math.max(0,a.resting-dt);
   return a.resting<1e-8;
- }
- const comet=id===0&&a.k===2&&a.connected;
- if(comet){
-  // The damage clock stops at contact. Sample the remaining authored
-  // flight and landing on the H budget without a second sweep.
-  const duration=spec.hit/1000;
-  a.afterHit=(a.afterHit||0)+dt;
-  const u=Math.min(1,a.afterHit/duration);
-  const from=Math.min(.48,a.contactAt);
-  a.t=from+(.60-from)*u;
-  const pose=cometPoseAfterImpact(a);
-  Object.assign(a.pose,pose);
-  x=limitGround(pose.x,a.dir);
-  a.carry=Math.max(0,a.afterHit-duration);
-  return u>=1-1e-8;
  }
  const boundary=(a.slideStop??spec.events.at(-1)/1000)+(a.roll?.blocked ? .10 : 0);
  if(a.t+1e-8<boundary){
@@ -176,4 +174,77 @@ function tickMove(a,dt){
   a.pose={};a.strike=null;a.resting=r.remaining;
  }
  return false;
+}
+
+// Keep the approved flight/lock and impact volume from Combat Timing Lab 5a28782.
+function cometReach(lift){
+ return 1.04-.62*THREE.MathUtils.smoothstep(lift,.45,.5);
+}
+function cometIntersects(offset,lift){
+ return offset>=-1.6&&offset<=cometReach(lift);
+}
+function tickTimedComet(a,dt){
+ dt=approachImpact(a,dt);
+ const before=a.t;
+ if(a.flightDuration===undefined){
+  a.t=Math.min(.25,before+dt);
+  if(before+dt>=.25-1e-9){
+   a.flightDuration=.1+THREE.MathUtils.smoothstep(a.castGap,.5,2)*.233333333;
+   a.flightTime=0;
+   dt=Math.max(0,before+dt-.25);
+  }
+ }
+ if(a.flightDuration!==undefined){
+  a.flightTime+=dt;
+  if(a.cometTarget===undefined&&a.flightTime>=1/30-1e-8)a.cometTarget=enemy;
+  const u=Math.min(1,a.flightTime/a.flightDuration);
+  const rest=Math.max(0,a.flightTime-a.flightDuration);
+  a.t=.25+.23*u+.12*Math.min(1,rest/(a.connected ? .17 : .30));
+ }
+ const target=a.cometTarget??enemy;
+ const pose=comet.cometPose(a.t,a.origin,target,.48);
+ Object.assign(a.pose,pose);
+ x=limitGround(pose.x,a.dir);
+
+ if(!a.swept&&a.flightTime>=a.flightDuration-1e-8){
+  a.swept=true;
+  if(cometIntersects((enemy-target)*a.dir,victimPose.heightFraction||0))a.damage();
+  else showDodge();
+ }
+ if(a.swept){
+  const remaining=a.flightDuration+(a.connected ? .17 : .30)-a.flightTime;
+  a.carry=Math.max(0,-remaining);
+  return remaining<1e-8;
+ }
+ return false;
+}
+
+function fiveTurnImpact(amount,followUp){
+ const victim=opponentId(),human=duel?.human===victim
+ const falling=['strong','throw'].includes(hitStates[victim]?.strength)
+ if(duel&&online?.controls)online.controls[human?0:1].queue=null
+ if(online?online.fighter===victim:human){
+  queued=null;path='';deadline=readyAt=0;progress('');inputStatus.textContent=''
+  if(!falling)locked=false
+ }
+ if(!falling&&victimPose.clip==='HalfJump'){
+  if(human)duel.cancelJump=true
+  else if(duel)duel.motion=createVerticalMovement()
+  if(!victimPose.airborne)victimPose={}
+ }
+ if(action)action.cameraFinished=true
+ cameraRig.shake(shotProfiles[4][3][2])
+ damage(amount,'weak',false,3,falling||!!falls[victim])
+ if(falling||followUp||!active||!roundRules.firstTurn)return
+ const state=hitStates[victim]
+ if(!state)return
+ const update=state.update
+ state.turnLock=true;state.locked=true;state.releaseIn=roundRules.firstTurn
+ if(human)playerLocked=true
+ if(duel)duel.interrupted[victim]=true
+ state.update=dt=>{
+  state.releaseIn=Math.max(0,state.releaseIn-dt)
+  state.locked=state.releaseIn>1e-8
+  return update(dt)
+ }
 }

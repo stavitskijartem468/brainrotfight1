@@ -60,7 +60,7 @@ function strikeBallerina(a){
  for(const name of joints){
   const tip=v.root.getObjectByName(name).getWorldPosition(new THREE.Vector3());
   const point=box.clampPoint(tip,new THREE.Vector3());
-  if(Math.abs(point.x-tip.x)>.16)continue;
+  if(Math.abs(point.x-tip.x)>(a.k===3?.27:.16))continue;
   if(a.k===3?receiverAbove('middle'):fullPress(victimPose)){
    if(a.k!==3)showDodge();
    return;

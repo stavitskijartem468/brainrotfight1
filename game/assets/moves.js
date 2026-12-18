@@ -10,9 +10,12 @@ skillHits.push(ballerinaSpecials.map(move=>({hp:move.damage,reaction:"weak"})));
 skillHits.push([{hp:8,reaction:'weak'},{hp:12},{hp:14,reaction:'strong'},{hp:10,reaction:'medium'}]);
 skillHits.push([{hp:8,reaction:'weak'},{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:3,reaction:'weak'}]);
 skillHits.push([{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'}]);
+function contactPower(fighter,amount){
+ return rebalance&&(fighter===2||fighter===3)?amount*8/10:amount;
+}
 function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  if(!active||duel?.roundWinner!=null)return;
- if(rebalance&&(id===2||id===3))amount=amount*8/10;
+ amount=contactPower(id,amount);
  if(amount>0&&hp>0)window.arenaAudio?.hit(skillSlot,skipReaction?null:reaction,amount>=hp);
  if(special)finishImpact();
  if(skipReaction)reaction=null;

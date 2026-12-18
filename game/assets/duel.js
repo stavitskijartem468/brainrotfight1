@@ -10,6 +10,7 @@ function startDuel(human,second,score=[0,0]){
 }
 function asOpponent(run){
  const d=duel;
+ d.humanMove=action;
  const saved={id,action,move,missiles,bursts,vertical,jumpRequested,jumpDirection,crossLift};
  vertical=d.motion;jumpRequested=false;jumpDirection=0;crossLift=0;
  id=d.cpu;[x,enemy]=[enemy,x];[verticalPose,victimPose]=[victimPose,verticalPose];

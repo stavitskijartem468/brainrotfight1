@@ -320,6 +320,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(active&&!(rebalance&&duel?.cpu===4&&duel.attack?.skill&&duel.attack.k===0)&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
  applyAttackPose(dt);
  if(duel&&active)asOpponent(()=>applyAttackPose(dt));
+ combatHits.resolve();
  if(active&&duel)online?.walk?.sample(w,h,floor);
  if(diagnostic)diagnostic.animation+=performance.now()-poseStart-(diagnostic.collision-collisionBefore);
  if(active&&online&&!online.paint){

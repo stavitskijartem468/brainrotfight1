@@ -77,6 +77,8 @@ function blockThrow(){
 }
 function registerImpact(a,slot,amount,reaction,special=true,index=0){
  if(!active||duel?.roundWinner!=null)return;
+ if(a&&combatHits.capture(slot,index,experiments.damage&&experimentalMove(id,slot)?balanceMoves[id*4+slot].damage[index]:amount,
+   ()=>registerImpact(a,slot,amount,reaction,special,index)))return;
  if(rebalance&&id===4&&slot===3)return fiveTurnImpact(amount,!special);
  const sharkFall=rebalance&&roundRules.sharkFall&&id===3&&(slot===1||slot===3&&index===1);
  const knockdown=sharkFall||rebalance&&((id===0&&slot===2)||(id===4&&slot===1)||(id===7&&slot===2));

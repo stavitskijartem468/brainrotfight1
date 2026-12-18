@@ -7,7 +7,7 @@ basics.push([
  {name:'Низкая подсечка',clip:'LowSweep',hit:10/50,duration:20/50,level:.20},
  {name:'Толчок стопой',clip:'SolePush',hit:11/50,duration:22/50,level:.31}
 ]);
-function patapimHit(k,x,y,followUp=false){
+function patapimHit(k,x,y,followUp=false,contactId=0){
  const point={x,y};
  const hit=skillHits[7][k];
  bursts.push({...point,receiver:opponentId(),spark:true,age:0});
@@ -89,6 +89,10 @@ function poseVineWhip(a){
  const line=arenaGridHeight*arenaLines[victimPose.airborne&&box.min.y>arenaGridHeight*arenaLines.middle?'high':'middle'];
  if(box.min.y>line||box.max.y<line){showDodge();return;}
  a.hit=true;
+ const apply=()=>applyWhipContact(a,receiver,edge,line);
+ if(!combatHits.capture(1,0,skillHits[7][1].hp,apply))apply();
+}
+function applyWhipContact(a,receiver,edge,line){
  patapimHit(1,edge,line);
  const reaction=hitStates[receiver];
  if(!reaction)return;

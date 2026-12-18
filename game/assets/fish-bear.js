@@ -8,10 +8,12 @@ basics.push([
  {name:'Удар когтями',clip:'PawStrike',duration:17/50,hit:8/50,level:.58},
  {name:'Толчок брюхом',clip:'BellyShove',duration:20/50,hit:9/50,level:.58}
 ]);
-function fishBearHit(k,point,followUp=false){
+function fishBearHit(k,point,followUp=false,contactId=0){
  const hit=skillHits[6][k];
  bursts.push({...point,receiver:opponentId(),spark:true,age:0});
 
+ if(k===1&&combatHits.capture(k,contactId,hit.hp,
+   ()=>damage(hit.hp,followUp?null:hit.reaction,!followUp,k)))return;
  damage(hit.hp,followUp?null:hit.reaction,!followUp,k);
 }
 function tickFishBear(a,dt){
@@ -55,7 +57,7 @@ function tickFishBear(a,dt){
    continue;
   }
   const line=arenaGridHeight*arenaLines[low?'low':'middle'];
-  fishBearHit(k,{x:edge,y:THREE.MathUtils.clamp(line,box.min.y,box.max.y)},k===3&&index>0);
+  fishBearHit(k,{x:edge,y:THREE.MathUtils.clamp(line,box.min.y,box.max.y)},k===3&&index>0,index);
   if(k===3&&active){
    const next=contacts[index+1];
    const distanceToNext=next?Math.max(0,next[1]*fishBearScale-distance-.04):Infinity;

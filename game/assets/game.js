@@ -354,7 +354,7 @@ function settle(){
 stick(right,{
   onZone(z){
 
-    if(!active||(online?hitStates[online.fighter]?.turnLock&&hitStates[online.fighter].locked:playerLocked)||botMatch)return;
+    if(!active||duel?.mutual||(online?hitStates[online.fighter]?.turnLock&&hitStates[online.fighter].locked:playerLocked)||botMatch)return;
     if(z===Zone.neutral){locked=false;return;}
     if(locked)return;
     const now=performance.now()/1000;
@@ -420,7 +420,16 @@ function scheduleFrame(){
 }
 function runFrame(now){
  pendingFrame=null;runningFrame=true;
- try{frame(now);}finally{runningFrame=false;}
+ try{
+  // Use the network quantum while two pilot attacks overlap or recover.
+  const paired=duel&&(duel.mutual||combatHits.eligible(id,action)&&combatHits.eligible(duel.cpu,duel.attack));
+  if(!online&&active&&paired&&!window.arcade?.paused){
+   const step=1000/30;
+   last=Math.max(last,now-step*6);
+   while(active&&last+step<=now+1e-6)frame(last+step);
+   scheduleFrame();
+  }else frame(now);
+ }finally{runningFrame=false;}
 }
 function frame(now,network=false){
  if(!network&&countdown){countdownFrame(now);scheduleFrame();return;}
@@ -445,6 +454,8 @@ let rise=0;
 const previousX=x,previousEnemy=enemy;
 if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
 tickCounterRoll(dt);tickReactions(dt);
+if(duel?.mutual&&!hitStates[duel.human]&&!hitStates[duel.cpu])duel.mutual=false;
+combatHits.begin();
 if(network){
  asOpponent(()=>onlineStep(dt,1));
  if(active&&duel.roundWinner===null)onlineStep(dt,0);

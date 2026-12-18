@@ -40,7 +40,7 @@ class Barrier:
             if len(v)<3 or v[2]!=self.round: return
             if (kind=='round_end' and self.phase in ('fight','finishing') and len(v)==5
                     and type(v[3])==int and 1<=v[3]<=p.sent
-                    and type(v[4])==int and v[4] in (0,1)):
+                    and type(v[4])==int and v[4] in (0,1,2)):
                 self.phase='finishing'
                 if p.outcome is None:
                     p.outcome=tuple(v[3:])
@@ -99,11 +99,13 @@ class Barrier:
         if a.outcome!=b.outcome:
             raise asyncio.TimeoutError
         winner=a.outcome[1]
-        self.score[winner]+=1
-        if self.score[winner]==2:
-            self.phase='complete'
-            return winner
-        self.round+=1
+        # 2 means simultaneous KO. Replay the same round without a rating write.
+        if winner != 2:
+            self.score[winner]+=1
+            if self.score[winner]==2:
+                self.phase='complete'
+                return winner
+            self.round+=1
         for p in self.players:
             p.outcome=None
             p.restored=False

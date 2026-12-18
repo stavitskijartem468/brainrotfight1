@@ -65,7 +65,9 @@ let knockout=null
 function finishRound(floor){
  const winner=duel.roundWinner,loser=winner?duel.human:duel.cpu
  const round=1+duel.score[0]+duel.score[1]
- duel.score[winner]++
+ const draw=winner===2
+ if(!draw)duel.score[winner]++
+ else roundLabel('DOUBLE KO',1100)
  active=false
  left.resetStick();right.resetStick()
  combatTrails.reset()
@@ -78,7 +80,7 @@ function finishRound(floor){
  }
  if(winner)action=null
  else duel.attack=null
- knockout={round,winner,final:duel.score[winner]===2,fallen:loser,
+ knockout={round,winner,draw,final:duel.score[winner]===2,fallen:draw?null:loser,
   direction:(Math.sign(enemy-x)||1)*(winner?-1:1),focus:winner?enemy:x,
   time:performance.now(),elapsed:0,center:cx,zoom:scale,floor,tilt:0}
 }
@@ -96,7 +98,7 @@ function drawKnockout(now){
  const paired=action?.pairedThrow||duel.attack?.pairedThrow
  if(!paired&&!shot.fallStart)shot.fallStart=t
  if(!paired)shot.tilt=shot.direction*.95*smooth(t-shot.fallStart,0,.24)
- const zoom=smooth(t,.54,1.24)
+ const zoom=shot.draw?0:smooth(t,.54,1.24)
  const w=innerWidth,h=innerHeight
  cx=THREE.MathUtils.lerp(shot.center,shot.focus,zoom)
  scale=shot.zoom*(1+.48*zoom)
@@ -126,10 +128,11 @@ function drawKnockout(now){
  startDuel(human,cpu,score)
  active=false
  deadline=0;progress('')
+ const nextRound=shot.round+(shot.draw?0:1)
  const s=online
  if(online){
-  Object.assign(s,{phase:'roundReady',round:shot.round+1,tick:0,axis:'',up:false,current:null,controls:[{},{}],mustPaint:false})
+  Object.assign(s,{phase:'roundReady',round:nextRound,tick:0,axis:'',up:false,current:null,controls:[{},{}],mustPaint:false})
   prepareQueue(s)
   sendLoading(s,'round_ready',shot.round)
- }else startCountdown(s,now+3800,shot.round+1)
+ }else startCountdown(s,now+3800,nextRound)
 }

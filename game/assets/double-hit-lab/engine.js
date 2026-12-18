@@ -17,7 +17,7 @@ function resetProbe(opts){
  drawWithRecovery=fast?()=>{}:originalDraw
  for(const i of [a,b]){
   const v=actors[i]
-  v.anim?.stop();v.name=null;v.stepPhase=0
+  v.anim?.stop();v.name=null;v.stepPhase=0;v.spineClock=0;v.rotors?.setTime(0)
  }
  startDuel(a,b)
  duel.health[a]=hpA

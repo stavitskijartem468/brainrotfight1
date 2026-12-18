@@ -63,7 +63,9 @@ const arenaLens={
   if(!move?.skill||this.confirmed.has(move)||this.time-this.lastStrong<.35)return 0;
   const level=+this.slots[fighter][move.k];
   if(level<3)return 0;
-  const remaining=firstStrikeTime[fighter][move.k]-move.t;
+  const remaining=rebalance&&fighter===0&&move.k===2
+   ? (move.flightDuration===undefined ? .25-move.t+.1 : move.flightDuration-move.flightTime)
+   : firstStrikeTime[fighter][move.k]-move.t;
   if(remaining<0)return 0;
   return .15*this.levels[level][0]*(1-THREE.MathUtils.smoothstep(remaining,0,level===3?.16:.18));
  },
@@ -79,7 +81,7 @@ const arenaLens={
    left:Math.max(.03*w,inset('left')),right:Math.min(.97*w,w-inset('right')),
    pads:Math.min(l.top,r.top),innerL:l.right,innerR:r.left};
  },
- frame(w,h,dt,span,left,right,bottom,top){
+ frame(w,h,dt,span,left,right,bottom,top,minScale=0){
   this.time+=dt;
   const now=this.time, mk=cameraMode==='MK',safe=this.bounds(w,h);
   const clamp=THREE.MathUtils.clamp,smooth=THREE.MathUtils.smoothstep;
@@ -150,8 +152,9 @@ const arenaLens={
   const low=THREE.MathUtils.lerp(safe.bottom,Math.min(safe.bottom,safe.pads-h*.01),
     smooth(overlap,-w*.08,0));
   size=Math.min(size,(low-safe.top)/height);
-  scale=Math.max(1,size);
-  cx=clamp(rig.x-h*sx/scale,right-(safe.right-w/2)/scale,left+(w/2-safe.left)/scale);
+  scale=Math.max(1,size,minScale);
+  const panMin=right-(safe.right-w/2)/scale,panMax=left+(w/2-safe.left)/scale;
+  cx=panMin<=panMax?clamp(rig.x-h*sx/scale,panMin,panMax):(panMin+panMax)/2;
   const floor=clamp(center+rig.y*cos*scale+h*sy,safe.top+top*cos*scale,low+bottom*cos*scale);
   cameraRig.current={x:cx,y:rig.y,width:w/scale,yaw:0,foreground:avoid*(dodge?.side||0)};
   return floor;

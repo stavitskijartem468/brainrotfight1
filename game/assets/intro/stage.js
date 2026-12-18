@@ -62,22 +62,16 @@ export function stage(shots, { angle, fixed, type }) {
   renderer.render(scene, camera)
 }
 
-export async function prepare(id, current = () => true) {
+export async function prepare(id) {
   if (actors[id]) return
   const actor = await load(id, scripts[id])
-  if (!current()) return disposeActors([actor])
   actors[id] = actor
   scene.add(actor.root)
 }
 
 export function release() {
-  disposeActors(Object.values(actors))
-  for (const key of Object.keys(actors)) delete actors[key]
-  renderer.renderLists.dispose()
-}
-function disposeActors(list) {
   const disposable = new Set()
-  for (const actor of list) {
+  for (const [id, actor] of Object.entries(actors)) {
     scene.remove(actor.root)
     actor.root.traverse((node) => {
       if (!node.isMesh) return
@@ -88,11 +82,13 @@ function disposeActors(list) {
         for (const value of Object.values(mat)) if (value?.isTexture) disposable.add(value)
       }
     })
+    delete actors[id]
   }
   for (const resource of disposable) {
     resource.dispose()
     if (resource.isTexture) resource.image?.close?.()
   }
+  renderer.renderLists.dispose()
 }
 
 export function resultStage(id, motion, phase) {

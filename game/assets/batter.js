@@ -148,7 +148,7 @@ function animateBatter(v,state){
   state.yaw=(state.yaw||0)+.16*weight;
  }
  v.root.position.set(x,(state.height||0)+(state.heightFraction||0)*fighterHeight[2]+Math.abs(wave)*.018,state.foregroundOffset||0);
- v.root.rotation.y=(state.facing||action?.dir||Math.sign(enemy-x)||1)*Math.PI/2;
+ v.root.rotation.set(0,(state.facing||action?.dir||Math.sign(enemy-x)||1)*Math.PI/2,0);
  v.pose.rotation.order='YXZ';
  v.pose.rotation.set(state.pitch||0,state.yaw||0,state.bank||0);
  v.pose.position.set(0,0,0);
@@ -175,7 +175,7 @@ function animateBatter(v,state){
  }
  if(['GroundPress','ThrownOver'].includes(state.clip)||reaction?.strength==='strong'&&reaction.pose){
   const clip=reaction?.strength==='strong'?'HitStrong':state.clip;
-  const time=reaction?.strength==='strong'?reaction.pose.time:state.time;
+  const time=reaction?.strength==='strong'?(reaction.pose?.time??0):state.time;
   poseLimbs(v,{},0);
   if(v.pressAnim?.getClip().name!==clip){v.pressAnim?.stop();v.pressAnim=v.mixer.clipAction(THREE.AnimationClip.findByName(v.clips,clip));}
   v.pressAnim.play();v.pressAnim.paused=true;v.pressAnim.time=Math.min(time,v.pressAnim.getClip().duration-1e-6);v.mixer.update(0);

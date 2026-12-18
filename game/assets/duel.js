@@ -3,8 +3,9 @@
 let duel=null;
 function startDuel(human,second,score=[0,0]){
  const cpu=second??((human+1+Math.floor(Math.random()*(names.length-1)))%names.length);
- duel={human,cpu,score,roundWinner:null,health:names.map(()=>100),interrupted:[],attack:null,shots:[],sparks:[],
-  motion:createVerticalMovement(),intent:0,attackDelay:.12,think:0,threat:null,dodge:null};
+ duel={human,cpu,health:names.map(()=>100),interrupted:[],attack:null,shots:[],sparks:[],
+  motion:createVerticalMovement(),intent:0,attackDelay:.12,think:0,threat:null,dodge:null,
+  score,roundWinner:null};
  start(human);contactSpacing=bodySpacing(human,cpu);
 }
 function asOpponent(run){
@@ -17,9 +18,11 @@ function asOpponent(run){
   d.attack=action;d.shots=missiles;d.sparks=bursts;
   d.motion=vertical;
   if(d.cancelJump){
-   vertical=createVerticalMovement();jumpRequested=false;jumpDirection=crossLift=0;d.cancelJump=false;
+   vertical=createVerticalMovement();jumpRequested=false;jumpDirection=crossLift=0;
+   d.cancelJump=false;
   }else{
-   vertical=saved.vertical;jumpRequested=saved.jumpRequested;jumpDirection=saved.jumpDirection;crossLift=saved.crossLift;
+   vertical=saved.vertical;jumpRequested=saved.jumpRequested;
+   jumpDirection=saved.jumpDirection;crossLift=saved.crossLift;
   }
   [x,enemy]=[enemy,x];[verticalPose,victimPose]=[victimPose,verticalPose];
   id=saved.id;action=saved.action;hp=d.health[d.cpu];move=saved.move;

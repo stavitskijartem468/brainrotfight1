@@ -12,6 +12,7 @@ function patapimHit(k,x,y,followUp=false){
  const hit=skillHits[7][k];
  bursts.push({...point,receiver:opponentId(),spark:true,age:0});
 
+ if(rebalance&&k===2)return registerImpact(action,k,hit.hp,hit.reaction);
  damage(hit.hp,followUp?null:hit.reaction,!followUp,k);
 }
 function tickPatapim(a,dt){
@@ -41,10 +42,25 @@ function tickPatapim(a,dt){
   });
  }
  if(k===2){
-  x=limitGround(at(1.92696*THREE.MathUtils.smoothstep(t,12/50,48/50)),a.dir);
-  if(!a.hit&&t>=23/50&&before<44/50&&down&&overlaps(x,x+a.dir*patapimScale*.8))showDodge();
-  if(!a.hit&&t>=23/50&&before<44/50&&!down&&overlaps(x,x+a.dir*patapimScale*.8)&&box.min.y<=high&&box.max.y>=middle){
-   a.hit=true;patapimHit(k,point(x+a.dir*.6),Math.max(box.min.y,middle));
+  const smooth=THREE.MathUtils.smoothstep;
+  if(!a.vinePass){
+   x=limitGround(at(1.92696*smooth(t,12/50,48/50)),a.dir);
+   if(!a.hit&&t>=23/50&&before<44/50&&overlaps(x,x+a.dir*patapimScale*.8)){
+    if(down){
+     showDodge();
+     const landing=THREE.MathUtils.clamp(enemy+a.dir*contactSpacing,-8,8);
+     a.vinePass={start:x,landing,time:t};
+    }else if(box.min.y<=high&&box.max.y>=middle){
+     a.hit=true;
+     patapimHit(k,point(x+a.dir*.6),Math.max(box.min.y,middle));
+    }
+   }
+  }
+  if(a.vinePass){
+   const {start,landing,time}=a.vinePass;
+   const flight=smooth(t,time,55/50);
+   x=THREE.MathUtils.lerp(start,landing,flight);
+   a.pose.foregroundOffset=.85*smooth(flight,0,.25)*(1-smooth(flight,.75,1));
   }
  }
  if(k===3&&t>=14/50){

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>
+    Brainrot Arena • Music Quality Lab</title
+  ><link rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1260px;
+      background: #090c15;
+      color: #fafbff;
+      font: 16px system-ui;
+      margin: auto;
+      padding: 2vw;
+      accent-color: #c5ff42;
+    }
+    header,
+    nav,
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    strong,
+    button {
+      font-weight: 950;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      font-size: clamp(23px, 3vw, 46px);
+      margin: 0;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 12px 0;
+    }
+    em,
+    output,
+    a {
+      color: #c5ff42;
+    }
+    output,
+    small {
+      font: 14px monospace;
+    }
+    small {
+      color: #aab8cb;
+    }
+    button {
+      color: white;
+      background: #202c40;
+      border: 1px solid #49556e;
+      border-radius: 4px;
+      padding: 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    button:hover,
+    .on {
+      background: #c5ff42;
+      color: #0b0f18;
+    }
+    nav {
+      margin: 14px 0;
+    }
+    nav button {
+      flex: 1;
+    }
+    #tracks button {
+      text-align: left;
+      min-width: 145px;
+      border-bottom: 4px solid var(--tone);
+    }
+    b {
+      display: block;
+      font: 13px monospace;
+      margin-top: 8px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+    }
+    section {
+      background: #111927;
+      padding: 16px;
+      border-radius: 6px;
+      min-width: 0;
+    }
+    iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: 0;
+      display: block;
+      background: #080b13;
+    }
+    label {
+      margin: 10px 0;
+    }
+    input[type='range'] {
+      width: 46%;
+    }
+    input[type='checkbox'] {
+      width: 18px;
+      height: 18px;
+    }
+    #progress {
+      width: 100%;
+    }
+    #channels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 12px;
+    }
+    #layers label {
+      border-bottom: 1px solid #253044;
+      padding: 3px 0;
+    }
+    #layers input {
+      width: 55%;
+    }
+    #layers span {
+      font-size: 14px;
+    }
+    #layers .off {
+      opacity: 0.5;
+    }
+    #note {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      #tracks button {
+        min-width: 42%;
+      }
+    }
+  </style>
+  <header>
+    <h1>Brainrot Arena <em>/ Music Lab</em></h1>
+    <a href="../audio/">Audio Lab ↗</a>
+  </header>
+  <nav id="tracks"></nav>
+  <main>
+    <section>
+      <header>
+        <h2 id="title">Выберите трек</h2>
+        <output id="clock">00:00</output>
+      </header>
+      <input type="range" min="0" max="1000" value="0" id="progress" aria-label="Позиция" />
+      <nav>
+        <button id="play">Слушать</button><button id="battle">Тестовый бой</button
+        ><button id="full">На весь экран</button>
+      </nav>
+      <iframe id="game" title="Бой в храме" allow="autoplay; fullscreen"></iframe>
+      <header>
+        <h2>Jungle Temple</h2>
+        <output id="state">Загрузка…</output>
+      </header>
+      <div id="channels"></div>
+      <small id="note"
+        >Во время боя интенсивность зависит от здоровья бойцов. В режиме прослушивания меняйте HP
+        вручную.</small
+      >
+    </section>
+    <section>
+      <header>
+        <h2>Микшер</h2>
+        <output id="mood"></output>
+      </header>
+      <label>Музыка<input type="range" value="45" id="volume" /><output id="vol"></output></label>
+      <label
+        >Диктор<input type="range" min="0" max="9" value="4" id="db" /><output id="atten"></output
+      ></label>
+      <label>Адаптивная музыка<input type="checkbox" checked id="adaptive" /></label>
+      <label>HP<input type="range" value="100" id="hp" /><output id="health"></output></label>
+      <h2>Дорожки</h2>
+      <div id="layers"></div>
+      <nav><button id="all">Все слои</button><button id="copy">Копировать</button></nav>
+      <small
+        >Отключите адаптивный режим для ручного сведения всех шести дорожек. Настройки действуют только
+        здесь.</small
+      >
+    </section>
+  </main>
+  <script type="module">
+    import { manager, layers } from './manager.js'
+    const $ = (id) => document.getElementById(id),
+      frame = $('game'),
+      scores = await (await fetch('scores.json')).json()
+    let audio,
+      studio,
+      music,
+      duel = false,
+      key = 'D',
+      busy = false
+    const time = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
+    function lock(v) {
+      busy = v
+      for (const b of document.querySelectorAll('button,input')) b.disabled = v
+      $('hp').disabled = v || duel
+    }
+    function sync() {
+      const hp = +$('hp').value
+      $('health').value = hp
+      $('vol').value = $('volume').value + '%'
+      $('atten').value = '−' + $('db').value + ' дБ'
+      if (!music) return
+      audio.score.volume(+$('volume').value)
+      audio.score.db = +$('db').value
+      audio.score.effects = $('effects').checked
+      audio.score.moves = $('moves').checked
+      for (const k of ['arena', 'announcer']) audio.monitor(k, duel && $(k).checked)
+      audio.monitor('voice', duel && $('moves').checked)
+      music.intensity($('adaptive').checked ? hp : 0)
+    }
+    async function init() {
+      if (music) return
+      await audio.unlock()
+      music = manager(audio.score, scores)
+      window.pilot = music
+      layers.forEach((k,i) => music.layer(i, $(k).value / 100))
+      audio.score.health = (h) => {
+        if (duel && h !== +$('hp').value) {
+          $('hp').value = h
+          sync()
+        }
+      }
+      audio.score.scene = (name) => {
+        if (duel && name !== 'battle') {
+          duel = false
+          music.stop()
+          $('hp').disabled = false
+          sync()
+        }
+      }
+      sync()
+    }
+    async function run(fn) {
+      if (busy) return
+      lock(true)
+      try {
+        await init()
+        await fn()
+      } catch (e) {
+        $('note').textContent = String(e)
+        console.error(e)
+      } finally {
+        lock(false)
+      }
+    }
+    async function choose(k) {
+      await music.select(k)
+      key = k
+      $('title').textContent = scores[k].name
+      for (const b of $('tracks').children) b.classList.toggle('on', b.dataset.key === k)
+    }
+    for (const [i, [k, s]] of Object.entries(scores).entries()) {
+      const b = document.createElement('button')
+      b.dataset.key = k
+      b.style.setProperty('--tone', ['#ff746d', '#41c8ff', '#ffc544', '#cb9aff'][i])
+      b.innerHTML =
+        k + ' / ' + s.name + '<b>' + s.bpm + ' BPM · ' + (s.frames / 48000).toFixed(1) + ' с</b>'
+      b.onclick = () => run(() => choose(k))
+      $('tracks').append(b)
+    }
+    for (const [k, name] of Object.entries({
+      effects: 'Атаки',
+      moves: 'Движения',
+      announcer: 'Диктор',
+      arena: 'Окружение',
+    }))
+      $('channels').insertAdjacentHTML(
+        'beforeend',
+        '<label>' + name + '<input type="checkbox" checked id="' + k + '"></label>',
+      )
+    layers.forEach((k, i) => {
+      $('layers').insertAdjacentHTML(
+        'beforeend',
+        '<label><span>' +
+          ['Ударные', 'Бас', 'Мелодия', 'Атмосфера', 'Перкуссия', 'Напряжение'][i] +
+          '</span><input id="' +
+          k +
+          '" type="range" value="100"></label>',
+      )
+      $(k).oninput = () => music?.layer(i, $(k).value / 100)
+    })
+    for (const el of document.querySelectorAll('#channels input,#volume,#db,#hp,#adaptive'))
+      el.oninput = sync
+    $('all').onclick = () => {
+      $('adaptive').checked = false
+      for (const k of layers) {
+        $(k).value = 100
+        $(k).oninput()
+      }
+      sync()
+    }
+    $('play').onclick = () =>
+      run(async () => {
+        if (duel) {
+          duel = false
+          studio.stop()
+          sync()
+          return
+        }
+        if (!music.status().key) await choose(key)
+        else if (music.status().playing) music.stop()
+        else music.play()
+      })
+    $('battle').onclick = () =>
+      run(async () => {
+        if (!music.status().key) await choose(key)
+        else if (!music.status().playing) music.play()
+        duel = true
+        $('hp').value = 100
+        sync()
+        studio.run('3s1', false, false, true)
+      })
+    $('progress').onchange = () => {
+      if (music?.status().key) music.play((music.status().seconds * $('progress').value) / 1000)
+    }
+    $('full').onclick = () => frame.requestFullscreen()
+    $('copy').onclick = async () => {
+      const config = JSON.stringify({
+        key,
+        ...Object.fromEntries(
+          Array.from(document.querySelectorAll('input:not(#progress)'), (el) => [
+            el.id,
+            el.type === 'checkbox' ? el.checked : +el.value,
+          ]),
+        ),
+      })
+      try {
+        await navigator.clipboard.writeText(config)
+        $('note').textContent = 'Настройки скопированы'
+      } catch {
+        $('note').textContent = config
+      }
+    }
+    setInterval(() => {
+      if (busy || !music) return
+      const s = music.status(),
+        t = music.position()
+      $('clock').value = time(t) + ' / ' + time(s.seconds || 0)
+      if (!$('progress').matches(':active')) $('progress').value = (t / (s.seconds || 1)) * 1000
+      $('play').textContent = duel ? 'Только музыка' : s.playing ? 'Пауза' : 'Слушать'
+      $('mood').value = $('adaptive').checked ? ['Normal', 'Intense', 'Critical'][s.state] : 'Manual'
+      $('state').value = duel ? 'Бой' : s.playing ? 'Музыка' : 'Пауза'
+      for (const i of [4, 5]) $(layers[i]).parentNode.classList.toggle('off', s.state < i - 3)
+    }, 160)
+    lock(true)
+    sync()
+    frame.onload = async () => {
+      const w = frame.contentWindow
+      audio = w.arenaAudio
+      studio = w.audioStudio
+      await studio.ready
+      $('volume').value = audio.levels.music
+      sync()
+      lock(false)
+      $('state').value = 'Готово'
+    }
+    frame.src = '../?audioLab=1&soundLab=1&musicLab=1&arena=temple&quality=Low'
+  </script>
+</html>

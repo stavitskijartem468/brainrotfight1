@@ -155,7 +155,7 @@ window.arenaAudio = (() => {
         volume: v => gain(bus.music, v / 100),
       }
     }
-    if (typeof createSoundscape==='function' && (!lab || query.has('soundLab'))) {
+    if (!lab || query.has('soundLab')) {
       api.soundscape = createSoundscape(ctx, bus.arena, load, buffers)
       if (query.has('soundLab')) api.previewArena = value => {
         levels.arena = Number(value)
@@ -330,7 +330,7 @@ window.arenaAudio = (() => {
     if (!buffers.fire || loopNames.some((k) => !buffers[k]) || loops.pulse || !enabled) return
     const t = ctx.currentTime + 0.025
     for (const [i, k] of loopNames.entries()) {
-      if (i >= 3 && (!window.temple?.live || api.soundscape)) continue
+      if (i >= 3 && (!temple.live || api.soundscape)) continue
       const s = node(k, i < 3 ? 'music' : 'arena', 0, 0, 1)
       if (!s) continue
       loops[k] = s
@@ -699,7 +699,6 @@ window.arenaAudio = (() => {
     levels,
     muted,
     unlock,
-    prepared: () => !!(buffers.bank && buffers.identity && buffers.announcer && buffers.roster && loopNames.every(k=>buffers[k])),
     mixer,
     scene,
     play,

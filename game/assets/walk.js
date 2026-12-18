@@ -1,7 +1,7 @@
 // Display only. Never advance mixers, input history, collision caches or the camera rig here.
 const walkTick=1000/30
 function freeWalk(){
- return active&&duel&&!freeze&&!counterRoll&&!action&&!duel.attack&&!playerLocked&&
+ return active&&duel&&!duel.roundPause&&actors[id]&&actors[duel.cpu]&&!freeze&&!counterRoll&&!action&&!duel.attack&&!playerLocked&&
   !verticalPose.clip&&!victimPose.clip&&!hitStates[id]&&!hitStates[duel.cpu]&&
   !falls[id]&&!falls[duel.cpu]&&!missiles.length&&!bursts.length&&!duel.shots.length&&!duel.sparks.length
 }
@@ -85,13 +85,13 @@ class WalkDisplay{
   this.camera=this.mode==='camera'?0:this.mode==='noFollow'?(p[0]+p[1])/2:
    approachWalk(this.camera,cx,Math.max(.001,dt*.003))
  }
- paint(){
+ paint(render=()=>temple.live?temple.draw((scene,camera)=>renderer3.render(scene,camera)):renderer3.render(scene3,camera3)){
   const now=performance.now(),s=this.session
   if(!this.allowed||!freeWalk()){
    if(this.mode!=='original')drawRooftop(this.w,this.h,this.floor)
    s.trace?.('camera',performance.now(),cx,scale)
    s.trace?.('render',performance.now(),x,enemy,cx)
-   return renderer3.render(scene3,camera3)
+   return render()
   }
   this.update(now)
   const a=actors[id].root,b=actors[duel.cpu].root
@@ -101,7 +101,7 @@ class WalkDisplay{
    camera3.position.x+=this.camera-cx
    s.trace?.('camera',performance.now(),this.camera,scale)
    drawRooftop(this.w,this.h,this.floor,this.camera)
-   renderer3.render(scene3,camera3)
+   render()
    s.trace?.('render',performance.now(),...this.shown,this.camera)
   }finally{
    a.position.x=ax;b.position.x=bx;camera3.position.x=cam
@@ -110,6 +110,6 @@ class WalkDisplay{
  }
  between(){
   if(!this.allowed||!freeWalk()||performance.now()-this.tickTime>150)return
-  if(this.axis||Math.abs(this.shown[0]-x)+Math.abs(this.shown[1]-enemy)+Math.abs(this.camera-cx)>1e-6)this.paint()
+  if(this.axis||Math.abs(this.shown[0]-x)+Math.abs(this.shown[1]-enemy)+Math.abs(this.camera-cx)>1e-6)drawWithRecovery()
  }
 }

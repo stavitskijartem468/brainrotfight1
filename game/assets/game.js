@@ -4,9 +4,10 @@ function bodySpacing(a,b){
  const widths=[capyLength,crocodileLength,batterLength,shark.length,ballerinaLength,elephantLength,fishBearLength,patapimLength];
  return (widths[a]+widths[b])/2-.08*Math.min(widths[a],widths[b]);
 }
-function startBotMatch(){
+async function startBotMatch(){
  const first=Math.floor(Math.random()*names.length);
  const second=(first+1+Math.floor(Math.random()*(names.length-1)))%names.length;
+ await Promise.all([loadFighter(first),loadFighter(second)]);
  start(first);
  botMatch={defender:second,health:names.map(()=>100),wait:.5,elapsed:0,defense:createVerticalMovement()};
  contactSpacing=bodySpacing(first,second);
@@ -62,36 +63,73 @@ function renderUpdate(){
  button.onclick=()=>window.ArenaUpdates?.prompt();
  menu.append(button);
 }
-function menuScreen(title){
+function menuScreen(title,kind=''){
  resetPresentation();
- arenaAudio.scene('menu');
  ratingCleanup?.();
+ menu.className='arcade dialog'+(kind?' '+kind:'');
  menu.style.display='grid';
- menu.innerHTML='<small>BRAINROT ARENA / 116</small>';
+ menu.innerHTML='<small>BRAINROT ARENA</small>';
  const h=document.createElement('h1');h.textContent=title;menu.append(h);
+}
+function showMatchResultAd(resultScreen=menu.querySelector('h1')){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!active&&resultScreen?.isConnected&&resultScreen.getClientRects().length){
+   window.ArenaAds?.showMatchResultAd?.();
+  }
+ }));
 }
 function menuButton(label,click){
  const button=document.createElement('button');button.textContent=label;button.onclick=click;menu.append(button);return button;
 }
 function choose(){
- duel=null;botMatch=null;menuScreen('Режим игры');
+ resetPresentation();
+ window.arenaAudio?.scene('menu');
+ temple.reset();roofPilot.stop();
+ combatTrails.reset();
+ duel=null;botMatch=null;
+ if(window.arcade)return arcade.home();
+ menuScreen('Режим игры');
  menuButton('Игра с ботом',()=>pickFighter(true));
  menuButton('Тренировка',()=>pickFighter(false));
  menuButton('PvP · Онлайн',()=>pickFighter('pvp'));
  menuButton('Рейтинг',()=>ratingMenu(false));
-
+ addAdsMenuButton();
  renderUpdate();window.ArenaUpdates?.check();
 }
+function addAdsMenuButton(){
+ if(window.ArenaAds&&!adsDisabled){
+  const disableAdsButton=menuButton('Отключить рекламу',()=>{
+   window.ArenaAds.disableAds();
+   adsDisabled=true;
+   disableAdsButton.remove();
+  });
+ }
+
+}
+let adsDisabled=false;
 function pickFighter(versus){
+ window.arenaAudio?.announce('select');
+ if(window.arcade)return arcade.picker(versus);
  menuScreen('Выберите бойца');
- names.forEach((name,i)=>{menuButton(name,()=>versus==='pvp'?joinOnline(i):loadLocal(i,versus)).dataset.id=i;});
+ const selectionNames=[
+  'Бурбалони Лулилоли',
+  'Бомбардиро Крокодило',
+  'Тунг Тунг Сахур',
+  'Тралалеро Тралала',
+  'Балерина Капучино',
+  'Лирили Ларила',
+  'Триппи Троппи',
+  'Брр-Брр Патапим'
+ ];
+ selectionNames.forEach((name,i)=>{menuButton(name,()=>versus==='pvp'?joinOnline(i):enterArena(i,versus?pickOpponent(i):i===0?1:0,versus)).dataset.id=i;});
  if(versus==='pvp')diagnosticsButton();
  menuButton('Назад',choose);
 }
 function bars(){
  const first=duel?.human??id,second=duel?.cpu??opponentId();
  function health(label,fighter,value){
-  label.innerHTML=(duel?duel.score[+(fighter===duel.cpu)]+' · ':'')+names[fighter]+' · '+value+' HP<br><progress value='+value+' max=100>';
+  const score=duel?' · Раунды '+duel.score[+(fighter===second)]+'/2':'';
+  label.innerHTML=(window.arcade?.names??names)[fighter]+' · '+value+' HP'+score+'<br><progress value='+value+' max=100>';
  }
  health(p,first,duel?.health[first]??botMatch?.health[first]??100);
  health(e,second,duel?.health[second]??hp);
@@ -225,20 +263,29 @@ function finishImpact(){
  readyAt=0;progress('');inputStatus.textContent='';
 }
 let queued=null;
-function start(i){pendingTap=null;nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=!loadingSession;menu.style.display='none';bars();guide()}
-function end(win){if(!active)return;arenaAudio.scene('menu');
+function start(i){window.arenaAudio?.scene('battle');if(temple.live)temple.load().catch(console.error);else roofPilot.start();combatTrails.reset();pendingTap=null;nextNormal=0;wakeTime.fill(0);falls.fill(null);counterRoll=null;hitTests.hidden=!!duel;throwTest.hidden=i!==2;cameraRig.reset();hitStates.fill(null);playerLocked=false;missiles=[];bursts=[];readyAt=0;highlight(-1);queued=null;inputStatus.textContent='';upHeld=false;crossLift=0;jumpDirection=0;id=i;contactSpacing=id>=5?bodySpacing(i,0):id===4?(ballerinaLength+capyLength)/2-.08*Math.min(ballerinaLength,capyLength):id===3?(shark.length+capyLength)/2-.08*Math.min(shark.length,capyLength):id===2?(batterLength+capyLength)/2-.08*batterLength:(capyLength+crocodileLength)/2-.08*capyLength;x=-2;enemy=2;vertical=createVerticalMovement();verticalPose={};victimPose={};jumpRequested=false;hp=100;cx=0;move=jump=impact=freeze=0;action=null;crouch=locked=false;zone=-1;path='';active=true;menu.style.display='none';bars();guide()}
+
+function end(win){if(!active)return;
+ combatTrails.reset();
  if(online){
   const s=online;active=false;
-  if(s.rated){
-   if(s.ws.readyState===1)s.ws.send(JSON.stringify(['finished',win?0:1]));
-   menuScreen('Проверяем результат…');
-   return;
-  }
-  if(s.ws.readyState===1)s.ws.send('["finished"]');
-  queueMicrotask(()=>{if(online===s)closeOnline(win===(s.seat===0)?'Победа':'Поражение');});
+  if(s.ws.readyState===1)s.ws.send(JSON.stringify(['finished',win?0:1]));
+  menuScreen('Проверяем результат…','arena pending');
   return;
  }
- const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');active=false;menu.style.display='grid';menu.innerHTML='<h1>'+result+'</h1><button>Ещё бой</button>';menu.querySelector('button').onclick=choose}
+ temple.reset();roofPilot.stop();
+ active=false;
+ if(duel&&window.postBattle){
+  document.body.classList.add('finishing');
+  window.postBattle({human:duel.human,cpu:duel.cpu,versus:true,win});
+  return;
+ }
+ const result=botMatch?(botMatch.health[id]===botMatch.health[opponentId()]?'Ничья':names[botMatch.health[id]>botMatch.health[opponentId()]?id:opponentId()]+' — победа'):(win?'Победа':'Поражение');
+ menuScreen(result);
+ menuButton('Ещё бой',choose);
+ if(duel)showMatchResultAd();
+}
+
 function stick(el,events){
  const knob=el.querySelector('.knob');
  let radius,sample;
@@ -260,7 +307,6 @@ function stick(el,events){
 }
 let pendingTap=null;
 function steer(z,s){
- if(!active)return;
  if(online){
   const up=z===Zone.up||(Math.abs(s.x)>.16&&s.y<-.18);
   return sendControl(z===Zone.left?-1:z===Zone.right?1:up&&Math.abs(s.x)>.16?Math.sign(s.x):0,z===Zone.down,up);
@@ -357,6 +403,8 @@ roofImage.onload=()=>{
 };
 roofImage.src='rooftop-wide.png';
 function drawRooftop(w,h,floor,center=cx){
+ if(temple.live){g.clearRect(0,0,w,h);return;}
+ if(roofPilot.background(w,h,floor))return;
  g.fillStyle='#775943';g.fillRect(0,0,w,h);
  if(!roofPlate.width||!roofImage.complete||!roofImage.naturalWidth)return;
  const zoom=Math.max(scale/55,w/roofPlate.width,h/roofPlate.height);
@@ -365,34 +413,34 @@ function drawRooftop(w,h,floor,center=cx){
  const top=Math.max(h-height,Math.min(0,floor-615*zoom));
  g.drawImage(roofPlate,left,top,width,height);
 }
-// Own one pending animation callback, including on reconnect.
-let pendingFrame=null, runningFrame=false;
+let pendingFrame=null,runningFrame=false;
 function scheduleFrame(){
  if(pendingFrame!==null)return;
  pendingFrame=requestAnimationFrame(runFrame);
 }
 function runFrame(now){
  pendingFrame=null;runningFrame=true;
- try{frame(now)}finally{runningFrame=false}
+ try{frame(now);}finally{runningFrame=false;}
 }
 function frame(now,network=false){
- if(!network&&knockout){drawKnockout(now);scheduleFrame();return;}
  if(!network&&countdown){countdownFrame(now);scheduleFrame();return;}
- if(!network&&loadingSession?.animate){
-  loadingSession.animate();
+ if(!network&&knockout){
+  drawKnockout(now);
   scheduleFrame();return;
  }
  if(!network&&online?.seat>=0){
   const s=online,previous=s.tick;
   if(active&&(s.size||s.clock&&!s.ending))drainTicks(s,now);
-  else if(online.ending)closeOnline(online.ending);
+  else if(s.ending)closeOnline(...s.ending);
   if(active&&online===s&&previous===s.tick)s.walk?.between();
   scheduleFrame();return;
  }
  let dt=network?1/30:Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=network?online.tick:now;
 if(!active){if(!network)scheduleFrame();return;}
+if(!network&&window.arcade?.paused){scheduleFrame();return;}
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
 const realDt=dt;
+window.arenaAudio?.advance(dt);
 let rise=0;
 const previousX=x,previousEnemy=enemy;
 if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
@@ -412,14 +460,15 @@ else if(!action&&!playerLocked&&!falls[id]){
 }
 pendingTap=null;
 const attackSide=action?.dir;
+const movingAttack=action;
 const attackClip=action?.pose?.clip;
 const controlledCross=action?.pairedThrow||action?.roll||attackClip==='SandalSlide';
 let carry=0;
-if(action && tickMove(action,attackDelta(dt))){
+if(action && duel?.roundWinner==null && tickMove(action,attackDelta(dt))){
  carry=action.carry||0;
  action=null;
 }
-if(!action&&queued&&active&&!playerLocked){
+if(!action&&queued&&active&&!playerLocked&&duel?.roundWinner==null){
  const command=queued;
  queued=null;
  launch(command);
@@ -428,7 +477,7 @@ if(!action&&queued&&active&&!playerLocked){
   if(remaining>0)tickMove(action,attackDelta(remaining));
  }
 }
-if(attackSide && !controlledCross && !action?.pairedThrow && attackClip!=='VineWhip' && !(id===4&&action?.skill&&action.k===0))x=limitGround(x,attackSide);
+if(attackSide && !controlledCross && !movingAttack.vinePass && !action?.pairedThrow && attackClip!=='VineWhip' && !(id===4&&action?.skill&&action.k===0))x=limitGround(x,attackSide);
 }
 }
 const separation=Math.abs(enemy-x);
@@ -442,26 +491,35 @@ if(separation>maxFightDistance){
  enemy-=direction*excess*(1-playerShare);
 }
 const floor=updateCamera(w,h,realDt),screen=v=>w/2+(v-cx)*scale;
-const diag=online?.perf;
+window.arenaAudio?.tick();
+window.arenaAudio?.characters?.frame(realDt);
+const diag=network?online.perf:null;
 if(network&&!online.paint&&performance.now()>=online.budgetEnd)online.paint=true;
-const paint=!network||online.paint;
-const roofStart=diag?performance.now():0;
-if(paint&&(!online?.walk||online.walk.mode==="original"))drawRooftop(w,h,floor);
-if(diag)diag.render+=performance.now()-roofStart;
-arenaAudio.tick();
+if(!network||online.paint){
+ const roofStart=diag?performance.now():0;
+ if(!online?.walk||online.walk.mode==="original")drawRooftop(w,h,floor);
+ if(diag)diag.render+=performance.now()-roofStart;
+}
 drawModels(w,h,floor,dt,rise,rotorDt);
-const show=!network||online.paint;
-effects(g,screen,floor,active?dt:0,show);
-if(duel&&active)asOpponent(()=>effects(g,screen,floor,dt,show));
-if(active&&duel?.roundWinner!=null)finishRound(floor);
+const effectsLayer=temple.live&&temple.info().ready?sparks:g;
+const paint=!network||online.paint;
+effects(effectsLayer,screen,floor,active?dt:0,paint);
+if(duel&&active)asOpponent(()=>effects(effectsLayer,screen,floor,dt,paint));
+if(duel?.roundWinner!=null)finishRound(floor);
 if(!network)scheduleFrame()}
-readyPanel.hidden=true;
-choose();scheduleFrame();
+menuScreen('Загрузка бойцов…','arena pending');
+menu.append(document.createElement('progress'));
+const arcadeReady=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+arcadeReady.then(()=>{choose();scheduleFrame()}).catch(error=>{
+ console.error(error);
+ menuScreen('Не удалось загрузить бойцов','error');
+ menuButton('Повторить',()=>location.reload()).classList.add('gold');
+});
 const surrender=document.createElement('button');
-surrender.textContent='Сдаться';
-surrender.style.cssText='position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#26353c;color:#eedbc1;font-size:12px;padding:7px 12px';
+surrender.id='pauseGame';
+surrender.setAttribute('aria-label','Пауза или сдача');
 document.body.insertBefore(surrender,menu);
-surrender.onclick=()=>{if(active)online?quitOnline():end(false)};
+surrender.onclick=()=>{if(active)online?quitOnline():window.arcade?arcade.pause():end(false)};
 
 
 

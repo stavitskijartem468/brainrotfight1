@@ -1,3 +1,6 @@
+// Only the isolated timing lab switches rules between runs.
+let rebalance=true, preparationScale=.7;
+const standardLock=.12;
 // Baseline attack values remain in balanceMoves. Apply modifiers once on contact.
 const roundRules={capyDamage:.8,capyTime:.9,sharkFall:true,firstTurn:.120}
 const throwRelease=()=>1.04*roundRules.capyTime
@@ -46,6 +49,7 @@ function experimentMenu(){
   polishMode=(polishMode+1)%4;polishButton.textContent='Пластика 7 · '+polishLabels[polishMode];
  });
  for(const [key,label] of Object.entries(experimentLabels)){
+  if(rebalance&&key==='comet')continue;
   const button=menuButton('',()=>{
    experiments[key]=!experiments[key];
    refresh();
@@ -73,18 +77,17 @@ function blockThrow(){
 }
 function registerImpact(a,slot,amount,reaction,special=true,index=0){
  if(!active||duel?.roundWinner!=null)return;
- if(id===4&&slot===3)return fiveTurnImpact(amount,!special);
- const comet=id===0&&slot===2,roll=id===0&&slot===1;
- const sharkFinisher=id===3&&(slot===1||slot===3&&index===1);
- const knockdown=comet||sharkFinisher&&roundRules.sharkFall;
+ if(rebalance&&id===4&&slot===3)return fiveTurnImpact(amount,!special);
+ const sharkFall=rebalance&&roundRules.sharkFall&&id===3&&(slot===1||slot===3&&index===1);
+ const knockdown=sharkFall||rebalance&&((id===0&&slot===2)||(id===4&&slot===1)||(id===7&&slot===2));
+ const ballet=rebalance&&id===4&&(slot===0||slot===3);
+ if(ballet)return balletImpact(amount,slot);
  if(knockdown)reaction='strong';
  const spec=experimentalMove(id,slot);
- if(!spec)return damage(amount,reaction,special,slot);
+ if(!spec&&!knockdown)return damage(amount,reaction,special,slot);
  const victim=opponentId();
- const base=experiments.damage?spec.damage[index]:amount;
- // 5a28782 applies the approved shark reduction inside damage(). The PvP branch lacks it.
- const multiplier=comet||roll?roundRules.capyDamage:id===3&&(slot===1||slot===3)?.8:1;
- const power=Math.round(base*multiplier*10)/10;
+ const base=spec&&experiments.damage?spec.damage[index]:amount;
+ const power=rebalance&&id===0&&(slot===1||slot===2)?Math.round(base*roundRules.capyDamage*10)/10:base;
  const repeated=a?.connected;
  if(a){
   a.connected=true;
@@ -93,7 +96,9 @@ function registerImpact(a,slot,amount,reaction,special=true,index=0){
  const current=hitStates[victim]?.strength;
  const protectedFall=experiments.reactions&&(current==='strong'||current==='throw');
  const skip=protectedFall||a?.guarded||experiments.reactions&&
-  (repeated&&!knockdown||wakeTime[victim]>0&&reaction==='strong');
+  (repeated&&!sharkFall||wakeTime[victim]>0&&reaction==='strong');
+ const micro=!rebalance&&id===0&&slot===2&&experiments.comet;
+ if(micro&&!skip)reaction='medium';
  damage(power,reaction,special,slot,skip);
  if(skip||!reaction||a?.pairedThrow)return;
  if(knockdown&&duel?.human===victim)duel.cancelJump=true;
@@ -101,7 +106,7 @@ function registerImpact(a,slot,amount,reaction,special=true,index=0){
  if(!state||!experiments.reactions)return;
  if(reaction!=='medium'&&reaction!=='strong')return;
  const strong=reaction==='strong';
- const duration=(strong?.68:.12)*(comet||roll?roundRules.capyTime:1);
+ const duration = micro ? .197 : strong ? (id===0&&slot===2&&rebalance ? .68*roundRules.capyTime : .68) : standardLock;
  const height=fighterHeight[victim];
  const direction=Math.sign(enemy-x)||1;
  const original=state.update;
@@ -138,7 +143,7 @@ function registerImpact(a,slot,amount,reaction,special=true,index=0){
 // End the original strike at its authored speed. Only compress the return
 // if it cannot fit, or let idle play through the remaining recovery.
 function tickMove(a,dt){
- if(id===0&&a.skill&&a.k===2)return tickTimedComet(a,dt);
+ if(rebalance&&id===0&&a.skill&&a.k===2)return tickTimedComet(a,dt);
  const spec=a.skill&&experimentalMove(id,a.k);
  if(!spec||!experiments.recovery||a.pairedThrow)return tickOriginalMove(a,dt);
  if(a.resting){
@@ -176,7 +181,55 @@ function tickMove(a,dt){
  return false;
 }
 
-// Keep the approved flight/lock and impact volume from Combat Timing Lab 5a28782.
+// Advance the authored clock so animation, trails and local audio cues stay together.
+// Split steps at phase boundaries, preserving any unused simulation time.
+function authoredStep(a,dt){
+ let start=0,end,rate;
+ if(id===4&&(a.k===0||a.k===3)){
+  const beats=ballerinaSpecials[a.k].beats;
+  start=beats[0];end=beats.at(-1);
+  rate=(beats[1]-start)/(a.k===0 ? .35 : 16/60);
+ }else if(id===6&&a.k===1||id===7&&a.k===2){
+  end=.24;
+  rate=1/preparationScale;
+ }else return dt;
+ const budget=Math.max(0,dt-Math.max(0,start-a.t));
+ const used=Math.min(budget,Math.max(0,end-Math.max(start,a.t))/rate);
+ return dt+used*(rate-1);
+}
+
+function balletImpact(amount,slot){
+ const victim=opponentId(), human=duel?.human===victim;
+ const falling=['strong','throw'].includes(hitStates[victim]?.strength);
+ const pose=victimPose;
+ if(human){
+  queued=null;path='';deadline=readyAt=0;progress('');inputStatus.textContent='';
+  if(!falling){locked=false;duel.cancelJump=true;}
+ }
+ if(!falling&&pose.clip==='HalfJump'){
+  if(duel&&!human)duel.motion=createVerticalMovement();
+  else if(botMatch)botMatch.defense=createVerticalMovement();
+  if(!pose.airborne)victimPose={};
+ }
+ // Don't consume an attacker's buffered next command on each follow-up.
+ if(action)action.cameraFinished=true;
+ cameraRig.shake(shotProfiles[id][slot][2]);
+ // A later turn can hit during descent. Keep the existing fall clock.
+ const descending=slot===3&&!!falls[victim];
+ damage(amount,'weak',false,slot,falling||descending);
+ if(falling||slot===3||!active)return;
+ const state=hitStates[victim],update=state.update;
+ state.locked=true;state.releaseIn=standardLock;
+ if(human){playerLocked=true;duel.interrupted[victim]=true;}
+ state.update=dt=>{
+  state.releaseIn=Math.max(0,state.releaseIn-dt);
+  state.locked=state.releaseIn>1e-8;
+  return update(dt);
+ };
+}
+
+// The ground shock extends beyond the moving shell. Its outer edge tapers
+// upward, leaving clearance for feet near the apex, behind the impact.
 function cometReach(lift){
  return 1.04-.62*THREE.MathUtils.smoothstep(lift,.45,.5);
 }
@@ -205,7 +258,7 @@ function tickTimedComet(a,dt){
  const pose=comet.cometPose(a.t,a.origin,target,.48);
  Object.assign(a.pose,pose);
  x=limitGround(pose.x,a.dir);
-
+ window.arenaAudio?.motion(a);
  if(!a.swept&&a.flightTime>=a.flightDuration-1e-8){
   a.swept=true;
   if(cometIntersects((enemy-target)*a.dir,victimPose.heightFraction||0))a.damage();

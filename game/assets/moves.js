@@ -12,19 +12,24 @@ skillHits.push([{hp:8,reaction:'weak'},{hp:3,reaction:'weak'},{hp:10,reaction:'w
 skillHits.push([{hp:3,reaction:'weak'},{hp:10,reaction:'weak'},{hp:12,reaction:'medium'},{hp:8,reaction:'weak'}]);
 function damage(amount,reaction,special=true,skillSlot,skipReaction=false){
  if(!active||duel?.roundWinner!=null)return;
+ if(rebalance&&(id===2||id===3))amount=amount*8/10;
+ if(amount>0&&hp>0)window.arenaAudio?.hit(skillSlot,skipReaction?null:reaction,amount>=hp);
  if(special)finishImpact();
  if(skipReaction)reaction=null;
  else if(reaction)beginReaction(opponentId(),reaction);else if(hitStates[opponentId()]?.strength!=='throw')interruptJump(opponentId(),null);
  if(reaction==='medium'||reaction==='strong')impact=.22;
  if(amount>0&&hp>0&&skillSlot!=null)arenaLens.hit(arenaLens.projectile??action,skillSlot);
- hp=Math.max(0,Math.round((hp-amount)*10)/10);
+ if(duel||botMatch)hp=Math.max(0,rebalance?Math.round((hp-amount)*10)/10:hp-amount);
  if(duel){
   duel.health[opponentId()]=hp;
   if(reaction&&reaction!=='weak')duel.interrupted[opponentId()]=true;
  }
  if(botMatch)botMatch.health[opponentId()]=hp;
  bars();
- if(!hp){if(duel)duel.roundWinner=id===duel.human?0:1;else end(true);}
+ if(!hp){
+  if(duel)duel.roundWinner=+(id!==duel.human);
+  else end(true);
+ }
 }
 // Fractions of the receiver's standing height, measured from the arena floor.
 const crocLowTop=.18, crocSalvoTop=.12;
@@ -80,7 +85,9 @@ function initializeMove(a){
  if(!id){
   if(k===1)prepareRoll(a);
   if(k===2){
-   a.comet={};a.castGap=closeGap();
+   if(rebalance){a.comet={};a.castGap=closeGap();return;}
+   a.cometTarget=enemy;
+   a.comet=comet.startComet(start,a.cometTarget,.48);
   }
   return;
  }
@@ -97,6 +104,8 @@ function initializeMove(a){
   launch:(position,j,size)=>{
    const shot={...position,dir,length:k===2?size:.27,powered:k===3,castSource:a};
    if(!a.detachedRocket)missiles.push(shot);
+   if(k===2&&!a.detachedRocket)window.arenaAudio?.rocket(position.x);
+   if(k===3&&!a.detachedRocket)window.arenaAudio?.salvo(position.x,j);
    if(k===2&&!a.detachedRocket)polishRelease.add(a);
    if(k===3&&!a.detachedRocket)crocSalvoRelease.set(a,j);
    return shot;
@@ -254,6 +263,7 @@ function tickPairedThrow(move,dt){
   return pair.done;
  }
  x=pair.attackerX;enemy=pair.victimX;
+ if(pair.time>=.56&&pair.time-dt<.56)window.arenaAudio?.landing(enemy,receiver);
  if(move.sweep){
   move.pairTime=pair.time;
   x=THREE.MathUtils.lerp(move.sweep.start,move.sweep.end,THREE.MathUtils.smoothstep(pair.time,0,.56));
@@ -286,13 +296,9 @@ function tickPairedThrow(move,dt){
 function tickOriginalMove(a,dt){
  if(a.pairedThrow)return tickPairedThrow(a,dt);
  dt=approachImpact(a,dt);
- // Preserve the approved 16/60 s interval between the five kicks.
- if(id===4&&a.skill&&a.k===3){
-  const beats=ballerinaSpecials[3].beats,rate=(beats[1]-beats[0])/(16/60);
-  const budget=Math.max(0,dt-Math.max(0,beats[0]-a.t));
-  dt+=Math.min(budget,Math.max(0,beats.at(-1)-Math.max(beats[0],a.t))/rate)*(rate-1);
- }
+ if(rebalance&&a.skill)dt=authoredStep(a,dt);
  const k=a.k,t=a.t+=dt,d=a.dir,p=a.pose;
+ window.arenaAudio?.motion(a);
  if(id===3&&a.skill){
   const frame=t*24;
   const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
@@ -469,6 +475,7 @@ function effects(background,screen,floor,dt,paint=true){
  }
  for(const m of missiles){
   arenaLens.projectile=m.castSource;
+  window.arenaAudio?.cast(m);
   g=m.passed?sparks:background;
   if(m.butterfly){
    const old=m.x,step=Math.min(dt,m.life);m.age+=step;m.life-=step;m.x+=m.dir*4.2*ballerinaScale*step;

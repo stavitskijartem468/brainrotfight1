@@ -94,7 +94,7 @@ const firstStrikeTime=[
 function isSharkTripleSpin(fighter, move){return fighter===3&&move?.skill&&move.k===2;}
 function approachImpact(a,dt){
  if(!a.skill||a.cameraFinished)return dt;
- const strike=id===0&&a.k===2?.25:firstStrikeTime[id][a.k];
+ const strike=rebalance&&id===0&&a.k===2 ? .25 : firstStrikeTime[id][a.k];
  const approach=Math.min(strike,shotProfiles[id][a.k][1]);
  const start=strike-approach;
  if(a.t+dt<=start||a.t>=strike)return dt;
@@ -138,6 +138,12 @@ function updateCamera(w,h,dt){
  const crossing=verticalPose.clip==='JumpOver'&&verticalPose.airborne;
  const midpoint=crossing&&view?view.target:(x+enemy)/2;
  const a=action?.pose||verticalPose, b=duel?.attack?.pose||victimPose;
+ const spin=isSharkTripleSpin(id,action)?action:
+  isSharkTripleSpin(opponentId(),duel?.attack)?duel.attack:null;
+ // Keep the cast close to the framing it had on entry, even when the
+ // moving fighters briefly exceed the usual horizontal safe area.
+ if(spin&&cameraRig.current)spin.cameraStartScale??=scale;
+ const spinMinScale=(spin?.cameraStartScale??0)/1.015;
  function feet(i,p){return (i===1?.32:0)+(p.height||0)+(p.cameraLift??(p.heightFraction||0)*fighterHeight[i]);}
  // Frame the spin at its grounded height. Its animated lift is brief
  // and should not force the safe-area fit to zoom out before impact.
@@ -151,7 +157,7 @@ function updateCamera(w,h,dt){
  const near=(contactSpacing+(capyLength+crocodileLength)/2)/.45;
  let span=near+(maxCameraWidth-near)*THREE.MathUtils.clamp(
   (Math.abs(enemy-x)-contactSpacing)/(maxFightDistance-contactSpacing),0,1);
- if(cameraMode!=="Legacy")return arenaLens.frame(w,h,dt,span,leftEdge,rightEdge,bottom,top);
+ if(cameraMode!=="Legacy")return arenaLens.frame(w,h,dt,span,leftEdge,rightEdge,bottom,top,spinMinScale);
  requestMovementShot(action,id,x);
  if(duel)requestMovementShot(duel.attack,duel.cpu,enemy);
  if(!view)view={pan:cameraAxis(midpoint),vertical:cameraAxis(midY),width:cameraAxis(span),target:midpoint};
@@ -167,7 +173,7 @@ function updateCamera(w,h,dt){
  const y=rig.y;
  rig.width=Math.min(maxCameraWidth,Math.max(rig.width,(rightEdge-leftEdge)/.94));
  rig.x=THREE.MathUtils.clamp(rig.x,rightEdge-rig.width*.47,leftEdge+rig.width*.47);
- scale=Math.min(w/rig.width,h*.45/Math.max(.25,top-y,y-bottom));
+ scale=Math.max(spinMinScale,Math.min(w/rig.width,h*.45/Math.max(.25,top-y,y-bottom)));
  rig.width=w/scale;
  cx=rig.x-h*shake.horizontal/scale;
  return h*.52+y*Math.cos(cameraPitch)*scale+h*shake.vertical;

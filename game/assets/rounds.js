@@ -20,11 +20,10 @@ function resetPresentation(){
 }
 function startCountdown(s,target=performance.now()+3000,round=1){
  resetPresentation()
- s.phase='countdown'
- if(loadingSession===s)disposeLoading(s)
+ if(s)s.phase='countdown'
  active=false
  countdown={s,target,round,previous:performance.now()}
- arenaAudio.scene('countdown')
+ window.arenaAudio?.scene('countdown')
 }
 function releaseFight(){
  const {s}=countdown
@@ -34,14 +33,17 @@ function releaseFight(){
   zoomReturn.push(layer.animate([{transform:layer.style.transform||'scale(1.09)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'}))
   layer.style.transform=''
  }
- beginMatch(s)
+ active=true
+ last=performance.now()
+ window.arenaAudio?.scene('battle')
+ if(s)s.phase='fight'
 }
 function countdownFrame(now){
  const c=countdown,left=c.target-now
- if(left<=0){releaseFight();return}
+ if(left<=0&&!c.s){releaseFight();return}
  const dt=Math.max(0,Math.min(.05,(now-c.previous)/1000))
  c.previous=now
- const number=Math.ceil(left/1000)
+ const number=Math.max(1,Math.ceil(left/1000))
  const label=number<=3?String(number):c.round>1?'ROUND '+c.round:''
  if(label&&label!==c.label){
   c.label=label
@@ -66,12 +68,13 @@ function finishRound(floor){
  duel.score[winner]++
  active=false
  left.resetStick();right.resetStick()
+ combatTrails.reset()
  bars()
  arenaAudio.play('ko','Announcer',.57,0,1,'announcer',0)
  if(online){
   online.phase='finishing'
   online.size=0;online.queue.fill(undefined)
-  sendReady(online,'round_end',round,online.tick,winner)
+  sendLoading(online,'round_end',round,online.tick,winner)
  }
  if(winner)action=null
  else duel.attack=null
@@ -101,14 +104,14 @@ function drawKnockout(now){
  drawRooftop(w,h,floor)
  drawModels(w,h,floor,dt,0)
  const screen=v=>w/2+(v-cx)*scale
- effects(g,screen,floor,dt,true)
- asOpponent(()=>effects(g,screen,floor,dt,true))
- if(t<1.24||action||duel.attack||falls[shot.fallen]||hitStates[shot.fallen]||t-shot.fallStart<.24)return
+ effects(temple.live&&temple.info().ready?sparks:g,screen,floor,dt,true)
+ asOpponent(()=>effects(temple.live&&temple.info().ready?sparks:g,screen,floor,dt,true))
+ if(t<1.24||(t<5&&(action||duel.attack||falls[shot.fallen]||hitStates[shot.fallen]||t-shot.fallStart<.24)))return
  knockout=null
  if(shot.final){
   if(online){
    online.phase='result'
-   sendReady(online,'round_ready',shot.round)
+   sendLoading(online,'round_ready',shot.round)
   }else{
    active=true
    end(shot.winner===0)
@@ -123,10 +126,10 @@ function drawKnockout(now){
  startDuel(human,cpu,score)
  active=false
  deadline=0;progress('')
- const s=online||{bot:true,pair:[human,cpu]}
+ const s=online
  if(online){
   Object.assign(s,{phase:'roundReady',round:shot.round+1,tick:0,axis:'',up:false,current:null,controls:[{},{}],mustPaint:false})
   prepareQueue(s)
-  sendReady(s,'round_ready',shot.round)
+  sendLoading(s,'round_ready',shot.round)
  }else startCountdown(s,now+3800,shot.round+1)
 }

@@ -25,7 +25,7 @@ class PlaybackClock {
     }
     this.arrival = t;
   }
-  due(t, size, busy) {
+  due(t, size, busy, cap=6) {
     if (this.deadline === null) return 0;
     if (!busy && t - this.lastChange >= 2000) {
       const target = this.jitter > 25 ? 3 : this.jitter > 10 ? 2 : 1;
@@ -40,7 +40,7 @@ class PlaybackClock {
       this.waiting = true;
     }
     if (size) this.waiting = false;
-    return Math.min(size, steps, 6);
+    return Math.min(size, steps, cap);
   }
 }
 function netcodeButtons(){

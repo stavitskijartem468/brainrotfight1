@@ -20,14 +20,16 @@ function closeOnline(message){
 function joinOnline(fighter){
  if(online||loadingSession)return;
  menuScreen('Подключение…');
- const ws=new WebSocket('wss://brainrot-arena.oldpizzeria.ru/pvp');
+ const lab=location.hostname==='127.0.0.1'&&window.movementLab;
+ const ws=lab?lab.socket():new WebSocket('wss://brainrot-arena.oldpizzeria.ru/pvp');
  const s=online={ws,fighter,seat:-1,tick:0,controls:[{},{}],axis:'',up:false};
+ if(lab)Object.assign(s,lab.settings);
  prepareQueue(s);
  menuButton('Отмена',()=>{closeOnline('Поиск отменён');choose();});
  const timer=s.timer=setTimeout(()=>{if(online===s&&s.seat<0)closeOnline('Поиск завершён');},60000);
  ws.onopen=()=>{
   if(online!==s)return;
-  const token=ratingToken();
+  const token=lab?null:ratingToken();
   s.rated=!!token;
   ws.send(JSON.stringify(token?['join',117,fighter,token]:['join',117,fighter]));
  };
@@ -68,10 +70,12 @@ function sendControl(horizontal,down,up,attack=-1){
  if(!s||s.phase!=='fight'||s.seat<0||s.ws.readyState!==1)return;
  const axis=horizontal*2+(+down);
  const jump=up&&!s.up;
+ s.walk?.input(horizontal,!!(down||up));
  s.up=up;
  if(s.axis===axis&&!jump&&attack<0)return;
  s.axis=axis;
  s.current=[horizontal,down,up];
+ s.trace?.("send",performance.now(),horizontal);
  s.ws.send(JSON.stringify([horizontal,+down,+jump,attack]));
 }
 function onlineStep(dt,seat){
@@ -185,6 +189,7 @@ function validControl(c){
 // Fixed 30 Hz input stream. Only the existing animation frame pump consumes it.
 const queueLimit=256;
 function prepareQueue(s){
+ s.walk=new WalkDisplay(s);
  if(bufferedPvP)s.clock=new PlaybackClock();
  s.queue=new Array(queueLimit);
  s.arrived=new Float64Array(queueLimit);
@@ -194,6 +199,7 @@ function prepareQueue(s){
 }
 function queueTick(s,packet,now){
  const n=packet[1];
+ s.trace?.("arrival",now,n);
  if(n!==s.received||s.size===queueLimit){
   if(n<s.received)s.duplicates++;
   else if(n!==s.received)s.gaps++;
@@ -207,7 +213,10 @@ function queueTick(s,packet,now){
 }
 function drainTicks(s,now){
  const begin=performance.now(),d=s.perf;
- const limit=s.clock&&!s.ending?s.clock.due(begin,s.size,action||duel?.attack):Math.min(s.size,6);
+ // At a deep backlog the six-tick ceiling can fall below the arrival rate.
+ // Retain the CPU deadline and process every intervening pose in order.
+ const cap=s.size>=12&&s.mode!=='original'?16:6;
+ const limit=s.clock&&!s.ending?s.clock.due(begin,s.size,action||duel?.attack,cap):Math.min(s.size,cap);
  if(!limit)return;
  if(d)d.begin(begin);
  for(let i=0;i<limit&&active&&online===s;i++){
@@ -348,7 +357,7 @@ class PlaybackClock {
     }
     this.arrival = t;
   }
-  due(t, size, busy) {
+  due(t, size, busy, cap=6) {
     if (this.deadline === null) return 0;
     if (!busy && t - this.lastChange >= 2000) {
       const target = this.jitter > 25 ? 3 : this.jitter > 10 ? 2 : 1;
@@ -363,7 +372,7 @@ class PlaybackClock {
       this.waiting = true;
     }
     if (size) this.waiting = false;
-    return Math.min(size, steps, 6);
+    return Math.min(size, steps, cap);
   }
 }
 function netcodeButtons(){

@@ -342,11 +342,12 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(active&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
  applyAttackPose(dt);
  if(duel&&active)asOpponent(()=>applyAttackPose(dt));
+ online?.walk?.sample(w,h,floor);
  if(d)d.animation+=performance.now()-t-(d.collision-before);
  if(online&&!online.paint){
   if(performance.now()<online.budgetEnd)return;
   online.paint=true;
-  drawRooftop(w,h,floor);
+  if(!online.walk||online.walk.mode==="original")drawRooftop(w,h,floor);
  }
  const renderStart=d?performance.now():0;
  const weight=cameraRig.current?.foreground??0;
@@ -481,7 +482,7 @@ function drawWithRecovery(){
   applyPolish(id,action);
   if(duel)applyPolish(duel.cpu,duel.attack);
   if(actors[2])drawBatFlow(id===2?action:duel?.cpu===2?duel.attack:null);
-  renderer3.render(scene3,camera3);
+  if(online?.walk)online.walk.paint();else renderer3.render(scene3,camera3);
  }finally{
   if(actors[2])restoreBatFlow();
   restorePolish(actors[id]);

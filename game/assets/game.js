@@ -277,7 +277,7 @@ function steer(z,s){
 function releaseMovement(){if(online)return sendControl(0,false,false);move=0;zone=Zone.neutral;upHeld=false;}
 stick(left,{
  onZone:steer,
- onDrag(s){if(online||s.zone===zone)steer(zone,s);},
+ onDrag(s){if(online)steer(s.zone,s);else if(s.zone===zone)steer(zone,s);},
  onLift:releaseMovement,
  onCancel(){releaseMovement();pendingTap=null;}
 });
@@ -354,12 +354,12 @@ roofImage.onload=()=>{
  for(const left of [251,1138])ctx.drawImage(roofImage,left+75,587,64,35,left,587,64,35);
 };
 roofImage.src='rooftop-wide.png';
-function drawRooftop(w,h,floor){
+function drawRooftop(w,h,floor,center=cx){
  g.fillStyle='#775943';g.fillRect(0,0,w,h);
  if(!roofPlate.width||!roofImage.complete||!roofImage.naturalWidth)return;
  const zoom=Math.max(scale/55,w/roofPlate.width,h/roofPlate.height);
  const width=roofPlate.width*zoom,height=roofPlate.height*zoom;
- const left=Math.max(w-width,Math.min(0,(w-width)/2-cx*scale));
+ const left=Math.max(w-width,Math.min(0,(w-width)/2-center*scale));
  const top=Math.max(h-height,Math.min(0,floor-615*zoom));
  g.drawImage(roofPlate,left,top,width,height);
 }
@@ -379,8 +379,10 @@ function frame(now,network=false){
   scheduleFrame();return;
  }
  if(!network&&online?.seat>=0){
-  if(active&&(online.size||online.clock&&!online.ending))drainTicks(online,now);
+  const s=online,previous=s.tick;
+  if(active&&(s.size||s.clock&&!s.ending))drainTicks(s,now);
   else if(online.ending)closeOnline(online.ending);
+  if(active&&online===s&&previous===s.tick)s.walk?.between();
   scheduleFrame();return;
  }
  let dt=network?1/30:Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=network?online.tick:now;
@@ -440,7 +442,7 @@ const diag=online?.perf;
 if(network&&!online.paint&&performance.now()>=online.budgetEnd)online.paint=true;
 const paint=!network||online.paint;
 const roofStart=diag?performance.now():0;
-if(paint)drawRooftop(w,h,floor);
+if(paint&&(!online?.walk||online.walk.mode==="original"))drawRooftop(w,h,floor);
 if(diag)diag.render+=performance.now()-roofStart;
 arenaAudio.tick();
 drawModels(w,h,floor,dt,rise,rotorDt);

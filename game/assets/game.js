@@ -63,6 +63,7 @@ function renderUpdate(){
  menu.append(button);
 }
 function menuScreen(title){
+ resetPresentation();
  arenaAudio.scene('menu');
  ratingCleanup?.();
  menu.style.display='grid';
@@ -259,6 +260,7 @@ function stick(el,events){
 }
 let pendingTap=null;
 function steer(z,s){
+ if(!active)return;
  if(online){
   const up=z===Zone.up||(Math.abs(s.x)>.16&&s.y<-.18);
   return sendControl(z===Zone.left?-1:z===Zone.right?1:up&&Math.abs(s.x)>.16?Math.sign(s.x):0,z===Zone.down,up);
@@ -374,6 +376,7 @@ function runFrame(now){
  try{frame(now)}finally{runningFrame=false}
 }
 function frame(now,network=false){
+ if(!network&&countdown){countdownFrame(now);scheduleFrame();return;}
  if(!network&&loadingSession?.animate){
   loadingSession.animate();
   scheduleFrame();return;

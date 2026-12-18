@@ -31,7 +31,7 @@ function joinOnline(fighter){
   if(online!==s)return;
   const token=lab?null:ratingToken();
   s.rated=!!token;
-  ws.send(JSON.stringify(token?['join',117,fighter,token]:['join',117,fighter]));
+  ws.send(JSON.stringify(token?['join',118,fighter,token]:['join',118,fighter]));
  };
  ws.onclose=()=>{
   clearTimeout(timer);
@@ -58,7 +58,7 @@ function joinOnline(fighter){
   if(s.room&&n===s.room)return loadingMessage(s,type,a,b,t);
   if(type==='end')return terminateAfterTicks(s,n==='win'?'Победа':n==='loss'?'Поражение':n==='draw'?'Ничья':n==='finished'?'Бой завершён':'Бой прерван');
   if(type!=='tick')return;
-  if(s.phase==='armed'&&n===0)beginMatch(s);
+  if(countdown?.s===s&&n===0)releaseFight();
   if(!active||s.phase!=='fight')return;
   if(s.seat<0||!validControl(a)||!validControl(b))return closeOnline('Ошибка команды');
   queueTick(s,packet,t);

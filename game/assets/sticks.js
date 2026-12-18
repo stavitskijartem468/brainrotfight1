@@ -13,6 +13,7 @@ function bindStick(element, { layout, fromCenter = false, deadZone = 0.11, onSam
   let pointer = null, origin, previous, radius;
   const handlers = {
     pointerdown(event) {
+      if(typeof countdown!=='undefined'&&countdown)return;
       const geometry=layout();
       const {x,y,grip}=geometry;
       radius=geometry.radius;

@@ -45,7 +45,7 @@ function disposeLoading(s){
  readyPanel.querySelector('button').onclick=null
  readyPanel.hidden=versusPanel.hidden=true
  if(s.anchor)s.anchor.replaceWith(renderer3.domElement)
- if(s.phase!=='fight'){active=false;duel=null;arenaAudio.scene('menu')}
+ if(s.phase!=='fight'&&s.phase!=='countdown'){active=false;duel=null;arenaAudio.scene('menu')}
 }
 function abortLoading(s,reason){
  if(loadingSession!==s)return
@@ -151,8 +151,7 @@ function loadingMessage(s,type,a,b,now){
   s.begin=setTimeout(()=>startPresentation(s),Math.max(0,a-s.offset-performance.now()))
  }
  if(type==='fight_start'&&s.phase==='finished'&&Number.isFinite(a)){
-  // Tick zero is the release signal. Keep VS visible until it arrives.
-  s.phase='armed'
+  startCountdown(s,a-s.offset)
  }
  showStage(s)
 }
@@ -180,7 +179,7 @@ function startPresentation(s){
    if(t<4.5)return
    s.animate=null
    if(s.room){s.phase='finished';sendReady(s,'intro_finished')}
-   else beginMatch(s)
+   else startCountdown(s)
   }catch(error){console.error(error);abortLoading(s,'Ошибка представления')}
  }
  s.animate=animate
@@ -191,7 +190,7 @@ function beginMatch(s){
  disposeLoading(s)
  pendingTap=null;queued=null;path='';move=0;upHeld=false;jumpRequested=false
  if(s.room){
-  if(new URLSearchParams(location.search).get('pvpPerf')==='1'||diagnosticsEnabled)s.perf=monitorPvP(s)
+  if(!s.perf&&(new URLSearchParams(location.search).get('pvpPerf')==='1'||diagnosticsEnabled))s.perf=monitorPvP(s)
   inputStatus.textContent='Вы — '+names[s.fighter]+(s.seat?' · справа':' · слева')
  }
  last=performance.now()

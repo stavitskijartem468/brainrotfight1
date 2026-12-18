@@ -72,7 +72,7 @@ class Barrier:
         await self.broadcast('intro_start', self.start*1000)
         await asyncio.wait_for(self.wait(lambda: all(p.get('done') for p in self.players)), LIMIT)
         self.phase = 'countdown'
-        target = max(self.start+4.5,time.monotonic())+LEAD
+        target = max(self.start+4.5,time.monotonic())+LEAD+(3 if a['barrier']==118 else 0)
         await self.broadcast('fight_start', target*1000)
         await asyncio.sleep(max(0,target-time.monotonic()))
         await self.wait(lambda: True)

@@ -70,9 +70,9 @@ async def connect(ws):
         if isinstance(hello,list) and len(hello)==3 and hello[0]=='ratings' and type(hello[2])==bool:
             await ws.send(json.dumps(['ratings',*rankings.view(rankings.profile(hello[1]),hello[2])]))
             return
-        if not isinstance(hello,list) or len(hello) not in (3,4) or hello[:2] not in (['join',113],['join',114],['join',117]) or type(hello[2])!=int or not 0<=hello[2]<8:
+        if not isinstance(hello,list) or len(hello) not in (3,4) or hello[:2] not in (['join',113],['join',114],['join',117],['join',118]) or type(hello[2])!=int or not 0<=hello[2]<8:
             return
-        p['barrier']=hello[1]==117
+        p['barrier']=hello[1] if hello[1]>=117 else 0
         if not p['barrier'] and (hello[1]==114) != (len(hello)==4):
             return
         p['id']=hello[2]

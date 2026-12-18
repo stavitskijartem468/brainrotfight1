@@ -14,12 +14,17 @@ const doubleHitRules = [
 })))
 
 const combatHits = {
- enabled: true,
+ // Both peers must opt into the same experimental simulation.
+ enabled: new URLSearchParams(location.search).get('doubleHit')==='pilot',
+ symmetric: true,
  collecting: false,
  pending: new Map(),
  begin() {
   this.pending.clear()
   this.collecting = this.enabled && !!duel && !duel.mutual && active
+ },
+ paired(){
+  return this.enabled && duel && this.eligible(id,action) && this.eligible(duel.cpu,duel.attack)
  },
  eligible(fighter, move) {
   return move?.skill && doubleHitRules[fighter][move.k].enabled && !move.pairedThrow

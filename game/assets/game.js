@@ -422,8 +422,8 @@ function runFrame(now){
  pendingFrame=null;runningFrame=true;
  try{
   // Use the network quantum while two pilot attacks overlap or recover.
-  const paired=duel&&(duel.mutual||combatHits.eligible(id,action)&&combatHits.eligible(duel.cpu,duel.attack));
-  if(!online&&active&&paired&&!window.arcade?.paused){
+  const paired=duel&&(duel.mutual||combatHits.paired());
+  if(combatHits.enabled&&!online&&active&&paired&&!window.arcade?.paused){
    const step=1000/30;
    last=Math.max(last,now-step*6);
    while(active&&last+step<=now+1e-6)frame(last+step);
@@ -444,7 +444,7 @@ function frame(now,network=false){
   if(active&&online===s&&previous===s.tick)s.walk?.between();
   scheduleFrame();return;
  }
- let dt=network?1/30:Math.min(1/24,(now-last)/1000);const rotorDt=dt;last=network?online.tick:now;
+ let dt=network?1/30:Math.min(1/24,(now-last)/1000);if(!network&&combatHits.paired()&&Math.abs(dt-1/30)<1e-8)dt=1/30;const rotorDt=dt;last=network?online.tick:now;
 if(!active){if(!network)scheduleFrame();return;}
 if(!network&&window.arcade?.paused){scheduleFrame();return;}
 let w=innerWidth,h=innerHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -457,8 +457,10 @@ tickCounterRoll(dt);tickReactions(dt);
 if(duel?.mutual&&!hitStates[duel.human]&&!hitStates[duel.cpu])duel.mutual=false;
 combatHits.begin();
 if(network){
- asOpponent(()=>onlineStep(dt,1));
- if(active&&duel.roundWinner===null)onlineStep(dt,0);
+ const reverse=combatHits.paired()&&id>duel.cpu;
+ if(reverse)onlineStep(dt,0);
+ if(active&&duel.roundWinner===null)asOpponent(()=>onlineStep(dt,1));
+ if(!reverse&&active&&duel.roundWinner===null)onlineStep(dt,0);
 }else{
  if(duel&&active)tickDuel(dt);
 if(botMatch)tickBots(dt);

@@ -524,7 +524,7 @@ const temple = (() => {
     renderScale,
     draw,
     get live() {
-      return window === parent
+      return window === parent || location.search === '?doubleHitLab'
     },
     info: () => ({ key, loadedAt: key ? loadedAt : 0, resources: pool.size, ready: !!actorsFX.length }),
   }

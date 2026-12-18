@@ -141,6 +141,15 @@ function resolvePosedContact(){
  const allowance=.08*Math.min(a.max.x-a.min.x,b.max.x-b.min.x);
  const excess=(side>0?a.max.x-b.min.x:b.max.x-a.min.x)-allowance;
  if(excess<=0)return;
+ if(combatHits.symmetric&&combatHits.paired()){
+  const shift=Math.min(excess/2,8+side*x);
+  const push=Math.min(excess-shift,8-side*enemy);
+  const back=Math.min(excess-push,8+side*x);
+  x-=side*back;enemy+=side*push;
+  player.root.position.x-=side*back;
+  target.root.position.x+=side*push;
+  return;
+ }
  const previous=x;
  x=Math.max(-8,Math.min(8,x-side*excess));
  player.root.position.x+=x-previous;
@@ -318,8 +327,10 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  });
  for(const i of [id,opponentId()])alignArenaPose(actors[i],i,i===id?(action?.pose||verticalPose):victimPose);
  if(active&&!(rebalance&&duel?.cpu===4&&duel.attack?.skill&&duel.attack.k===0)&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
- applyAttackPose(dt);
+ const reversePoses=combatHits.paired()&&id>duel.cpu;
+ if(!reversePoses)applyAttackPose(dt);
  if(duel&&active)asOpponent(()=>applyAttackPose(dt));
+ if(reversePoses)applyAttackPose(dt);
  combatHits.resolve();
  if(active&&duel)online?.walk?.sample(w,h,floor);
  if(diagnostic)diagnostic.animation+=performance.now()-poseStart-(diagnostic.collision-collisionBefore);

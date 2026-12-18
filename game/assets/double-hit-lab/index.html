@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Double Hit Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#080e1f;color:#f4f6ff;font:16px system-ui;margin:2vw auto;width:min(1240px,96vw)}h1{font:italic 950 36px system-ui;letter-spacing:-2px}em{color:#ffe735}main{display:grid;grid-template-columns:310px 1fr;gap:22px}aside,section{background:#101b34;padding:18px;border-radius:12px}label{display:block;color:#abc1ed;font-size:14px;margin-bottom:12px}input,select,button{background:#23355a;border:0;border-radius:5px;color:white;font:inherit;padding:9px}input,select{width:100%;margin-top:5px}button{cursor:pointer;margin:4px 2px;font-weight:650}button:hover,button.primary{color:#091635;background:#ffe735}iframe{border:none;width:100%;aspect-ratio:16/9}#peer{position:absolute;left:-200vw;width:640px}output{display:block;color:#7ce6dc;white-space:pre-wrap;line-height:1.75}#map{display:flex;flex-wrap:wrap}#map button{font:12px monospace;white-space:pre;padding:7px}#map .trade{background:#ffe735;color:#091635}@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+<h1>DOUBLE HIT <em>LAB</em></h1>
+<main><aside id="panel">
+<label>Боец A<select id="a"></select></label><label>Боец B<select id="b"></select></label>
+<label>Обработка контакта<select id="policy"><option value="pilot">Пилот · симметрично</option><option value="legacy">Пилот · старая геометрия</option><option value="original">Исходная игра</option></select></label>
+<label>Режим<select id="mode"><option value="pvp">PvP · поток команд</option><option value="local">Локальный</option></select></label>
+<label>Запуск B, шаги по 33,33 мс<input type="number" id="offset" value="3" min="-18" max="18"></label>
+<label>Дополнительная дистанция<input type="number" id="gap" value="0.03" min="0" max="3" step=".01"></label>
+<label>Сторона А<select id="side"><option value="1">Слева</option><option value="-1">Справа</option></select></label>
+<label>Отрисовка<select id="fps"><option>60</option><option>30</option></select></label>
+<label>Скорость<select id="speed"><option>1</option><option>0.5</option><option>0.25</option></select></label>
+<label>Профиль сети<select id="profile"></select></label>
+<label>Пауза сети, мс<input id="pause" type="number" value="150" min="0" max="300"></label>
+</aside><section>
+<iframe id="stage" title="Бой"></iframe><iframe id="peer" title="Второй клиент"></iframe>
+<div id="buttons" hidden><button class="primary" id="play">Пуск</button><button id="step">+1 шаг</button><button id="reset">Сначала</button><button id="scan">Карта ±12</button><button id="compare">Два клиента</button></div>
+<output id="report">Загрузка моделей…</output><div id="map"></div>
+</section></main>
+<script type="module" src="lab.js"></script></html>

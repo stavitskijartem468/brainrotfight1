@@ -92,6 +92,26 @@ async function start(){
  show('Победы строки|'+fighters.join('|'),results,'Автоматические раунды с 100 HP. Доля побед среди решённых. В фильтре стиля оба бота используют одну стратегию. Без результата или ничья — '+groups.filter(r=>r[11]==null||r[11]===2).length+' из '+groups.length+', включая ошибки броска — '+groups.filter(r=>r[12]).length+'. Повторяющиеся политики не дают независимой выборки игроков.')
  })
  },
+ 'Слоты и стороны'(){
+ choose(opt('pair',['Все бойцы',...fighters]),()=>{
+ const f=+$('#pair').value-1
+ const subset=rounds.filter(r=>f===-1||r[0]===f||r[1]===f)
+ const rows=[]
+ function add(label,accept){
+  const trials=subset.filter(r=>accept(r,f<0||r[r[2]%2]===f?0:1))
+  const valid=trials.filter(r=>r[11]===0||r[11]===1)
+  const wins=valid.filter(r=>f<0?r[11]===0:r[r[11]^(r[2]%2)]===f)
+  rows.push([label,trials.length,wins.length,pct(wins.length,valid.length),trials.filter(r=>r[12]).length,trials.filter(r=>r[11]==null&&!r[12]).length])
+ }
+ add('Все',()=>true)
+ if(f>=0)for(let i=0;i<2;i++)add('Слот '+(i+1),(_,m)=>m===i)
+ for(const dir of [1,-1])add(dir===1?'Старт слева':'Старт справа',(r,m)=>r[6]*(m?-1:1)===dir)
+ for(const g of [.1,.85,2.4])add('Зазор '+g,r=>r[5]===g)
+ styles.forEach((s,i)=>add(s,(r,m)=>r[3+(m^(r[2]%2))]===i))
+ show('Условие|Раундов|Побед|Доля решённых боёв с победой|Ошибки|Лимит времени',rows,
+ f===-1?'В общей сводке измеряется победа первого слота независимо от бойца. Направление старта и стиль относятся к первому слоту.':'Показаны победы выбранного бойца с учётом перестановки слотов. Дистанция, стиль и направление менялись по расписанию и могут зависеть друг от друга.')
+ })
+ },
  'Защита и PvP'(){
  choose(opt('def',['Присед','Прыжок'])+opt('lag',['0 мс','23 мс','50 мс','66 мс','172 мс']),()=>{
  const lag=[0,23,50,66,172][+$('#lag').value],delta=Math.ceil(lag*.03)

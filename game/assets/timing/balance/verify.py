@@ -17,7 +17,7 @@ for n,block in enumerate(rows):
  assert [(r[0],r[1]) for r in block]==pairs
  assert all(r[2]==n and 0<r[10]<=1800 and r[11] in (0,1,2,None) and (r[11]==None or r[8+(1-r[11])%2]==0) for r in block)
 print(len(rows)*28,'rounds',sum(bool(r[-1] and r[-1][-1]) for r in C),'trades')
-print('double KO or timeout',sum(r[-1] in (2,None) for b in rows for r in b))
+print('unresolved including failures',sum(r[11] in (2,None) for b in rows for r in b))
 print('four moves',collections.Counter(len(s[5]) for s in S))
 print('no miss', [i for i,p in enumerate(P) if not p.get('miss') and not any(v[4]==0 for v in D[i])])
 I=read('interrupts')

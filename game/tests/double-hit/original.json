@@ -1,0 +1,4924 @@
+[
+ {
+  "i": 0,
+  "k": 0,
+  "name": "Тычок носом",
+  "events": [
+   75
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 75,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 6,
+     "ms": 200,
+     "clip": 200
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 75,
+     "frame": 5,
+     "ms": 83,
+     "clip": 83
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 5,
+     "ms": 83,
+     "clip": 83
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 11,
+     "ms": 183,
+     "clip": 183
+    }
+   ]
+  ]
+ },
+ {
+  "i": 0,
+  "k": 1,
+  "name": "Шлепок лапой",
+  "events": [
+   95
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 95,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 95,
+     "frame": 6,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 6,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    }
+   ]
+  ]
+ },
+ {
+  "i": 0,
+  "k": 2,
+  "name": "Низкая подсечка",
+  "events": [
+   110
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 110,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 110,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 250
+    }
+   ]
+  ]
+ },
+ {
+  "i": 0,
+  "k": 3,
+  "name": "Толчок скорлупой",
+  "events": [
+   125
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 125,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 9,
+     "ms": 300,
+     "clip": 300
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 125,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 17,
+     "ms": 283,
+     "clip": 283
+    }
+   ]
+  ]
+ },
+ {
+  "i": 0,
+  "k": 4,
+  "name": "Укус в прыжке",
+  "events": [
+   291.7
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 291.7,
+     "frame": 15,
+     "ms": 500,
+     "clip": 300
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 15,
+     "ms": 500,
+     "clip": 300
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 15,
+     "ms": 500,
+     "clip": 300
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 19,
+     "ms": 633,
+     "clip": 433
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 26,
+     "ms": 867,
+     "clip": 633
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 291.7,
+     "frame": 30,
+     "ms": 500,
+     "clip": 300
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 30,
+     "ms": 500,
+     "clip": 300
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 30,
+     "ms": 500,
+     "clip": 300
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 38,
+     "ms": 633,
+     "clip": 433
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 52,
+     "ms": 867,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 0,
+  "k": 5,
+  "name": "Перекат",
+  "events": [
+   220,
+   460
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 220,
+     "frame": 8,
+     "ms": 267,
+     "clip": 233
+    },
+    {
+     "type": "Contact",
+     "detail": 10.400000000000006,
+     "frame": 8,
+     "ms": 267,
+     "clip": 233
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 233
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 37,
+     "ms": 1233,
+     "clip": 233
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 40,
+     "ms": 1333,
+     "clip": 233
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 220,
+     "frame": 15,
+     "ms": 250,
+     "clip": 226
+    },
+    {
+     "type": "Contact",
+     "detail": 10.400000000000006,
+     "frame": 15,
+     "ms": 250,
+     "clip": 226
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 226
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 72,
+     "ms": 1200,
+     "clip": 226
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 78,
+     "ms": 1300,
+     "clip": 226
+    }
+   ]
+  ]
+ },
+ {
+  "i": 0,
+  "k": 6,
+  "name": "Комета",
+  "events": [
+   250,
+   480
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 250,
+     "frame": 12,
+     "ms": 400,
+     "clip": 250
+    },
+    {
+     "type": "Contact",
+     "detail": 4.799999999999997,
+     "frame": 15,
+     "ms": 500,
+     "clip": 480
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 15,
+     "ms": 500,
+     "clip": 480
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 15,
+     "ms": 500,
+     "clip": 480
+    },
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 16,
+     "ms": 533,
+     "clip": 504
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 700,
+     "clip": 600
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 34,
+     "ms": 1133,
+     "clip": 600
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 250,
+     "frame": 24,
+     "ms": 400,
+     "clip": 250
+    },
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 30,
+     "ms": 500,
+     "clip": 480
+    },
+    {
+     "type": "Contact",
+     "detail": 4.799999999999997,
+     "frame": 30,
+     "ms": 500,
+     "clip": 480
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 30,
+     "ms": 500,
+     "clip": 480
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 30,
+     "ms": 500,
+     "clip": 480
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 41,
+     "ms": 683,
+     "clip": 600
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 67,
+     "ms": 1117,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 0,
+  "k": 7,
+  "name": "Бросок кокоса",
+  "events": [
+   440
+  ],
+  "mode": "release",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 440,
+     "frame": 17,
+     "ms": 567,
+     "clip": 467
+    },
+    {
+     "type": "Contact",
+     "detail": 7,
+     "frame": 18,
+     "ms": 600,
+     "clip": 500
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 18,
+     "ms": 600,
+     "clip": 500
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 22,
+     "ms": 733,
+     "clip": 633
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 440,
+     "frame": 33,
+     "ms": 550,
+     "clip": 450
+    },
+    {
+     "type": "Contact",
+     "detail": 7,
+     "frame": 35,
+     "ms": 583,
+     "clip": 483
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 35,
+     "ms": 583,
+     "clip": 483
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 44,
+     "ms": 733,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 0,
+  "name": "Тычок рылом",
+  "events": [
+   75
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 75,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 6,
+     "ms": 200,
+     "clip": 200
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 75,
+     "frame": 5,
+     "ms": 83,
+     "clip": 83
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 5,
+     "ms": 83,
+     "clip": 83
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 11,
+     "ms": 183,
+     "clip": 183
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 1,
+  "name": "Щелчок челюстью",
+  "events": [
+   105
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 105,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 105,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 2,
+  "name": "Толчок крылом",
+  "events": [
+   130
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 130,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 9,
+     "ms": 300,
+     "clip": 300
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 130,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 17,
+     "ms": 283,
+     "clip": 283
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 3,
+  "name": "Подбив рылом",
+  "events": [
+   110
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 110,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 110,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 250
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 4,
+  "name": "Укус",
+  "events": [
+   166.7,
+   208.3
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 166.7,
+     "frame": 12,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Contact",
+     "detail": 11,
+     "frame": 12,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 12,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 12,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Active",
+     "detail": 208.3,
+     "frame": 14,
+     "ms": 467,
+     "clip": 236
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 33,
+     "ms": 1100,
+     "clip": 570
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 34,
+     "ms": 1133,
+     "clip": 570
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 166.7,
+     "frame": 24,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Contact",
+     "detail": 11,
+     "frame": 24,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 24,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 24,
+     "ms": 400,
+     "clip": 170
+    },
+    {
+     "type": "Active",
+     "detail": 208.3,
+     "frame": 27,
+     "ms": 450,
+     "clip": 220
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 65,
+     "ms": 1083,
+     "clip": 553
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 68,
+     "ms": 1133,
+     "clip": 553
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 5,
+  "name": "Удар хвостом",
+  "events": [
+   250,
+   291.7
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 250,
+     "frame": 16,
+     "ms": 533,
+     "clip": 252
+    },
+    {
+     "type": "Contact",
+     "detail": 9,
+     "frame": 16,
+     "ms": 533,
+     "clip": 252
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 16,
+     "ms": 533,
+     "clip": 252
+    },
+    {
+     "type": "Active",
+     "detail": 291.7,
+     "frame": 18,
+     "ms": 600,
+     "clip": 319
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 20,
+     "ms": 667,
+     "clip": 385
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 34,
+     "ms": 1133,
+     "clip": 585
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 250,
+     "frame": 32,
+     "ms": 533,
+     "clip": 252
+    },
+    {
+     "type": "Contact",
+     "detail": 9,
+     "frame": 32,
+     "ms": 533,
+     "clip": 252
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 32,
+     "ms": 533,
+     "clip": 252
+    },
+    {
+     "type": "Active",
+     "detail": 291.7,
+     "frame": 35,
+     "ms": 583,
+     "clip": 302
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 40,
+     "ms": 667,
+     "clip": 386
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 67,
+     "ms": 1117,
+     "clip": 586
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 6,
+  "name": "Тяжёлая ракета",
+  "events": [
+   600
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 600,
+     "frame": 25,
+     "ms": 833,
+     "clip": 617
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 25,
+     "ms": 833,
+     "clip": 617
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 25,
+     "ms": 833,
+     "clip": 617
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 27,
+     "ms": 900,
+     "clip": 617
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 600,
+     "frame": 49,
+     "ms": 817,
+     "clip": 600
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 49,
+     "ms": 817,
+     "clip": 600
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 49,
+     "ms": 817,
+     "clip": 600
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 53,
+     "ms": 883,
+     "clip": 617
+    }
+   ]
+  ]
+ },
+ {
+  "i": 1,
+  "k": 7,
+  "name": "Ракетный залп",
+  "events": [
+   300,
+   400,
+   500,
+   600
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 300,
+     "frame": 13,
+     "ms": 433,
+     "clip": 305
+    },
+    {
+     "type": "Active",
+     "detail": 400,
+     "frame": 22,
+     "ms": 733,
+     "clip": 430
+    },
+    {
+     "type": "Contact",
+     "detail": 2,
+     "frame": 22,
+     "ms": 733,
+     "clip": 430
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 22,
+     "ms": 733,
+     "clip": 430
+    },
+    {
+     "type": "Active",
+     "detail": 500,
+     "frame": 25,
+     "ms": 833,
+     "clip": 530
+    },
+    {
+     "type": "Contact",
+     "detail": 2,
+     "frame": 25,
+     "ms": 833,
+     "clip": 530
+    },
+    {
+     "type": "Active",
+     "detail": 600,
+     "frame": 28,
+     "ms": 933,
+     "clip": 630
+    },
+    {
+     "type": "Contact",
+     "detail": 2,
+     "frame": 28,
+     "ms": 933,
+     "clip": 630
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 31,
+     "ms": 1033,
+     "clip": 630
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 300,
+     "frame": 25,
+     "ms": 417,
+     "clip": 301
+    },
+    {
+     "type": "Active",
+     "detail": 400,
+     "frame": 43,
+     "ms": 717,
+     "clip": 413
+    },
+    {
+     "type": "Contact",
+     "detail": 2,
+     "frame": 43,
+     "ms": 717,
+     "clip": 413
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 43,
+     "ms": 717,
+     "clip": 413
+    },
+    {
+     "type": "Active",
+     "detail": 500,
+     "frame": 49,
+     "ms": 817,
+     "clip": 513
+    },
+    {
+     "type": "Contact",
+     "detail": 2,
+     "frame": 49,
+     "ms": 817,
+     "clip": 513
+    },
+    {
+     "type": "Active",
+     "detail": 600,
+     "frame": 55,
+     "ms": 917,
+     "clip": 613
+    },
+    {
+     "type": "Contact",
+     "detail": 2,
+     "frame": 55,
+     "ms": 917,
+     "clip": 613
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 61,
+     "ms": 1017,
+     "clip": 613
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 0,
+  "name": "Боковой удар",
+  "events": [
+   100
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 100,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 100,
+     "frame": 6,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 6,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 1,
+  "name": "Удар сверху",
+  "events": [
+   140
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 140,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 140,
+     "frame": 9,
+     "ms": 150,
+     "clip": 150
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 9,
+     "ms": 150,
+     "clip": 150
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 16,
+     "ms": 267,
+     "clip": 267
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 2,
+  "name": "Удар головой",
+  "events": [
+   110
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 110,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 110,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 3,
+  "name": "Удар ногой",
+  "events": [
+   120
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 120,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 120,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 250
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 4,
+  "name": "Подача",
+  "events": [
+   310
+  ],
+  "mode": "release",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 310,
+     "frame": 13,
+     "ms": 433,
+     "clip": 333
+    },
+    {
+     "type": "Contact",
+     "detail": 5.599999999999994,
+     "frame": 13,
+     "ms": 433,
+     "clip": 333
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 13,
+     "ms": 433,
+     "clip": 333
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 700,
+     "clip": 600
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 310,
+     "frame": 25,
+     "ms": 417,
+     "clip": 317
+    },
+    {
+     "type": "Contact",
+     "detail": 5.599999999999994,
+     "frame": 26,
+     "ms": 433,
+     "clip": 333
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 26,
+     "ms": 433,
+     "clip": 333
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 42,
+     "ms": 700,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 5,
+  "name": "Гигантская бита",
+  "events": [
+   380
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 380,
+     "frame": 17,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Contact",
+     "detail": 10.400000000000006,
+     "frame": 17,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 17,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 700,
+     "clip": 520
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 37,
+     "ms": 1233,
+     "clip": 620
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 380,
+     "frame": 34,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Contact",
+     "detail": 10.400000000000006,
+     "frame": 34,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 34,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 42,
+     "ms": 700,
+     "clip": 520
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 74,
+     "ms": 1233,
+     "clip": 603
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 6,
+  "name": "Три оборота в прыжке",
+  "events": [
+   160,
+   600
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 160,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Contact",
+     "detail": 6.400000000000006,
+     "frame": 7,
+     "ms": 233,
+     "clip": 201
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 7,
+     "ms": 233,
+     "clip": 201
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 39,
+     "ms": 1300,
+     "clip": 201
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 39,
+     "ms": 1300,
+     "clip": 201
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 160,
+     "frame": 10,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Contact",
+     "detail": 6.400000000000006,
+     "frame": 14,
+     "ms": 233,
+     "clip": 201
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 14,
+     "ms": 233,
+     "clip": 201
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 77,
+     "ms": 1283,
+     "clip": 201
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 77,
+     "ms": 1283,
+     "clip": 201
+    }
+   ]
+  ]
+ },
+ {
+  "i": 2,
+  "k": 7,
+  "name": "Вращение с битой",
+  "events": [
+   180,
+   1680
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 180,
+     "frame": 6,
+     "ms": 200,
+     "clip": 200
+    },
+    {
+     "type": "Contact",
+     "detail": 1.5999999999999943,
+     "frame": 21,
+     "ms": 700,
+     "clip": 480
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 700,
+     "clip": 480
+    },
+    {
+     "type": "Contact",
+     "detail": 1.6000000000000085,
+     "frame": 22,
+     "ms": 733,
+     "clip": 513
+    },
+    {
+     "type": "Contact",
+     "detail": 1.5999999999999943,
+     "frame": 31,
+     "ms": 1033,
+     "clip": 813
+    },
+    {
+     "type": "Contact",
+     "detail": 1.6000000000000085,
+     "frame": 40,
+     "ms": 1333,
+     "clip": 1113
+    },
+    {
+     "type": "Contact",
+     "detail": 2.3999999999999915,
+     "frame": 49,
+     "ms": 1633,
+     "clip": 1413
+    },
+    {
+     "type": "Active",
+     "detail": 1680,
+     "frame": 57,
+     "ms": 1900,
+     "clip": 1680
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 63,
+     "ms": 2100,
+     "clip": 1847
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 180,
+     "frame": 11,
+     "ms": 183,
+     "clip": 183
+    },
+    {
+     "type": "Contact",
+     "detail": 1.5999999999999943,
+     "frame": 13,
+     "ms": 217,
+     "clip": 217
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 13,
+     "ms": 217,
+     "clip": 217
+    },
+    {
+     "type": "Contact",
+     "detail": 1.6000000000000085,
+     "frame": 29,
+     "ms": 483,
+     "clip": 483
+    },
+    {
+     "type": "Contact",
+     "detail": 1.5999999999999943,
+     "frame": 47,
+     "ms": 783,
+     "clip": 783
+    },
+    {
+     "type": "Contact",
+     "detail": 1.6000000000000085,
+     "frame": 65,
+     "ms": 1083,
+     "clip": 1083
+    },
+    {
+     "type": "Contact",
+     "detail": 2.3999999999999915,
+     "frame": 83,
+     "ms": 1383,
+     "clip": 1383
+    },
+    {
+     "type": "Active",
+     "detail": 1680,
+     "frame": 101,
+     "ms": 1683,
+     "clip": 1683
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 111,
+     "ms": 1850,
+     "clip": 1833
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 0,
+  "name": "Тычок носом",
+  "events": [
+   95
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 94.60000000000001,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 94.60000000000001,
+     "frame": 6,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 6,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 1,
+  "name": "Удар хвостом",
+  "events": [
+   112
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 111.8,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 111.8,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 16,
+     "ms": 267,
+     "clip": 267
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 2,
+  "name": "Низкая подсечка",
+  "events": [
+   103
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 103.2,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 103.2,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 250
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 3,
+  "name": "Удар кроссовком",
+  "events": [
+   108
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 107.5,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 107.5,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 250
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 4,
+  "name": "Укус в прыжке",
+  "events": [
+   291.7
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 291.7,
+     "frame": 18,
+     "ms": 600,
+     "clip": 319
+    },
+    {
+     "type": "Contact",
+     "detail": 7.200000000000003,
+     "frame": 18,
+     "ms": 600,
+     "clip": 319
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 18,
+     "ms": 600,
+     "clip": 319
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 22,
+     "ms": 733,
+     "clip": 453
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 31,
+     "ms": 1033,
+     "clip": 586
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 291.7,
+     "frame": 35,
+     "ms": 583,
+     "clip": 305
+    },
+    {
+     "type": "Contact",
+     "detail": 7.200000000000003,
+     "frame": 35,
+     "ms": 583,
+     "clip": 305
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 35,
+     "ms": 583,
+     "clip": 305
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 43,
+     "ms": 717,
+     "clip": 439
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 62,
+     "ms": 1033,
+     "clip": 589
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 5,
+  "name": "Хвост в стойке",
+  "events": [
+   333.3
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 333.3,
+     "frame": 17,
+     "ms": 567,
+     "clip": 359
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 17,
+     "ms": 567,
+     "clip": 359
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 17,
+     "ms": 567,
+     "clip": 359
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 17,
+     "ms": 567,
+     "clip": 359
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 32,
+     "ms": 1067,
+     "clip": 1084
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 38,
+     "ms": 1267,
+     "clip": 1084
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 333.3,
+     "frame": 33,
+     "ms": 550,
+     "clip": 341
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 33,
+     "ms": 550,
+     "clip": 341
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 33,
+     "ms": 550,
+     "clip": 341
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 33,
+     "ms": 550,
+     "clip": 341
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 64,
+     "ms": 1067,
+     "clip": 1091
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 74,
+     "ms": 1233,
+     "clip": 1091
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 6,
+  "name": "Тройной разворот",
+  "events": [
+   200,
+   400,
+   600
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 200,
+     "frame": 11,
+     "ms": 367,
+     "clip": 217
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 11,
+     "ms": 367,
+     "clip": 217
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 11,
+     "ms": 367,
+     "clip": 217
+    },
+    {
+     "type": "Active",
+     "detail": 400,
+     "frame": 17,
+     "ms": 567,
+     "clip": 417
+    },
+    {
+     "type": "Contact",
+     "detail": 2.3999999999999915,
+     "frame": 17,
+     "ms": 567,
+     "clip": 417
+    },
+    {
+     "type": "Active",
+     "detail": 600,
+     "frame": 23,
+     "ms": 767,
+     "clip": 617
+    },
+    {
+     "type": "Contact",
+     "detail": 3.200000000000003,
+     "frame": 23,
+     "ms": 767,
+     "clip": 617
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 29,
+     "ms": 967,
+     "clip": 839
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 200,
+     "frame": 21,
+     "ms": 350,
+     "clip": 200
+    },
+    {
+     "type": "Contact",
+     "detail": 2.4000000000000057,
+     "frame": 21,
+     "ms": 350,
+     "clip": 200
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 350,
+     "clip": 200
+    },
+    {
+     "type": "Active",
+     "detail": 400,
+     "frame": 33,
+     "ms": 550,
+     "clip": 400
+    },
+    {
+     "type": "Contact",
+     "detail": 2.3999999999999915,
+     "frame": 33,
+     "ms": 550,
+     "clip": 400
+    },
+    {
+     "type": "Active",
+     "detail": 600,
+     "frame": 45,
+     "ms": 750,
+     "clip": 600
+    },
+    {
+     "type": "Contact",
+     "detail": 3.200000000000003,
+     "frame": 45,
+     "ms": 750,
+     "clip": 600
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 58,
+     "ms": 967,
+     "clip": 841
+    }
+   ]
+  ]
+ },
+ {
+  "i": 3,
+  "k": 7,
+  "name": "Двойное сальто",
+  "events": [
+   208.3,
+   833.3
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 208.3,
+     "frame": 7,
+     "ms": 233,
+     "clip": 249
+    },
+    {
+     "type": "Active",
+     "detail": 833.3,
+     "frame": 25,
+     "ms": 833,
+     "clip": 849
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1618
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 208.3,
+     "frame": 13,
+     "ms": 217,
+     "clip": 218
+    },
+    {
+     "type": "Active",
+     "detail": 833.3,
+     "frame": 50,
+     "ms": 833,
+     "clip": 835
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 82,
+     "ms": 1367,
+     "clip": 1604
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 0,
+  "name": "Пируэт",
+  "events": [
+   83
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 83.33333333333333,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 3,
+     "ms": 100,
+     "clip": 100
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 19,
+     "ms": 633,
+     "clip": 633
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 83.33333333333333,
+     "frame": 5,
+     "ms": 83,
+     "clip": 83
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 5,
+     "ms": 83,
+     "clip": 83
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 36,
+     "ms": 600,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 1,
+  "name": "Гран жете",
+  "events": [
+   375
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 375,
+     "frame": 12,
+     "ms": 400,
+     "clip": 400
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 12,
+     "ms": 400,
+     "clip": 400
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 19,
+     "ms": 633,
+     "clip": 633
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 375,
+     "frame": 23,
+     "ms": 383,
+     "clip": 383
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 23,
+     "ms": 383,
+     "clip": 383
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 36,
+     "ms": 600,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 2,
+  "name": "Фуэте",
+  "events": [
+   500
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 15,
+     "ms": 500,
+     "clip": 500
+    },
+    {
+     "type": "Active",
+     "detail": 500,
+     "frame": 16,
+     "ms": 533,
+     "clip": 533
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 19,
+     "ms": 633,
+     "clip": 633
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 500,
+     "frame": 30,
+     "ms": 500,
+     "clip": 500
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 30,
+     "ms": 500,
+     "clip": 500
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 36,
+     "ms": 600,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 3,
+  "name": "Реверанс",
+  "events": [
+   458
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 458.3333333333333,
+     "frame": 14,
+     "ms": 467,
+     "clip": 467
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 14,
+     "ms": 467,
+     "clip": 467
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 19,
+     "ms": 633,
+     "clip": 633
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 458.3333333333333,
+     "frame": 28,
+     "ms": 467,
+     "clip": 467
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 28,
+     "ms": 467,
+     "clip": 467
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 36,
+     "ms": 600,
+     "clip": 600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 4,
+  "name": "Три гран жете",
+  "events": [
+   315,
+   835,
+   1355
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 315,
+     "frame": 11,
+     "ms": 367,
+     "clip": 317
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 11,
+     "ms": 367,
+     "clip": 317
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 11,
+     "ms": 367,
+     "clip": 317
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 500,
+     "clip": 516
+    },
+    {
+     "type": "Active",
+     "detail": 835,
+     "frame": 22,
+     "ms": 733,
+     "clip": 862
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 22,
+     "ms": 733,
+     "clip": 862
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 22,
+     "ms": 733,
+     "clip": 862
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 26,
+     "ms": 867,
+     "clip": 1060
+    },
+    {
+     "type": "Active",
+     "detail": 1355,
+     "frame": 32,
+     "ms": 1067,
+     "clip": 1357
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 32,
+     "ms": 1067,
+     "clip": 1357
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 32,
+     "ms": 1067,
+     "clip": 1357
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 36,
+     "ms": 1200,
+     "clip": 1490
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1657
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 315,
+     "frame": 22,
+     "ms": 367,
+     "clip": 317
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 22,
+     "ms": 367,
+     "clip": 317
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 22,
+     "ms": 367,
+     "clip": 317
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 30,
+     "ms": 500,
+     "clip": 516
+    },
+    {
+     "type": "Active",
+     "detail": 835,
+     "frame": 43,
+     "ms": 717,
+     "clip": 837
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 43,
+     "ms": 717,
+     "clip": 837
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 43,
+     "ms": 717,
+     "clip": 837
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 51,
+     "ms": 850,
+     "clip": 1036
+    },
+    {
+     "type": "Active",
+     "detail": 1355,
+     "frame": 64,
+     "ms": 1067,
+     "clip": 1357
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 64,
+     "ms": 1067,
+     "clip": 1357
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 64,
+     "ms": 1067,
+     "clip": 1357
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 72,
+     "ms": 1200,
+     "clip": 1490
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 81,
+     "ms": 1350,
+     "clip": 1640
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 5,
+  "name": "Прыжок с ударом чашкой",
+  "events": [
+   375
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 375,
+     "frame": 13,
+     "ms": 433,
+     "clip": 406
+    },
+    {
+     "type": "Contact",
+     "detail": 10,
+     "frame": 13,
+     "ms": 433,
+     "clip": 406
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 13,
+     "ms": 433,
+     "clip": 406
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 13,
+     "ms": 433,
+     "clip": 406
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 24,
+     "ms": 800,
+     "clip": 773
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 34,
+     "ms": 1133,
+     "clip": 773
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 375,
+     "frame": 25,
+     "ms": 417,
+     "clip": 390
+    },
+    {
+     "type": "Contact",
+     "detail": 10,
+     "frame": 25,
+     "ms": 417,
+     "clip": 390
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 25,
+     "ms": 417,
+     "clip": 390
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 25,
+     "ms": 417,
+     "clip": 390
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 47,
+     "ms": 783,
+     "clip": 756
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 66,
+     "ms": 1100,
+     "clip": 756
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 6,
+  "name": "Танец бабочек",
+  "events": [
+   320
+  ],
+  "mode": "release",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 320,
+     "frame": 12,
+     "ms": 400,
+     "clip": 350
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 12,
+     "ms": 400,
+     "clip": 350
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 12,
+     "ms": 400,
+     "clip": 350
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 23,
+     "ms": 767,
+     "clip": 717
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 320,
+     "frame": 23,
+     "ms": 383,
+     "clip": 333
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 24,
+     "ms": 400,
+     "clip": 350
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 24,
+     "ms": 400,
+     "clip": 350
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 45,
+     "ms": 750,
+     "clip": 700
+    }
+   ]
+  ]
+ },
+ {
+  "i": 4,
+  "k": 7,
+  "name": "Пять оборотов с ударом прямой ногой",
+  "events": [
+   354,
+   614,
+   874,
+   1134,
+   1394
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 354,
+     "frame": 17,
+     "ms": 567,
+     "clip": 366
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 17,
+     "ms": 567,
+     "clip": 366
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 17,
+     "ms": 567,
+     "clip": 366
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 700,
+     "clip": 496
+    },
+    {
+     "type": "Active",
+     "detail": 614,
+     "frame": 25,
+     "ms": 833,
+     "clip": 626
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 25,
+     "ms": 833,
+     "clip": 626
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 25,
+     "ms": 833,
+     "clip": 626
+    },
+    {
+     "type": "Active",
+     "detail": 874,
+     "frame": 33,
+     "ms": 1100,
+     "clip": 886
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 33,
+     "ms": 1100,
+     "clip": 886
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 33,
+     "ms": 1100,
+     "clip": 886
+    },
+    {
+     "type": "Active",
+     "detail": 1134,
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1146
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1146
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1146
+    },
+    {
+     "type": "Active",
+     "detail": 1394,
+     "frame": 49,
+     "ms": 1633,
+     "clip": 1407
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 49,
+     "ms": 1633,
+     "clip": 1407
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 49,
+     "ms": 1633,
+     "clip": 1407
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 55,
+     "ms": 1833,
+     "clip": 1607
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 354,
+     "frame": 34,
+     "ms": 567,
+     "clip": 366
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 34,
+     "ms": 567,
+     "clip": 366
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 34,
+     "ms": 567,
+     "clip": 366
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 42,
+     "ms": 700,
+     "clip": 496
+    },
+    {
+     "type": "Active",
+     "detail": 614,
+     "frame": 50,
+     "ms": 833,
+     "clip": 626
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 50,
+     "ms": 833,
+     "clip": 626
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 50,
+     "ms": 833,
+     "clip": 626
+    },
+    {
+     "type": "Active",
+     "detail": 874,
+     "frame": 66,
+     "ms": 1100,
+     "clip": 886
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 66,
+     "ms": 1100,
+     "clip": 886
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 66,
+     "ms": 1100,
+     "clip": 886
+    },
+    {
+     "type": "Active",
+     "detail": 1134,
+     "frame": 82,
+     "ms": 1367,
+     "clip": 1146
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 82,
+     "ms": 1367,
+     "clip": 1146
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 82,
+     "ms": 1367,
+     "clip": 1146
+    },
+    {
+     "type": "Active",
+     "detail": 1394,
+     "frame": 98,
+     "ms": 1633,
+     "clip": 1407
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 98,
+     "ms": 1633,
+     "clip": 1407
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 98,
+     "ms": 1633,
+     "clip": 1407
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 110,
+     "ms": 1833,
+     "clip": 1607
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 0,
+  "name": "Тычок хоботом",
+  "events": [
+   106
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    }
+   ],
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 1,
+  "name": "Подбив бивнями",
+  "events": [
+   120
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 250
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 2,
+  "name": "Подсечка сандалией",
+  "events": [
+   115
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 7,
+     "ms": 117,
+     "clip": 117
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 15,
+     "ms": 250,
+     "clip": 250
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 3,
+  "name": "Толчок корпусом",
+  "events": [
+   125
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 4,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 8,
+     "ms": 267,
+     "clip": 267
+    }
+   ],
+   [
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 8,
+     "ms": 133,
+     "clip": 133
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 16,
+     "ms": 267,
+     "clip": 267
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 4,
+  "name": "Бросок колючки",
+  "events": [
+   833.3
+  ],
+  "mode": "release",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 833.3,
+     "frame": 28,
+     "ms": 933,
+     "clip": 833
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 29,
+     "ms": 967,
+     "clip": 872
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 29,
+     "ms": 967,
+     "clip": 872
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 49,
+     "ms": 1633,
+     "clip": 1650
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 833.3,
+     "frame": 56,
+     "ms": 933,
+     "clip": 833
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 57,
+     "ms": 950,
+     "clip": 853
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 57,
+     "ms": 950,
+     "clip": 853
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 98,
+     "ms": 1633,
+     "clip": 1650
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 5,
+  "name": "Скользящая подсечка",
+  "events": [
+   460,
+   1220
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 20,
+     "ms": 667,
+     "clip": 487
+    },
+    {
+     "type": "Contact",
+     "detail": 10,
+     "frame": 20,
+     "ms": 667,
+     "clip": 487
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 20,
+     "ms": 667,
+     "clip": 487
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 52,
+     "ms": 1733,
+     "clip": 487
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 52,
+     "ms": 1733,
+     "clip": 487
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 39,
+     "ms": 650,
+     "clip": 470
+    },
+    {
+     "type": "Contact",
+     "detail": 10,
+     "frame": 39,
+     "ms": 650,
+     "clip": 470
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 39,
+     "ms": 650,
+     "clip": 470
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 102,
+     "ms": 1700,
+     "clip": 470
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 102,
+     "ms": 1700,
+     "clip": 470
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 6,
+  "name": "Падение на бок",
+  "events": [
+   120,
+   460
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 120,
+     "frame": 10,
+     "ms": 333,
+     "clip": 153
+    },
+    {
+     "type": "Contact",
+     "detail": 14,
+     "frame": 10,
+     "ms": 333,
+     "clip": 153
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 10,
+     "ms": 333,
+     "clip": 153
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 10,
+     "ms": 333,
+     "clip": 153
+    },
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 20,
+     "ms": 667,
+     "clip": 487
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 31,
+     "ms": 1033,
+     "clip": 1209
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 40,
+     "ms": 1333,
+     "clip": 1800
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 120,
+     "frame": 18,
+     "ms": 300,
+     "clip": 120
+    },
+    {
+     "type": "Contact",
+     "detail": 14,
+     "frame": 18,
+     "ms": 300,
+     "clip": 120
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 18,
+     "ms": 300,
+     "clip": 120
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 18,
+     "ms": 300,
+     "clip": 120
+    },
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 39,
+     "ms": 650,
+     "clip": 470
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 59,
+     "ms": 983,
+     "clip": 1127
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 79,
+     "ms": 1317,
+     "clip": 1783
+    }
+   ]
+  ]
+ },
+ {
+  "i": 5,
+  "k": 7,
+  "name": "Цветение кактуса",
+  "events": [
+   340
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 340,
+     "frame": 17,
+     "ms": 567,
+     "clip": 347
+    },
+    {
+     "type": "Contact",
+     "detail": 9,
+     "frame": 17,
+     "ms": 567,
+     "clip": 347
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 17,
+     "ms": 567,
+     "clip": 347
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 700,
+     "clip": 507
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 32,
+     "ms": 1067,
+     "clip": 947
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 340,
+     "frame": 34,
+     "ms": 567,
+     "clip": 347
+    },
+    {
+     "type": "Contact",
+     "detail": 9,
+     "frame": 34,
+     "ms": 567,
+     "clip": 347
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 34,
+     "ms": 567,
+     "clip": 347
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 42,
+     "ms": 700,
+     "clip": 507
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 64,
+     "ms": 1067,
+     "clip": 947
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 0,
+  "name": "Хлёст хвостом",
+  "events": [
+   220
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 220,
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 467,
+     "clip": 467
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 220,
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 27,
+     "ms": 450,
+     "clip": 450
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 1,
+  "name": "Таран",
+  "events": [
+   140
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 140,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 10,
+     "ms": 333,
+     "clip": 333
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 140,
+     "frame": 9,
+     "ms": 150,
+     "clip": 150
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 9,
+     "ms": 150,
+     "clip": 150
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 20,
+     "ms": 333,
+     "clip": 333
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 2,
+  "name": "Удар когтями",
+  "events": [
+   160
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 160,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 11,
+     "ms": 367,
+     "clip": 367
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 160,
+     "frame": 10,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 10,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 350,
+     "clip": 350
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 3,
+  "name": "Толчок брюхом",
+  "events": [
+   180
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 180,
+     "frame": 6,
+     "ms": 200,
+     "clip": 200
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 6,
+     "ms": 200,
+     "clip": 200
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 13,
+     "ms": 433,
+     "clip": 433
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 180,
+     "frame": 11,
+     "ms": 183,
+     "clip": 183
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 11,
+     "ms": 183,
+     "clip": 183
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 24,
+     "ms": 400,
+     "clip": 400
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 4,
+  "name": "Пузырь",
+  "events": [
+   480
+  ],
+  "mode": "release",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 18,
+     "ms": 600,
+     "clip": 500
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 20,
+     "ms": 667,
+     "clip": 567
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 20,
+     "ms": 667,
+     "clip": 567
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 52,
+     "ms": 1733,
+     "clip": 1633
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 35,
+     "ms": 583,
+     "clip": 483
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 40,
+     "ms": 667,
+     "clip": 567
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 40,
+     "ms": 667,
+     "clip": 567
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 102,
+     "ms": 1700,
+     "clip": 1600
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 5,
+  "name": "Удар правой лапой и хвостом",
+  "events": [
+   240,
+   460
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 240,
+     "frame": 9,
+     "ms": 300,
+     "clip": 253
+    },
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 16,
+     "ms": 533,
+     "clip": 486
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 26,
+     "ms": 867,
+     "clip": 820
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 240,
+     "frame": 18,
+     "ms": 300,
+     "clip": 244
+    },
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 31,
+     "ms": 517,
+     "clip": 460
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 52,
+     "ms": 867,
+     "clip": 810
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 6,
+  "name": "Плавучий бросок",
+  "events": [
+   400,
+   646.2
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 400,
+     "frame": 18,
+     "ms": 600,
+     "clip": 420
+    },
+    {
+     "type": "Active",
+     "detail": 646.2,
+     "frame": 25,
+     "ms": 833,
+     "clip": 653
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 37,
+     "ms": 1233,
+     "clip": 1053
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 400,
+     "frame": 35,
+     "ms": 583,
+     "clip": 403
+    },
+    {
+     "type": "Active",
+     "detail": 646.2,
+     "frame": 50,
+     "ms": 833,
+     "clip": 653
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 74,
+     "ms": 1233,
+     "clip": 1053
+    }
+   ]
+  ]
+ },
+ {
+  "i": 6,
+  "k": 7,
+  "name": "Прыжок с хвоста",
+  "events": [
+   480,
+   740,
+   900
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 22,
+     "ms": 733,
+     "clip": 513
+    },
+    {
+     "type": "Active",
+     "detail": 740,
+     "frame": 29,
+     "ms": 967,
+     "clip": 747
+    },
+    {
+     "type": "Active",
+     "detail": 900,
+     "frame": 34,
+     "ms": 1133,
+     "clip": 913
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 45,
+     "ms": 1500,
+     "clip": 1280
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 42,
+     "ms": 700,
+     "clip": 480
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 42,
+     "ms": 700,
+     "clip": 480
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 42,
+     "ms": 700,
+     "clip": 480
+    },
+    {
+     "type": "Active",
+     "detail": 740,
+     "frame": 58,
+     "ms": 967,
+     "clip": 747
+    },
+    {
+     "type": "Active",
+     "detail": 900,
+     "frame": 68,
+     "ms": 1133,
+     "clip": 913
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 90,
+     "ms": 1500,
+     "clip": 1280
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 0,
+  "name": "Тычок веткой",
+  "events": [
+   140
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 140,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 5,
+     "ms": 167,
+     "clip": 167
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 10,
+     "ms": 333,
+     "clip": 333
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 140,
+     "frame": 9,
+     "ms": 150,
+     "clip": 150
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 9,
+     "ms": 150,
+     "clip": 150
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 20,
+     "ms": 333,
+     "clip": 333
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 1,
+  "name": "Удар снизу",
+  "events": [
+   180
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 180,
+     "frame": 6,
+     "ms": 200,
+     "clip": 200
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 6,
+     "ms": 200,
+     "clip": 200
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 12,
+     "ms": 400,
+     "clip": 400
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 180,
+     "frame": 11,
+     "ms": 183,
+     "clip": 183
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 11,
+     "ms": 183,
+     "clip": 183
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 23,
+     "ms": 383,
+     "clip": 383
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 2,
+  "name": "Низкая подсечка",
+  "events": [
+   200
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 200,
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 13,
+     "ms": 433,
+     "clip": 433
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 200,
+     "frame": 12,
+     "ms": 200,
+     "clip": 200
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 12,
+     "ms": 200,
+     "clip": 200
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 24,
+     "ms": 400,
+     "clip": 400
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 3,
+  "name": "Толчок стопой",
+  "events": [
+   220
+  ],
+  "mode": "basic",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 220,
+     "frame": 7,
+     "ms": 233,
+     "clip": 233
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 14,
+     "ms": 467,
+     "clip": 467
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 220,
+     "frame": 14,
+     "ms": 233,
+     "clip": 233
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 27,
+     "ms": 450,
+     "clip": 450
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 4,
+  "name": "Тройной топот",
+  "events": [
+   480,
+   820,
+   1160
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 21,
+     "ms": 700,
+     "clip": 500
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 21,
+     "ms": 700,
+     "clip": 500
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 21,
+     "ms": 700,
+     "clip": 500
+    },
+    {
+     "type": "Active",
+     "detail": 820,
+     "frame": 31,
+     "ms": 1033,
+     "clip": 833
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 31,
+     "ms": 1033,
+     "clip": 833
+    },
+    {
+     "type": "Active",
+     "detail": 1160,
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1167
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 52,
+     "ms": 1733,
+     "clip": 1533
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 480,
+     "frame": 41,
+     "ms": 683,
+     "clip": 483
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 41,
+     "ms": 683,
+     "clip": 483
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 41,
+     "ms": 683,
+     "clip": 483
+    },
+    {
+     "type": "Active",
+     "detail": 820,
+     "frame": 62,
+     "ms": 1033,
+     "clip": 833
+    },
+    {
+     "type": "Contact",
+     "detail": 3,
+     "frame": 62,
+     "ms": 1033,
+     "clip": 833
+    },
+    {
+     "type": "Active",
+     "detail": 1160,
+     "frame": 82,
+     "ms": 1367,
+     "clip": 1167
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 104,
+     "ms": 1733,
+     "clip": 1533
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 5,
+  "name": "Лиственные хлысты",
+  "events": [
+   300,
+   540
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 300,
+     "frame": 13,
+     "ms": 433,
+     "clip": 305
+    },
+    {
+     "type": "Contact",
+     "detail": 10,
+     "frame": 17,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 17,
+     "ms": 567,
+     "clip": 387
+    },
+    {
+     "type": "Active",
+     "detail": 540,
+     "frame": 22,
+     "ms": 733,
+     "clip": 553
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 32,
+     "ms": 1067,
+     "clip": 887
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 300,
+     "frame": 26,
+     "ms": 433,
+     "clip": 305
+    },
+    {
+     "type": "Contact",
+     "detail": 10,
+     "frame": 33,
+     "ms": 550,
+     "clip": 370
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 33,
+     "ms": 550,
+     "clip": 370
+    },
+    {
+     "type": "Active",
+     "detail": 540,
+     "frame": 44,
+     "ms": 733,
+     "clip": 553
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 64,
+     "ms": 1067,
+     "clip": 887
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 6,
+  "name": "Удар с лианы",
+  "events": [
+   460,
+   880
+  ],
+  "mode": "window",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 18,
+     "ms": 600,
+     "clip": 492
+    },
+    {
+     "type": "Contact",
+     "detail": 12,
+     "frame": 18,
+     "ms": 600,
+     "clip": 492
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 18,
+     "ms": 600,
+     "clip": 492
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 18,
+     "ms": 600,
+     "clip": 492
+    },
+    {
+     "type": "Active",
+     "detail": 880,
+     "frame": 30,
+     "ms": 1000,
+     "clip": 892
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 39,
+     "ms": 1300,
+     "clip": 1192
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1259
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 460,
+     "frame": 35,
+     "ms": 583,
+     "clip": 475
+    },
+    {
+     "type": "Contact",
+     "detail": 12,
+     "frame": 35,
+     "ms": 583,
+     "clip": 475
+    },
+    {
+     "type": "Knockdown",
+     "detail": "strong",
+     "frame": 35,
+     "ms": 583,
+     "clip": 475
+    },
+    {
+     "type": "Input Lock",
+     "detail": "",
+     "frame": 35,
+     "ms": 583,
+     "clip": 475
+    },
+    {
+     "type": "Active",
+     "detail": 880,
+     "frame": 60,
+     "ms": 1000,
+     "clip": 892
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 76,
+     "ms": 1267,
+     "clip": 1159
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 81,
+     "ms": 1350,
+     "clip": 1242
+    }
+   ]
+  ]
+ },
+ {
+  "i": 7,
+  "k": 7,
+  "name": "Корневые путы",
+  "events": [
+   520
+  ],
+  "mode": "points",
+  "runs": [
+   [
+    {
+     "type": "Active",
+     "detail": 520,
+     "frame": 20,
+     "ms": 667,
+     "clip": 547
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 20,
+     "ms": 667,
+     "clip": 547
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 20,
+     "ms": 667,
+     "clip": 547
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 41,
+     "ms": 1367,
+     "clip": 1247
+    }
+   ],
+   [
+    {
+     "type": "Active",
+     "detail": 520,
+     "frame": 39,
+     "ms": 650,
+     "clip": 530
+    },
+    {
+     "type": "Contact",
+     "detail": 8,
+     "frame": 39,
+     "ms": 650,
+     "clip": 530
+    },
+    {
+     "type": "Defender Free",
+     "detail": "",
+     "frame": 39,
+     "ms": 650,
+     "clip": 530
+    },
+    {
+     "type": "Attacker Free",
+     "detail": "",
+     "frame": 82,
+     "ms": 1367,
+     "clip": 1247
+    }
+   ]
+  ]
+ }
+]

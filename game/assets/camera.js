@@ -98,7 +98,7 @@ function approachImpact(a,dt){
  const approach=Math.min(strike,shotProfiles[id][a.k][1]);
  const start=strike-approach;
  if(a.t+dt<=start||a.t>=strike)return dt;
- if(closeGap()>duelReach[id][a.k])return dt;
+ if((id===6&&a.k===2)?!a.inRange:closeGap()>duelReach[id][a.k])return dt;
  const ranged=rangedSkillSlots[id].includes(a.k);
  const window=id===4&&a.k===0?.15:ranged?.20:.30;
  const prior=Math.max(0,start-a.t);

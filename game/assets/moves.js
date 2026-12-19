@@ -53,6 +53,10 @@ function initializeMove(a){
  const k=a.k,dir=a.dir,start=a.origin;
  const hit=a.skill?skillHits[id][k]:{hp:3};
  a.pose={};
+ if(id===6&&a.skill&&k===2){
+  a.aim=enemy;
+  a.inRange=(online?duel.trippiGap??closeGap():closeGap())<=duelReach[6][2]+1e-8;
+ }
  a.damage=(followUp=false)=>{
   if(a.hit)return;
   if(!a.skill){
@@ -298,7 +302,11 @@ function tickPairedThrow(move,dt){
 }
 function tickOriginalMove(a,dt){
  if(a.pairedThrow)return tickPairedThrow(a,dt);
- dt=approachImpact(a,dt);
+ if(id===6&&a.skill&&(a.k===2||a.k===3)){
+  const step=trippiStep(a,dt)
+  const cameraStep=approachImpact(a,step)
+  dt=a.k===3?step:cameraStep
+ }else dt=approachImpact(a,dt);
  if(rebalance&&a.skill)dt=authoredStep(a,dt);
  const k=a.k,t=a.t+=dt,d=a.dir,p=a.pose;
  window.arenaAudio?.motion(a);

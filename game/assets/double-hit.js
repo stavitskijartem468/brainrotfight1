@@ -9,7 +9,7 @@ const doubleHitRules = [
  ['projectile','series','series','series'],
  ['series','physical','physical','physical']
 ].map((row, fighter) => row.map((type, slot) => ({
- type, enabled: slot === [0,0,1,0,1,2,1,1][fighter],
+ type, enabled: (fighter===6&&slot>=2)||slot === [0,0,1,0,1,2,1,1][fighter],
  windowMs: 0, reaction: 'mutualKnockdown'
 })))
 

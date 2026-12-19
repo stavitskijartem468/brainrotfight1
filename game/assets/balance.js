@@ -31,7 +31,7 @@ const balanceMoves = [
   {"id":5,"slot":3,"keep":false,"damage":[9],"events":[340],"reaction":"M","hit":500,"miss":650,"mode":"points","resetEvents":"apk101"},
   {"id":6,"slot":0,"keep":true,"damage":[8],"events":[480],"reaction":"W","hit":1120,"miss":1120,"mode":"release","resetEvents":"apk101","controller":"apk101"},
   {"id":6,"slot":1,"keep":true,"damage":[3,3],"events":[240,460],"reaction":"W","hit":340,"miss":340,"mode":"points","resetEvents":"apk101","controller":"apk101"},
-  {"id":6,"slot":2,"keep":true,"damage":[10,10],"events":[400,646.2],"reaction":"W","hit":400,"miss":400,"mode":"points","resetEvents":"apk101","controller":"apk101"},
+  {"id":6,"slot":2,"keep":true,"damage":[8,12],"events":[400,646.2],"reaction":"W","hit":400,"miss":400,"mode":"points","resetEvents":"apk101","controller":"apk101"},
   {"id":6,"slot":3,"keep":true,"damage":[3,3,3],"events":[480,740,900],"reaction":"W","hit":380,"miss":380,"mode":"points","resetEvents":"firstIndexOnly","controller":"apk101"},
   {"id":7,"slot":0,"keep":true,"damage":[3,3,3],"events":[480,820,1160],"reaction":"W","hit":360,"miss":360,"mode":"points","resetEvents":"firstIndexOnly","controller":"apk101"},
   {"id":7,"slot":1,"keep":true,"damage":[10],"events":[300,540],"reaction":"W","hit":340,"miss":340,"mode":"window","resetEvents":"apk101","controller":"apk101"},

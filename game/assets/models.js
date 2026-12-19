@@ -287,7 +287,11 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
     roots.position.x=(a.rootTarget.x-(player?x:enemy))*facing/patapimScale-centerX;
    }
   }
-  if(i===6)v.root.getObjectByName('BubbleProjectile').visible=false;
+  if(i===6){
+   v.root.getObjectByName('BubbleProjectile').visible=false;
+   // These clips already translate Body. The controller owns horizontal travel.
+   v.pose.position.x=clip==='SwimDive'||clip==='TailSpringKick'||clip==='PawTailSpin'?-v.fishFlow.bones.Body.position.x:0;
+  }
   if(i===5){
    const flowerOffset=a?.bloom ? (a.bloom.x-(player?x:enemy))*facing/elephantScale-.77 : 0;
    const shift=clip==='CactusBloom';
@@ -326,7 +330,10 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
    for(let j=0;j<mesh.morphTargetInfluences.length;j++)mesh.morphTargetInfluences[j]=state.weights?.[j]||0;
  });
  for(const i of [id,opponentId()])alignArenaPose(actors[i],i,i===id?(action?.pose||verticalPose):victimPose);
- if(active&&!(rebalance&&duel?.cpu===4&&duel.attack?.skill&&duel.attack.k===0)&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver'))resolvePosedContact();
+ if(active&&!(rebalance&&duel?.cpu===4&&duel.attack?.skill&&duel.attack.k===0)&&!(id===4&&action?.skill&&action.k===0)&&!action?.pose?.stand&&!counterRoll?.hit&&!(verticalPose.clip==='JumpOver'&&verticalPose.airborne)&&!(action?.roll?.crossed&&victimPose.clip==='ThrownOver')){
+  if(duel?.cpu===6&&duel.attack?.skill&&duel.attack.k>0)asOpponent(resolvePosedContact);
+  else resolvePosedContact();
+ }
  const reversePoses=combatHits.paired()&&id>duel.cpu;
  if(!reversePoses)applyAttackPose(dt);
  if(duel&&active)asOpponent(()=>applyAttackPose(dt));
@@ -367,6 +374,7 @@ function drawModels(w,h,floor,dt,playerRise,rotorDt=dt){
  if(foreground){foreground.position.z=depth;foreground.updateMatrixWorld(true);}
 }
 function applyAttackPose(dt){
+ if(id===6&&action?.skill&&action.k===2)swimStrike(action);
  if(active&&id===7&&action?.pose?.clip==='VineWhip')poseVineWhip(action);
  if(active&&id===0&&opponentId()===1&&!action?.pairedThrow&&!action?.comet&&action?.contactTime!==undefined&&
     [1,2].includes(action.k)&&action.t<=17/24&&!action.roll?.crossed){

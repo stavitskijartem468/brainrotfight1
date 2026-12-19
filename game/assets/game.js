@@ -452,6 +452,7 @@ const realDt=dt;
 window.arenaAudio?.advance(dt);
 let rise=0;
 const previousX=x,previousEnemy=enemy;
+if(duel&&(id===6||duel.cpu===6))duel.trippiGap=closeGap();
 if(active){if(path&&performance.now()/1000>deadline)settle();if(freeze>0){const pause=Math.min(dt,freeze);freeze-=pause;dt-=pause}
 tickCounterRoll(dt);tickReactions(dt);
 if(duel?.mutual&&!hitStates[duel.human]&&!hitStates[duel.cpu])duel.mutual=false;
@@ -492,6 +493,10 @@ if(!action&&queued&&active&&!playerLocked&&duel?.roundWinner==null){
 }
 if(attackSide && !controlledCross && !movingAttack.vinePass && !action?.pairedThrow && attackClip!=='VineWhip' && !(id===4&&action?.skill&&action.k===0))x=limitGround(x,attackSide);
 }
+}
+if(active&&duel?.roundWinner==null){
+ if(id===6&&action?.skill&&action.k===2)swimContact(action,dt)
+ if(duel?.cpu===6&&duel.attack?.skill&&duel.attack.k===2)asOpponent(()=>swimContact(action,dt))
 }
 const separation=Math.abs(enemy-x);
 if(separation>maxFightDistance){

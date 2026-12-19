@@ -73,14 +73,16 @@ function passports(){
  }
  return rows
 }
-function bout(a,b,styleA,styleB,seed,gap,side,enabled=false){
+function bout(a,b,styleA,styleB,seed,gap,side,enabled=false,paired=false){
  balanceInit(a,b,gap,enabled,side)
  let state=seed
+ const streams=[a,b].map(f=>seed^(f+1)*7919)
  function rand(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
  const next=[0,0],turn=[0,0],command=[0,0]
  for(let n=0;n<1800&&active;n++){
   let h=[0,0],keys=[-1,-1],down=[0,0]
   for(let m=0;m<2;m++){
+   if(paired)state=streams[m]
    const f=m?b:a,style=m?styleB:styleA,other=m?action:duel.attack
    const gapNow=Math.abs(enemy-x)-contactSpacing,dir=(m?-1:1)*Math.sign(enemy-x)
    if(balanceLocked(f))continue
@@ -93,22 +95,24 @@ function bout(a,b,styleA,styleB,seed,gap,side,enabled=false){
    const list=style===2?[[6,5],[5,4],[5,7],[4,5],[4,7],[5,6],[5,7],[6,5]][f]:
     style===3?[[7,6],[6,7],[4,5],[4,6],[6,4],[4,7],[4,6],[5,6]][f]:null
    let k=list?list[turn[m]++%2]:Math.floor(rand()*8)
-   if(style===5&&rand()<.13){next[m]=n+7;continue}
+   if(style===5&&rand()<.13){next[m]=n+7;streams[m]=state;continue}
    command[m]=1+k
    next[m]=n+(style===5?5+Math.floor(rand()*5):1)+(k>=4?3:1)
+   streams[m]=state
   }
   stepFight(keys[0],keys[1],h[0],h[1],down[1],0,down[0])
  }
  return [duel.health[a],duel.health[b],online.tick,duel.roundWinner]
 }
 function benchBots(){return Array.from({length:6},(_,i)=>bout(i,i+1,i,i,i+1,.3,1))}
-function block(r){
+function block(r,paired=false){
  let result=[]
  for(let a=0;a<8;a++)for(let b=a+1;b<8;b++){
+  if(paired&&a!==6&&b!==6)continue
   const seed=100000*(8*a+b)+(r>>1)+1,flip=r%2
   const sa=(r>>1)%6,sb=(Math.floor(r/12)+sa)%6
   const g=[.1,.85,2.4][(Math.floor(r/2)+Math.floor(r/72))%3],dir=(Math.floor(r/2)+Math.floor(r/216))%2?-1:1
-  let v;try{ v=flip?bout(b,a,sb,sa,seed,g,dir):bout(a,b,sa,sb,seed,g,dir)
+  let v;try{ v=flip?bout(b,a,sb,sa,seed,g,dir,false,paired):bout(a,b,sa,sb,seed,g,dir,false,paired)
   }catch(e){
    if(e.message!=='Invalid throw placement')throw e
    v=[duel.health[duel.human],duel.health[duel.cpu],online.tick,null,e.message,x,enemy]

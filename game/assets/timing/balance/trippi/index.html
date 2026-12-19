@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Триппи Троппи · Combat Balance Intelligence Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:4vw;background:#0b1119;color:#edf3f7;font:16px/1.5 system-ui}
+a,small,em{color:#afff59}h1,h2{font-style:italic;line-height:1.04;text-transform:uppercase}h1{font-size:clamp(34px,6vw,80px);margin:.35em 0}
+h2{margin-top:2em}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #29384b;padding:9px}td:first-child,th:first-child{text-align:left}
+tbody tr:first-child,td:last-child{color:#afff59}th{color:#a5b6cb}section{overflow:auto}
+select,button{background:#1b2939;color:white;font:inherit;border:1px solid #405068;border-radius:6px;padding:.5em}
+label{display:inline-grid;gap:.3em;margin:0 12px 12px 0}
+#map{display:grid;grid-template-columns:repeat(21,minmax(31px,1fr));gap:3px;overflow:auto;text-align:center}
+#map b{display:block;color:#0b1119;padding:.6em 0}#map small{color:#bbc6db}
+figure{margin:0}img{width:100%;display:block;border-radius:8px}#shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:20px}p,figcaption{color:#bbc6db}figcaption{margin-top:.5em}
+</style>
+<small><a href="../">COMBAT BALANCE INTELLIGENCE LAB</a>　 /　 07</small>
+<h1>Триппи <em>Троппи</em></h1>
+<p>Две серии по 7 000 раундов с одинаковыми начальными условиями. Боты меняются слотами. Пилот Double Hit включён только в отдельных проверках.</p>
+<section><table><thead><tr><th>Соперник</th><th>Победы до</th><th>После</th><th>Разница, п. п.</th><th>Средний урон до → после</th></tr></thead><tbody id="results"></tbody></table></section>
+<p id="info"></p>
+<h2>Когда прыгать назад</h2>
+<p>Выберите цель и параметры броска. Верхнее число показывает тик подачи команды относительно первого кадра полёта, нижнее — полученный урон. Зелёная ячейка означает полное уклонение. Один тик занимает 33,33 мс.</p>
+<div id="options"></div><div id="map"></div>
+<p id="timing"></p>
+<h2>Контакты в бою</h2>
+<div id="shots"></div>
+<p><a href="README.md">Методика и ограничения</a> · <a href="summary.json">Итоговые данные</a> · <a href="evade.json">Все окна уклонения</a></p>
+<script type="module">
+const [data,maps]=await Promise.all(['summary','evade'].map(k=>fetch(k+'.json').then(r=>r.json())))
+const names=['Капибара','Крокодило','Сахур','Акула','Балерина','Лирили','Патапим']
+document.querySelector('#results').innerHTML=['Все бои',...names,'Первый слот','Второй слот'].map((name,i)=>{
+ const a=data.before[i],b=data.after[i]
+ return '<tr>'+[name,a.rate+'%',b.rate+'%',(b.rate-a.rate).toFixed(2),a.damage+' → '+b.damage].map(s=>'<td>'+s+'</td>').join('')+'</tr>'
+}).join('')
+document.querySelector('#info').textContent='Исключены ошибки размещения броска и таймауты. До изменений таких боёв '+(data.before[0].errors+data.before[0].timeouts)+', после — '+(data.after[0].errors+data.after[0].timeouts)+'.'
+function option(label,values,labels,initial=0){
+ const el=document.createElement('label'),select=document.createElement('select')
+ el.textContent=label
+ values.forEach((v,i)=>select.add(new Option(labels?.[i]??v,v)))
+ select.selectedIndex=initial
+ select.onchange=draw
+ el.append(select);document.querySelector('#options').append(el)
+ return select
+}
+const fighter=option('Цель',[0,1,2,3,4,5,7],names),gap=option('Зазор',[0,.4,.7,1],null,1),slot=option('Слот Триппи',[0,1],[1,2]),side=option('Старт',[1,-1],['Слева','Справа']),width=option('Окно, мс',[1,1.5,2,3],['33,3','50','66,7','100'],2)
+function draw(){
+ const row=maps[fighter.value].find(([g,s,d,w])=>g==gap.value&&s==slot.value&&d==side.value&&w==width.value)
+ document.querySelector('#map').innerHTML=row[4].map((v,n)=>'<div><small>'+(n-3)+'</small><b style="background:'+(v===0?'#afff59':v===20?'#ff846b':'#ffd854')+'">'+v+'</b></div>').join('')
+ document.querySelector('#timing').textContent='Полных уклонений в этой серии — '+row[4].filter(v=>v===0).length+' из 21. Команда поступает прямо в симуляцию без сетевой задержки.'
+}
+draw()
+for(const [file,title] of [['6-13','Бросок в полёте'],['6-19','Приземление'],['5-8','Лапа по стоящей цели'],['5-15','Хвост против приседа'],['7-10','Первый удар ногой'],['7-18','Второй удар'],['7-23','Третий удар']]){
+ document.querySelector('#shots').insertAdjacentHTML('beforeend','<figure><img loading="lazy" src="'+file+'.jpg" alt="'+title+'"><figcaption>'+title+'</figcaption></figure>')
+}
+</script></html>

@@ -1,0 +1,253 @@
+{
+  "before": [
+    {
+      "n": 7000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 1752,
+      "rate": 25.03,
+      "damage": 61.53
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 135,
+      "rate": 13.5,
+      "damage": 49.32
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 213,
+      "rate": 21.3,
+      "damage": 62.4
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 301,
+      "rate": 30.1,
+      "damage": 70.3
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 531,
+      "rate": 53.1,
+      "damage": 77.72
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 103,
+      "rate": 10.3,
+      "damage": 54.89
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 182,
+      "rate": 18.2,
+      "damage": 52.8
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 287,
+      "rate": 28.7,
+      "damage": 63.29
+    },
+    {
+      "n": 3500,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 1357,
+      "rate": 38.77,
+      "damage": 72.7
+    },
+    {
+      "n": 3500,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 395,
+      "rate": 11.29,
+      "damage": 50.36
+    }
+  ],
+  "after": [
+    {
+      "n": 7000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 3012,
+      "rate": 43.03,
+      "damage": 77.36
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 328,
+      "rate": 32.8,
+      "damage": 72.2
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 343,
+      "rate": 34.3,
+      "damage": 73.93
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 630,
+      "rate": 63.0,
+      "damage": 89.74
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 663,
+      "rate": 66.3,
+      "damage": 85.12
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 304,
+      "rate": 30.4,
+      "damage": 74.76
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 267,
+      "rate": 26.7,
+      "damage": 69.25
+    },
+    {
+      "n": 1000,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 477,
+      "rate": 47.7,
+      "damage": 76.52
+    },
+    {
+      "n": 3500,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 1509,
+      "rate": 43.11,
+      "damage": 77.09
+    },
+    {
+      "n": 3500,
+      "errors": 0,
+      "timeouts": 0,
+      "wins": 1503,
+      "rate": 42.94,
+      "damage": 77.63
+    }
+  ],
+  "old": [
+    {
+      "first": [
+        8
+      ],
+      "damage": 2.13,
+      "miss": 522,
+      "total": 896,
+      "counter": 112,
+      "denied": 12,
+      "trade": 0,
+      "walls": 28,
+      "tests": 56
+    },
+    {
+      "first": [
+        17
+      ],
+      "damage": 5.74,
+      "miss": 554,
+      "total": 896,
+      "counter": 112,
+      "denied": 12,
+      "trade": 10,
+      "walls": 36,
+      "tests": 56
+    },
+    {
+      "first": [
+        20
+      ],
+      "damage": 3.08,
+      "miss": 338,
+      "total": 896,
+      "counter": 112,
+      "denied": 0,
+      "trade": 28,
+      "walls": 28,
+      "tests": 56
+    }
+  ],
+  "new": [
+    {
+      "first": [
+        8
+      ],
+      "damage": 4.1,
+      "miss": 120,
+      "total": 896,
+      "counter": 112,
+      "denied": 0,
+      "trade": 66,
+      "walls": 56,
+      "tests": 56
+    },
+    {
+      "first": [
+        13
+      ],
+      "damage": 19.89,
+      "miss": 0,
+      "total": 896,
+      "counter": 112,
+      "denied": 0,
+      "trade": 24,
+      "walls": 56,
+      "tests": 56
+    },
+    {
+      "first": [
+        10
+      ],
+      "damage": 5.89,
+      "miss": 116,
+      "total": 896,
+      "counter": 112,
+      "denied": 0,
+      "trade": 30,
+      "walls": 56,
+      "tests": 56
+    }
+  ],
+  "peers": {
+    "comparisons": 4200,
+    "trades": 172,
+    "failed": 0
+  }
+}
